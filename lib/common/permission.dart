@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/plugins/wifi_ssid.dart';
 
 class Permissions {
   static Permissions? _instance;
@@ -23,15 +22,9 @@ class Permissions {
     if (!system.isAndroid) {
       return;
     }
-    try {
-      final res = await WifiSsidManager.instance.checkBackgroundPermission();
-      globalState.container
-              .read(backgroundLocationPermissionsProvider.notifier)
-              .value =
-          res;
-    } catch (error) {
-      commonPrint.log('checkBackgroundPermission error $error');
-    }
+    await globalState.container
+        .read(backgroundLocationPermissionsProvider.notifier)
+        .refresh();
   }
 }
 

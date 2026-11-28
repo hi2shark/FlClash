@@ -8,9 +8,8 @@ class _FakeWifiSsidHost implements WifiSsidHost {
   WifiConnectionInfo info = const WifiConnectionInfo(ssid: 'Office', rssi: -52);
   WifiSsidPermission permission = WifiSsidPermission.granted;
   WifiSsidPermission backgroundPermission = WifiSsidPermission.denied;
-  final Stream<String?> stream;
 
-  _FakeWifiSsidHost({this.stream = const Stream.empty()});
+  _FakeWifiSsidHost();
 
   @override
   Future<String?> getSsid() async => ssid;
@@ -31,24 +30,16 @@ class _FakeWifiSsidHost implements WifiSsidHost {
   @override
   Future<WifiSsidPermission> requestBackgroundPermission() async =>
       backgroundPermission;
-
-  @override
-  Stream<String?> get wifiStream => stream;
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const channel = MethodChannel('$packageName/wifi_ssid');
-  const eventChannel = EventChannel(
-    '$packageName/wifi_ssid/validated_wifi_ssid',
-  );
 
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockStreamHandler(eventChannel, null);
   });
 
   test('WifiConnectionInfo.fromMap decodes null and populated maps', () {
@@ -113,25 +104,8 @@ void main() {
     expect(calls, containsAll(['getSsid', 'getCurrentWifiInfo']));
   });
 
-  test('AndroidWifiSsidHost relays SSID updates on wifiStream', () async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockStreamHandler(
-          eventChannel,
-          MockStreamHandler.inline(
-            onListen: (_, events) {
-              events.success('Home');
-              events.success(null);
-              events.endOfStream();
-            },
-          ),
-        );
-
-    const host = AndroidWifiSsidHost();
-    expect(await host.wifiStream.toList(), ['Home', null]);
-  });
-
   test('WifiSsidManager delegates every method to the active host', () async {
-    final fake = _FakeWifiSsidHost(stream: Stream.fromIterable(['Cafe']));
+    final fake = _FakeWifiSsidHost();
     wifiSsidManager.resetForTesting(fake);
 
     expect(await wifiSsidManager.getSsid(), 'Office');
@@ -151,6 +125,5 @@ void main() {
       await wifiSsidManager.requestBackgroundPermission(),
       WifiSsidPermission.denied,
     );
-    expect(await wifiSsidManager.wifiStream.toList(), ['Cafe']);
   });
 }

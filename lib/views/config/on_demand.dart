@@ -28,10 +28,41 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     with UniqueKeyStateMixin {
   static const _authorizeButtonPadding = 12.0;
   static const _minAuthorizeButtonWidth = 80.0;
+  WifiWatch? _wifiWatchNotifier;
 
   bool get _isAndroid => widget.isAndroid ?? system.isAndroid;
 
   bool get _isMacOS => widget.isMacOS ?? system.isMacOS;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isAndroid) {
+      ref.listenManual(wifiWatchProvider, (_, _) {});
+      ref.listenManual(locationPermissionsProvider, (prev, next) {
+        if (prev != WifiSsidPermission.granted &&
+            next == WifiSsidPermission.granted) {
+          unawaited(
+            ref.read(wifiWatchProvider.notifier).refresh(forceDeviceRead: true),
+          );
+        }
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        final notifier = ref.read(wifiWatchProvider.notifier);
+        _wifiWatchNotifier = notifier;
+        notifier.attachDeviceRead();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _wifiWatchNotifier?.detachDeviceRead();
+    super.dispose();
+  }
 
   Future<void> _handleCopySsid(BuildContext context, String? ssid) async {
     if (ssid == null || ssid.isEmpty) {
@@ -127,11 +158,34 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
       unawaited(app?.openAppSettings());
       return;
     }
-    final res = await wifiSsidManager.requestBackgroundPermission();
+    final WifiSsidPermission? res;
+    try {
+      res = await ref
+          .read(backgroundLocationPermissionsProvider.notifier)
+          .request();
+    } on PlatformException catch (e) {
+      commonPrint.log(
+        'requestBackgroundPermission error $e',
+        logLevel: LogLevel.warning,
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }
-    ref.read(backgroundLocationPermissionsProvider.notifier).value = res;
+    unawaited(ref.read(locationPermissionsProvider.notifier).refresh());
+    if (res == null) {
+      return;
+    }
+    switch (res) {
+      case WifiSsidPermission.granted:
+        return;
+      case WifiSsidPermission.permanentlyDenied:
+        unawaited(app?.openAppSettings());
+        return;
+      case WifiSsidPermission.denied:
+        await _promptLocationSettings();
+    }
   }
 
   Future<void> _handleAddOrUpdate([String? ssid]) async {
@@ -488,16 +542,19 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
 
   Widget _buildPrerequisites() {
     final appLocalizations = context.appLocalizations;
+    final sdkInt = ref.watch(versionProvider);
+    final needsBackgroundLocation = _isAndroid && (sdkInt == 0 || sdkInt >= 29);
     return generateSection(
       title: appLocalizations.prerequisites,
       items: [
         if (_isAndroid) _buildBatteryOptimizationItem(),
         if (_needsLocationPermission) _buildLocationPermissionItem(),
-        if (_isAndroid) _buildBackgroundLocationPermissionItem(),
+        if (needsBackgroundLocation) _buildBackgroundLocationPermissionItem(),
       ],
       footer: [
         if (_needsLocationPermission) appLocalizations.locationPermissionDesc,
-        if (_isAndroid) appLocalizations.backgroundLocationPermissionDesc,
+        if (needsBackgroundLocation)
+          appLocalizations.backgroundLocationPermissionDesc,
       ].join('\n'),
     );
   }

@@ -219,6 +219,12 @@ SharedState sharedState(Ref ref) {
     mitm: ref.watch(
       patchClashConfigProvider.select((config) => config.mitm.enable),
     ),
+    allowLan: ref.watch(
+      patchClashConfigProvider.select((config) => config.allowLan),
+    ),
+    bypassPrivateRoute: ref.watch(
+      networkSettingProvider.select((state) => state.bypassPrivateRoute),
+    ),
   );
 }
 

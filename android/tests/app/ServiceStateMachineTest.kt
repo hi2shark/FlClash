@@ -36,7 +36,14 @@ private fun vpnOptions(enable: Boolean = true, stack: String = "gvisor") = VpnOp
     routeAddress = emptyList(),
 )
 
-private fun configuredState(enable: Boolean = true, stack: String = "gvisor") = SharedState(
+private fun configuredState(
+    enable: Boolean = true,
+    stack: String = "gvisor",
+    allowLan: Boolean = false,
+    bypassPrivateRoute: Boolean = true,
+) = SharedState(
+    allowLan = allowLan,
+    bypassPrivateRoute = bypassPrivateRoute,
     vpnOptions = vpnOptions(enable, stack),
     setupParams = JsonParser.parseString(
         """{"selected-map":{},"options":{"test-url":"https://example.com"}}""",
@@ -452,6 +459,41 @@ class ServiceStateMachineTest {
         assertEquals(1, app.localNetworkRequests)
         assertEquals(1, host.startCalls)
         assertEquals("gvisor", host.lastStartOptions?.stack)
+    }
+
+    @Test
+    fun `default mips vpn with bypass private route does not prompt for local network`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val app = FakeApp(localNetworkGranted = false)
+        host.app = app
+        host.localNetworkPermissionGranted = false
+        val machine = ServiceStateMachine(host)
+        machine.syncSharedState(configuredState(stack = "mips"))
+
+        assertTrue(machine.requestStart().await())
+        assertEquals(0, app.localNetworkRequests)
+        assertEquals("mips", host.lastStartOptions?.stack)
+    }
+
+    @Test
+    fun `allowLan and disabled bypassPrivateRoute request local network permission`() = runTest {
+        val lanHost = FakeHost(backgroundScope)
+        val lanApp = FakeApp()
+        lanHost.app = lanApp
+        val lanMachine = ServiceStateMachine(lanHost)
+        lanMachine.syncSharedState(configuredState(enable = false, allowLan = true))
+
+        assertTrue(lanMachine.requestStart().await())
+        assertEquals(1, lanApp.localNetworkRequests)
+
+        val vpnHost = FakeHost(backgroundScope)
+        val vpnApp = FakeApp()
+        vpnHost.app = vpnApp
+        val vpnMachine = ServiceStateMachine(vpnHost)
+        vpnMachine.syncSharedState(configuredState(stack = "mips", bypassPrivateRoute = false))
+
+        assertTrue(vpnMachine.requestStart().await())
+        assertEquals(1, vpnApp.localNetworkRequests)
     }
 
     @Test

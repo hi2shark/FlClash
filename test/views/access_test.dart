@@ -555,7 +555,7 @@ void main() {
   });
 
   group('installed apps permission', () {
-    testWidgets('prompts for the permission when the app list is empty', (
+    testWidgets('prompts for the permission without loading packages', (
       tester,
     ) async {
       container.read(packagesProvider.notifier).value = [];
@@ -564,6 +564,7 @@ void main() {
 
       await pumpAccessView(tester);
 
+      expect(systemAction.loadCount, 0);
       expect(find.text('App list permission required'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Authorize'), findsOneWidget);
       expect(find.text('No data'), findsNothing);
@@ -572,6 +573,79 @@ void main() {
 
       await teardownView(tester);
     });
+
+    testWidgets(
+      'skips loading packages while disabled and loads once turned on',
+      (tester) async {
+        container.read(packagesProvider.notifier).value = [];
+        systemAction.grantedPackages = _packages;
+        seedAccessControl(const AccessControlProps());
+
+        await pumpAccessView(tester);
+        expect(systemAction.loadCount, 0);
+
+        await tester.tap(
+          find.widgetWithText(TonalButton, currentAppLocalizations.turnOn),
+        );
+        await tester.pumpAndSettle();
+
+        expect(systemAction.loadCount, 1);
+        expect(find.text('Browser'), findsOneWidget);
+
+        await teardownView(tester);
+      },
+    );
+
+    testWidgets(
+      'hides the full-page permission prompt while disabled and shows it on enable',
+      (tester) async {
+        container.read(packagesProvider.notifier).value = [];
+        systemAction.installedAppsPermissionGranted = false;
+        seedAccessControl(const AccessControlProps());
+
+        await pumpAccessView(tester);
+        expect(systemAction.loadCount, 0);
+        expect(find.text('App list permission required'), findsNothing);
+        expect(
+          find.widgetWithText(TonalButton, currentAppLocalizations.turnOn),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.widgetWithText(TonalButton, currentAppLocalizations.turnOn),
+        );
+        await tester.pumpAndSettle();
+
+        expect(systemAction.loadCount, 0);
+        expect(find.text('App list permission required'), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, 'Authorize'), findsOneWidget);
+
+        await teardownView(tester);
+      },
+    );
+
+    testWidgets(
+      'reloads packages after returning to foreground with permission granted',
+      (tester) async {
+        container.read(packagesProvider.notifier).value = [];
+        systemAction.installedAppsPermissionGranted = false;
+        systemAction.grantedPackages = _packages;
+        seedAccessControl(const AccessControlProps(enable: true));
+
+        await pumpAccessView(tester);
+        expect(systemAction.loadCount, 0);
+
+        container.read(appVisibleProvider.notifier).value = false;
+        systemAction.installedAppsPermissionGranted = true;
+        container.read(appVisibleProvider.notifier).value = true;
+        await tester.pumpAndSettle();
+
+        expect(systemAction.loadCount, 1);
+        expect(find.text('Browser'), findsOneWidget);
+
+        await teardownView(tester);
+      },
+    );
 
     testWidgets('keeps the list and offers the permission when it is denied', (
       tester,

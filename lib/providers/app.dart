@@ -781,6 +781,8 @@ class WifiWatchStateJson extends _$WifiWatchStateJson
 class WifiWatch extends _$WifiWatch {
   Timer? _countdownTimer;
   bool _fetching = false;
+  bool _pendingForceDeviceRead = false;
+  int _deviceReadHolders = 0;
 
   @override
   WifiWatchState build() {
@@ -833,6 +835,12 @@ class WifiWatch extends _$WifiWatch {
         unawaited(_fetch());
       }
     });
+    ref.listen(excludeSSIDsProvider, (prev, next) {
+      if ((prev?.isNotEmpty ?? false) != next.isNotEmpty &&
+          ref.read(appVisibleProvider)) {
+        unawaited(_fetch());
+      }
+    });
 
     if (isVisible) {
       unawaited(_fetch());
@@ -874,14 +882,44 @@ class WifiWatch extends _$WifiWatch {
     });
   }
 
-  Future<void> _fetch() async {
+  void attachDeviceRead() {
+    _deviceReadHolders++;
+    if (system.isAndroid) {
+      unawaited(_fetch(forceDeviceRead: true));
+    }
+  }
+
+  void detachDeviceRead() {
+    if (_deviceReadHolders > 0) {
+      _deviceReadHolders--;
+    }
+  }
+
+  Future<void> refresh({bool forceDeviceRead = false}) async {
+    if (!system.isAndroid) {
+      return;
+    }
+    await _fetch(forceDeviceRead: forceDeviceRead);
+  }
+
+  Future<void> _fetch({bool forceDeviceRead = false}) async {
     if (_fetching) {
+      if (forceDeviceRead) {
+        _pendingForceDeviceRead = true;
+      }
       return;
     }
     _fetching = true;
     try {
       final data = await service?.getWifiWatchState();
-      final currentWifiInfo = await _getCurrentWifiInfo();
+      final shouldReadDeviceWifi =
+          forceDeviceRead ||
+          _deviceReadHolders > 0 ||
+          (ref.read(onDemandEnabledProvider) &&
+              ref.read(excludeSSIDsProvider).isNotEmpty);
+      final currentWifiInfo = shouldReadDeviceWifi
+          ? await _getCurrentWifiInfo()
+          : const WifiConnectionInfo();
       if (!ref.mounted) {
         return;
       }
@@ -894,6 +932,10 @@ class WifiWatch extends _$WifiWatch {
       commonPrint.log('WifiWatch fetch failed: $e\n$stack');
     } finally {
       _fetching = false;
+      if (_pendingForceDeviceRead && ref.mounted) {
+        _pendingForceDeviceRead = false;
+        unawaited(_fetch(forceDeviceRead: true));
+      }
     }
   }
 
@@ -978,9 +1020,45 @@ class BatteryOptimizationDisable extends _$BatteryOptimizationDisable
 @Riverpod(keepAlive: true)
 class BackgroundLocationPermissions extends _$BackgroundLocationPermissions
     with AutoDisposeNotifierMixin {
+  bool _requesting = false;
+
   @override
   WifiSsidPermission build() {
     return WifiSsidPermission.denied;
+  }
+
+  Future<void> refresh() async {
+    if (ref.read(safeModeProvider)) {
+      return;
+    }
+    final WifiSsidPermission permission;
+    try {
+      permission = await wifiSsidManager.checkBackgroundPermission();
+    } catch (error) {
+      commonPrint.log(
+        'checkBackgroundPermission error $error',
+        logLevel: LogLevel.warning,
+      );
+      return;
+    }
+    if (permission == WifiSsidPermission.granted ||
+        state != WifiSsidPermission.permanentlyDenied) {
+      state = permission;
+    }
+  }
+
+  Future<WifiSsidPermission?> request() async {
+    if (_requesting) {
+      return null;
+    }
+    _requesting = true;
+    try {
+      final permission = await wifiSsidManager.requestBackgroundPermission();
+      state = permission;
+      return permission;
+    } finally {
+      _requesting = false;
+    }
   }
 }
 

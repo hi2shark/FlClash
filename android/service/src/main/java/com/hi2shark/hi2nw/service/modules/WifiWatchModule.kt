@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import com.hi2shark.hi2nw.common.GlobalState
@@ -39,6 +40,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 internal class WifiWatchModule(
     private val service: Service,
@@ -78,6 +81,9 @@ internal class WifiWatchModule(
             ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FlClash:WifiWatch")
             ?.apply { setReferenceCounted(false) }
     }
+    private val wakeLockLock = Any()
+    private val activeWakeLocks = AtomicInteger(0)
+    private var wakeLockUntilMillis = 0L
 
     private val resumeRetry = WifiWatchResumeRetry(
         scheduler = ::schedule,
@@ -168,30 +174,61 @@ internal class WifiWatchModule(
             lastPublishedStatus = null
         }
         lastRssiTrusted = false
-        runCatching {
-            if (wakeLock?.isHeld == true) wakeLock?.release()
+        releaseAllWakeLocks()
+    }
+
+    private fun acquireWakeLock(timeoutMillis: Long) {
+        synchronized(wakeLockLock) {
+            activeWakeLocks.incrementAndGet()
+            val deadline = SystemClock.elapsedRealtime() + timeoutMillis
+            val lock = wakeLock ?: return
+            if (!lock.isHeld || deadline > wakeLockUntilMillis) {
+                wakeLockUntilMillis = deadline
+                runCatching { lock.acquire(timeoutMillis) }
+            }
+        }
+    }
+
+    private fun releaseWakeLock() {
+        synchronized(wakeLockLock) {
+            if (activeWakeLocks.updateAndGet { current -> (current - 1).coerceAtLeast(0) } == 0) {
+                wakeLockUntilMillis = 0L
+                runCatching {
+                    if (wakeLock?.isHeld == true) wakeLock?.release()
+                }
+            }
+        }
+    }
+
+    private fun releaseAllWakeLocks() {
+        synchronized(wakeLockLock) {
+            activeWakeLocks.set(0)
+            wakeLockUntilMillis = 0L
+            runCatching {
+                if (wakeLock?.isHeld == true) wakeLock?.release()
+            }
         }
     }
 
     private fun schedule(delayMillis: Long, action: () -> Unit): WifiWatchSuspendController.Cancellable {
-        val job = scope.launch {
-            // Keep the CPU awake while waiting for the delayed suspend so that
-            // Doze / app-standby does not defer the timer.
-            val lock = wakeLock
-            runCatching {
-                lock?.acquire(delayMillis + 1000)
+        val released = AtomicBoolean(false)
+        val releaseOnce = {
+            if (released.compareAndSet(false, true)) {
+                releaseWakeLock()
             }
-            delay(delayMillis)
-            action()
-            runCatching {
-                if (lock?.isHeld == true) lock.release()
+        }
+        acquireWakeLock(delayMillis + 1000)
+        val job = scope.launch {
+            try {
+                delay(delayMillis)
+                action()
+            } finally {
+                releaseOnce()
             }
         }
         return WifiWatchSuspendController.Cancellable {
             job.cancel()
-            runCatching {
-                if (wakeLock?.isHeld == true) wakeLock?.release()
-            }
+            releaseOnce()
         }
     }
 
@@ -574,8 +611,11 @@ internal class WifiWatchModule(
             wifiPresent = status != null,
         )
         when {
-            unresolvedSsid -> scheduleWifiResolutionReconcile("SSID unresolved while WiFi present")
-            else -> cancelWifiResolutionReconcile("WiFi state resolved")
+            unresolvedSsid && hasLocationPermission() ->
+                scheduleWifiResolutionReconcile("SSID unresolved while WiFi present")
+            else -> cancelWifiResolutionReconcile(
+                if (unresolvedSsid) "location permission missing" else "WiFi state resolved",
+            )
         }
         // Android 12+ has a dedicated best-matching NOT_VPN callback. Polling
         // activeNetwork there would see our VPN and could clear a valid
@@ -641,11 +681,7 @@ internal class WifiWatchModule(
     }
 
     private fun currentWifiNetworkStatusLocked(verdict: WifiVerdict): WifiNetworkStatus? {
-        // ConnectivityManager may briefly retain the old WiFi Network while an
-        // AP switch is in progress. Anchor selection to WifiManager's currently
-        // associated SSID first; otherwise a still-validated/strong old network
-        // can win below and incorrectly suspend on its SSID.
-        val fallback = if (wifiNetworks.isNotEmpty() && hasWifiTransport()) {
+        val fallback = if (shouldReadWifiManagerFallback() && hasWifiTransport()) {
             readWifiManagerFallback()
         } else {
             null
@@ -678,6 +714,13 @@ internal class WifiWatchModule(
             WifiNetworkSelectionSource.FIRST -> selected
             WifiNetworkSelectionSource.NONE -> null
         }
+    }
+
+    private fun shouldReadWifiManagerFallback(): Boolean {
+        if (wifiNetworks.isEmpty()) return false
+        val preferred = preferredWifiNetwork ?: return true
+        val preferredStatus = wifiNetworks[preferred]
+        return preferredStatus?.ssid != null && preferredStatus.rssi == null
     }
 
     private fun hasWifiTransport(): Boolean {
@@ -718,10 +761,11 @@ internal class WifiWatchModule(
             service,
             Manifest.permission.ACCESS_FINE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(
-                service,
-                Manifest.permission.ACCESS_COARSE_LOCATION,
-            ) == PackageManager.PERMISSION_GRANTED
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                ContextCompat.checkSelfPermission(
+                    service,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                ) == PackageManager.PERMISSION_GRANTED)
 
     @Suppress("DEPRECATION")
     private fun readWifiManagerFallback(): WifiNetworkStatus? {
@@ -828,35 +872,27 @@ internal class WifiWatchModule(
         // present AND we still track a ConnectivityManager WiFi network. Once
         // the map is empty the WiFi is gone — do not resurrect a stale SSID.
         val hasTrackedWifi = synchronized(wifiNetworksLock) { wifiNetworks.isNotEmpty() }
-        val fallback = if (status?.rssi == null && hasTrackedWifi && hasWifiTransport()) {
-            readWifiManagerFallback()
-        } else {
-            null
-        }
-        val signalStrengthRssi = if (status?.rssi == null && fallback?.rssi == null && hasTrackedWifi) {
+        val signalStrengthRssi = if (status?.rssi == null && hasTrackedWifi) {
             readSignalStrengthFromAllNetworks()
         } else {
             null
         }
-        val scanRssi = if (
-            status?.rssi == null &&
-            fallback?.rssi == null &&
-            signalStrengthRssi == null &&
-            hasTrackedWifi
-        ) {
-            readScanResultRssi()
+        val needsFallback = hasTrackedWifi &&
+            hasWifiTransport() &&
+            (status?.ssid == null || (status.rssi == null && signalStrengthRssi == null))
+        val fallback = if (needsFallback) {
+            readWifiManagerFallback()
         } else {
             null
         }
         val rssi = status?.rssi
-            ?: fallback?.rssi
             ?: signalStrengthRssi
-            ?: scanRssi
+            ?: fallback?.rssi
         GlobalState.log(
             "WiFi-watch currentState ssid=${controllerStatus.ssid ?: status?.ssid ?: fallback?.ssid ?: "<none>"} " +
                 "rssi=${rssi ?: "<none>"} " +
-                "sources=(status=${status?.rssi ?: "x"}, fallback=${fallback?.rssi ?: "x"}, " +
-                "signalStrength=${signalStrengthRssi ?: "x"}, scan=${scanRssi ?: "x"})"
+                "sources=(status=${status?.rssi ?: "x"}, signalStrength=${signalStrengthRssi ?: "x"}, " +
+                "fallback=${fallback?.rssi ?: "x"})"
         )
         return WifiWatchState(
             ssid = controllerStatus.ssid ?: status?.ssid ?: fallback?.ssid,
@@ -878,32 +914,6 @@ internal class WifiWatchModule(
                 it != NetworkCapabilities.SIGNAL_STRENGTH_UNSPECIFIED
             }
         }
-    }
-
-    /**
-     * Last-resort RSSI source: the most recent WiFi scan results. This matches
-     * what apps like Cellular-Z use to display signal strength when the
-     * simplified APIs above return invalid values.
-     */
-    @Suppress("DEPRECATION")
-    private fun readScanResultRssi(): Int? {
-        if (!hasLocationPermission()) return null
-        val wm = wifiManager ?: return null
-        val info = runCatching { wm.connectionInfo }.getOrNull() ?: return null
-        val connectedSsid = normalizeSsid(info.ssid) ?: return null
-        val connectedBssid = info.bssid?.takeIf { it != "02:00:00:00:00:00" }
-        val results = runCatching { wm.scanResults }.getOrNull()
-        val rssi = results?.firstOrNull { result ->
-            if (connectedBssid != null && result.BSSID != null) {
-                result.BSSID == connectedBssid
-            } else {
-                normalizeSsid(result.SSID) == connectedSsid
-            }
-        }?.level
-        GlobalState.log(
-            "WiFi-watch scan result count=${results?.size ?: 0} rssi=${rssi ?: "<none>"}"
-        )
-        return rssi
     }
 
     override fun stop() {

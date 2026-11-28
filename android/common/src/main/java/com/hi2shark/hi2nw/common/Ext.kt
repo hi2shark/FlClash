@@ -53,10 +53,7 @@ fun BroadcastAction.sendBroadcast(configure: Intent.() -> Unit) {
         component = Components.serviceBroadcastReceiver
         configure()
     }
-    GlobalState.application.sendBroadcast(
-        intent,
-        GlobalState.receiveBroadcastPermission,
-    )
+    GlobalState.application.sendBroadcast(intent)
 }
 
 val Intent.toPendingIntent: PendingIntent

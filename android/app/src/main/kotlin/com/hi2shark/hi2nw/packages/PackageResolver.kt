@@ -23,7 +23,11 @@ internal class PackageResolver(
 
     val installedPackages: List<InstalledPackage>
         get() = cachedPackages ?: synchronized(cacheLock) {
-            cachedPackages ?: loadPackages().also { cachedPackages = it }
+            cachedPackages ?: loadPackages().also {
+                if (hasInstalledAppsPermission()) {
+                    cachedPackages = it
+                }
+            }
         }
 
     val isInstalledAppsPermissionSupported: Boolean by lazy {

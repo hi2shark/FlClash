@@ -102,7 +102,7 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
 
     private var isRequestingLocalNetworkPermission = false
 
-    private var skipLocalNetworkPermissionRequest = false
+    private var pendingInstallApk: File? = null
 
     private val gson = Gson()
 
@@ -156,8 +156,6 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             installPackageCallback.resolve(status)
         }
     }
-
-    private var skipNotificationPermissionRequest = false
 
     @Suppress("DEPRECATION")
     private val isTelevision by lazy {
@@ -257,7 +255,9 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             }
 
             "requestLocalNetworkPermission" -> {
-                requestLocalNetworkPermission { granted -> result.success(granted) }
+                requestLocalNetworkPermission(autoPrompt = false) { granted ->
+                    result.success(granted)
+                }
             }
 
             "getPackageIcon" -> {
@@ -487,11 +487,37 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         }
     }
 
-    private fun installPackage(apk: File, callback: (Int) -> Unit) {
+    private fun installPackage(apk: File, callback: (Int) -> Unit) = onMainThread {
         installPackageCallback.replace(
             callback,
             supersededValue = PackageInstaller.STATUS_FAILURE_ABORTED,
         )
+        pendingInstallApk = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !GlobalState.application.packageManager.canRequestPackageInstalls()
+        ) {
+            val currentActivity = activity
+            if (currentActivity != null) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    "package:${GlobalState.application.packageName}".toUri(),
+                )
+                try {
+                    pendingInstallApk = apk
+                    @Suppress("DEPRECATION")
+                    currentActivity.startActivityForResult(intent, INSTALL_PERMISSION_REQUEST_CODE)
+                    return@onMainThread
+                } catch (_: ActivityNotFoundException) {
+                    pendingInstallApk = null
+                } catch (_: SecurityException) {
+                    pendingInstallApk = null
+                }
+            }
+        }
+        launchCommitInstallSession(apk)
+    }
+
+    private fun launchCommitInstallSession(apk: File) {
         scope.launch(Dispatchers.IO) {
             try {
                 commitInstallSession(apk)
@@ -656,6 +682,18 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         task?.setExcludeFromRecents(value ?: false)
     }
 
+    private fun permissionPromptPrefs() = GlobalState.application.getSharedPreferences(
+        PERMISSION_PROMPTS_PREFERENCES,
+        Context.MODE_PRIVATE,
+    )
+
+    private fun wasPermissionPrompted(key: String): Boolean =
+        permissionPromptPrefs().getBoolean(key, false)
+
+    private fun markPermissionPrompted(key: String) {
+        permissionPromptPrefs().edit().putBoolean(key, true).apply()
+    }
+
     fun requestNotificationPermission(callback: (Boolean) -> Unit) = onMainThread {
         requestNotificationCallback.replace(callback, supersededValue = false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -663,7 +701,9 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 GlobalState.application,
                 Manifest.permission.POST_NOTIFICATIONS,
             )
-            if (permission == PackageManager.PERMISSION_GRANTED || skipNotificationPermissionRequest) {
+            if (permission == PackageManager.PERMISSION_GRANTED ||
+                wasPermissionPrompted(KEY_NOTIFICATION_PROMPTED)
+            ) {
                 invokeRequestNotificationCallback(true)
                 return@onMainThread
             }
@@ -688,13 +728,16 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         requestNotificationCallback.resolve(shouldStart)
     }
 
-    fun requestLocalNetworkPermission(callback: (Boolean) -> Unit) = onMainThread {
+    fun requestLocalNetworkPermission(
+        autoPrompt: Boolean = true,
+        callback: (Boolean) -> Unit,
+    ) = onMainThread {
         requestLocalNetworkCallback.replace(callback, supersededValue = false)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN || hasLocalNetworkPermission()) {
             invokeRequestLocalNetworkCallback(true)
             return@onMainThread
         }
-        if (skipLocalNetworkPermissionRequest) {
+        if (autoPrompt && wasPermissionPrompted(KEY_LOCAL_NETWORK_PROMPTED)) {
             invokeRequestLocalNetworkCallback(false)
             return@onMainThread
         }
@@ -824,6 +867,7 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         invokeRequestNotificationCallback(false)
         invokeRequestLocalNetworkCallback(false)
         invokeRequestInstalledAppsCallback(false)
+        pendingInstallApk = null
         installPackageCallback.resolve(PackageInstaller.STATUS_FAILURE_ABORTED)
     }
 
@@ -881,14 +925,34 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         invokeRequestNotificationCallback(false)
         invokeRequestLocalNetworkCallback(false)
         invokeRequestInstalledAppsCallback(false)
+        if (pendingInstallApk != null) {
+            pendingInstallApk = null
+            installPackageCallback.resolve(PackageInstaller.STATUS_FAILURE_ABORTED)
+        }
     }
 
     private fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
-        if (requestCode != VPN_PERMISSION_REQUEST_CODE) {
-            return false
+        return when (requestCode) {
+            VPN_PERMISSION_REQUEST_CODE -> {
+                invokeVpnPrepareCallback(resultCode == Activity.RESULT_OK)
+                true
+            }
+
+            INSTALL_PERMISSION_REQUEST_CODE -> {
+                val apk = pendingInstallApk ?: return true
+                pendingInstallApk = null
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                    GlobalState.application.packageManager.canRequestPackageInstalls()
+                ) {
+                    launchCommitInstallSession(apk)
+                } else {
+                    installPackageCallback.resolve(PackageInstaller.STATUS_FAILURE_ABORTED)
+                }
+                true
+            }
+
+            else -> false
         }
-        invokeVpnPrepareCallback(resultCode == Activity.RESULT_OK)
-        return true
     }
 
     private fun onRequestPermissionsResultListener(
@@ -897,7 +961,7 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         grantResults: IntArray,
     ): Boolean = when (requestCode) {
         NOTIFICATION_PERMISSION_REQUEST_CODE -> {
-            skipNotificationPermissionRequest = true
+            markPermissionPrompted(KEY_NOTIFICATION_PROMPTED)
             invokeRequestNotificationCallback(true)
             true
         }
@@ -911,7 +975,7 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         }
 
         LOCAL_NETWORK_PERMISSION_REQUEST_CODE -> {
-            skipLocalNetworkPermissionRequest = true
+            markPermissionPrompted(KEY_LOCAL_NETWORK_PROMPTED)
             invokeRequestLocalNetworkCallback(
                 grantResults.isNotEmpty() &&
                     grantResults[0] == PackageManager.PERMISSION_GRANTED,
@@ -928,6 +992,10 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         const val NOTIFICATION_PERMISSION_REQUEST_CODE = 1002
         const val INSTALLED_APPS_PERMISSION_REQUEST_CODE = 1003
         const val LOCAL_NETWORK_PERMISSION_REQUEST_CODE = 1004
+        const val INSTALL_PERMISSION_REQUEST_CODE = 1006
         const val INSTALL_STATUS_ACTION = "${Components.PACKAGE_NAME}.action.INSTALL_STATUS"
+        const val PERMISSION_PROMPTS_PREFERENCES = "permission_prompts"
+        const val KEY_NOTIFICATION_PROMPTED = "notification_prompted"
+        const val KEY_LOCAL_NETWORK_PROMPTED = "local_network_prompted"
     }
 }

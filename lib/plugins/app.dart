@@ -25,6 +25,8 @@ const _downloadPollInterval = Duration(milliseconds: 500);
 bool packageInstallFailed(int status) =>
     status != _packageInstallSucceeded && status != _packageInstallAborted;
 
+bool packageInstallAborted(int status) => status == _packageInstallAborted;
+
 class App extends AppIconSource {
   static App? _instance;
   late MethodChannel methodChannel;

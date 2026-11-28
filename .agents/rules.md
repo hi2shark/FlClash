@@ -342,10 +342,10 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
 - Reading the Wi-Fi SSID is opt-in work, not ambient state. `ConnectivityManager` reads it only while `excludeSSIDs` is
   non-empty, because that list is its only consumer through `suspendProvider`, and the read costs a blocking platform
   call plus a location permission on Android and macOS. A second consumer must widen that gate, not drop it.
-- On Android the SSID permission is only `granted` once `ACCESS_BACKGROUND_LOCATION` is held too (Q+). Fine
-  location alone reads the SSID in the foreground but returns `UNKNOWN_SSID` once the app is backgrounded, which is
-  where on-demand spends most of its time. `getSsid` itself only needs fine location, so the split stays inside
-  `WifiSsidPlugin`.
+- On Android `WifiSsidPlugin` tracks foreground (`ACCESS_FINE_LOCATION`, or `COARSE` below API 29) and background
+  (`ACCESS_BACKGROUND_LOCATION`, API 29+) location permissions independently so granting "while in use" satisfies
+  foreground SSID checks while the separate background-location prerequisite governs background on-demand watching.
+  Neither is silently requested on cold start or app resume; users trigger prompts in context on the on-demand page.
 - No SSID implementation may answer `getSsid` on the platform thread. Android resolves through a network callback with
   a timeout. The desktop reads come from rust_api's `wifi` module through async bridge calls, which run on the
   flutter_rust_bridge runtime and do the blocking part (CoreWLAN, `WlanQueryInterface`, `nmcli`) in

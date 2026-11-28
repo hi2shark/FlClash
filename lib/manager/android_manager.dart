@@ -36,6 +36,14 @@ class _AndroidContainerState extends ConsumerState<AndroidManager>
         app?.initShortcuts();
       }
     });
+    ref.listenManual(
+      patchClashConfigProvider.select((state) => state.allowLan),
+      (prev, next) {
+        if (prev == false && next && !ref.read(safeModeProvider)) {
+          unawaited(app?.requestLocalNetworkPermission());
+        }
+      },
+    );
     ref.listenManual(sharedStateProvider, (prev, next) {
       if (prev != next) {
         debouncer.call(FunctionTag.saveSharedFile, () async {

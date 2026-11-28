@@ -15,6 +15,8 @@ data class SharedState(
     val showStopAction: Boolean = true,
     val suspendOnWifiSsids: List<String> = emptyList(),
     val mitm: Boolean = false,
+    val allowLan: Boolean = false,
+    val bypassPrivateRoute: Boolean = true,
     val vpnOptions: VpnOptions? = null,
     // The Core's own setup params, handed on as Flutter wrote them.
     val setupParams: JsonObject? = null,

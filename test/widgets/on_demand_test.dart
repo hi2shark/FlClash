@@ -69,6 +69,7 @@ void main() {
     bool isMacOS = false,
     bool isWindows = false,
     bool isStart = false,
+    int version = 0,
     Locale? locale,
     Size size = const Size(1400, 1000),
   }) async {
@@ -87,6 +88,7 @@ void main() {
           () => _TestBatteryOptimizationIgnored(batteryIgnored),
         ),
         isStartProvider.overrideWithValue(isStart),
+        versionProvider.overrideWithBuild((_, _) => version),
       ],
     );
     addTearDown(container.dispose);
@@ -364,6 +366,16 @@ void main() {
     expect(button.center.dy, closeTo(row.center.dy, 1));
     expect(button.right, closeTo(row.right - 16, 1));
     expect(tester.getTopLeft(desc).dy, greaterThanOrEqualTo(row.bottom));
+  });
+
+  testWidgets('Android hides background location prerequisite below API 29', (
+    tester,
+  ) async {
+    await pumpView(tester, isAndroid: true, version: 28);
+
+    expect(find.text('Ignore battery optimization'), findsOneWidget);
+    expect(find.text('Location permission'), findsOneWidget);
+    expect(find.text('Background location permission'), findsNothing);
   });
 
   testWidgets('a desktop that is not macOS asks for no prerequisite', (

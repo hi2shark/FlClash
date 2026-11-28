@@ -2746,7 +2746,7 @@ final class WifiWatchProvider
   }
 }
 
-String _$wifiWatchHash() => r'0ac6ed52a22ebdceddd3bb0adca6e674d493fbac';
+String _$wifiWatchHash() => r'769fe2f6b079dc0e9e372cbe9bf21ba6e96ea430';
 
 abstract class _$WifiWatch extends $Notifier<WifiWatchState> {
   WifiWatchState build();
@@ -2855,7 +2855,7 @@ final class BackgroundLocationPermissionsProvider
 }
 
 String _$backgroundLocationPermissionsHash() =>
-    r'e55d0ea9d762e0ee1f9bff45eed76cab6c1cfbd7';
+    r'b2f97892c4caaaaa3a1a200083ba8ba09be61104';
 
 abstract class _$BackgroundLocationPermissions
     extends $Notifier<WifiSsidPermission> {

@@ -35,6 +35,23 @@ class _AccessViewState extends ConsumerState<AccessView>
       accessControlStateProvider.select((state) => state.mode),
       (_, _) => _pinList(),
     );
+    ref.listenManual(
+      accessControlStateProvider.select((state) => state.enable),
+      (prev, next) {
+        if (prev == false && next) {
+          if (ref.read(packagesProvider).isEmpty &&
+              _installedAppsPermissionGranted) {
+            setState(() => _loaded = false);
+          }
+          unawaited(_loadFirstPackages());
+        }
+      },
+    );
+    ref.listenManual(appVisibleProvider, (prev, next) {
+      if (prev == false && next && !_installedAppsPermissionGranted) {
+        unawaited(_loadFirstPackages());
+      }
+    });
   }
 
   @override
@@ -56,14 +73,25 @@ class _AccessViewState extends ConsumerState<AccessView>
 
   Future<void> _loadPackages() async {
     final action = ref.read(systemActionProvider.notifier);
-    await action.getPackages();
     final granted = await action.isInstalledAppsPermissionGranted();
-    if (!mounted || granted == _installedAppsPermissionGranted) {
+    if (!mounted) {
       return;
     }
-    setState(() {
-      _installedAppsPermissionGranted = granted;
-    });
+    final willLoad = granted && ref.read(accessControlStateProvider).enable;
+    final showLoading =
+        willLoad && ref.read(packagesProvider).isEmpty && _loaded;
+    if (granted != _installedAppsPermissionGranted || showLoading) {
+      setState(() {
+        _installedAppsPermissionGranted = granted;
+        if (showLoading) {
+          _loaded = false;
+        }
+      });
+    }
+    if (!willLoad) {
+      return;
+    }
+    await action.getPackages();
   }
 
   Future<void> _handleGrantInstalledAppsPermission() async {
@@ -86,7 +114,7 @@ class _AccessViewState extends ConsumerState<AccessView>
       }
       return;
     }
-    await globalState.loadingRun(_loadPackages, tag: LoadingTag.access);
+    await globalState.loadingRun(_loadFirstPackages, tag: LoadingTag.access);
   }
 
   void _pinList() {
@@ -391,7 +419,9 @@ class _AccessViewState extends ConsumerState<AccessView>
       for (final package in viewPackages) package.packageName,
     };
     final needsInstalledAppsPermission =
-        packages.isEmpty && !_installedAppsPermissionGranted;
+        accessControl.enable &&
+        packages.isEmpty &&
+        !_installedAppsPermissionGranted;
     // Only a choice of the user's changes the bar: a list still loading or
     // filtered empty disables select all instead of taking it away.
     final selectAllAction =

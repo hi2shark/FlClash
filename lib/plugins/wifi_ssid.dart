@@ -36,19 +36,13 @@ abstract interface class WifiSsidHost {
   Future<rust.WifiSsidPermission> checkBackgroundPermission();
 
   Future<rust.WifiSsidPermission> requestBackgroundPermission();
-
-  Stream<String?> get wifiStream;
 }
 
 class AndroidWifiSsidHost implements WifiSsidHost {
   final MethodChannel _channel;
-  final EventChannel _eventChannel;
 
   const AndroidWifiSsidHost([
     this._channel = const MethodChannel('$packageName/wifi_ssid'),
-    this._eventChannel = const EventChannel(
-      '$packageName/wifi_ssid/validated_wifi_ssid',
-    ),
   ]);
 
   @override
@@ -85,10 +79,6 @@ class AndroidWifiSsidHost implements WifiSsidHost {
       await _channel.invokeMethod<int>('requestBackgroundPermission'),
     );
   }
-
-  @override
-  Stream<String?> get wifiStream =>
-      _eventChannel.receiveBroadcastStream().map((event) => event as String?);
 
   rust.WifiSsidPermission _decode(int? value) {
     return switch (value) {
@@ -131,9 +121,6 @@ class _RustWifiSsidHost implements WifiSsidHost {
   @override
   Future<rust.WifiSsidPermission> requestBackgroundPermission() async =>
       rust.WifiSsidPermission.granted;
-
-  @override
-  Stream<String?> get wifiStream => const Stream.empty();
 }
 
 /// Android answers from the app's `WifiSsidPlugin`, the desktop from
@@ -168,8 +155,6 @@ class WifiSsidManager {
 
   Future<rust.WifiSsidPermission> requestBackgroundPermission() =>
       _host.requestBackgroundPermission();
-
-  Stream<String?> get wifiStream => _host.wifiStream;
 }
 
 final wifiSsidManager = WifiSsidManager.instance;

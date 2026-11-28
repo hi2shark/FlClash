@@ -200,6 +200,8 @@ abstract class SharedState with _$SharedState {
     @Default([])
     List<String> suspendOnWifiSsids,
     @Default(false) bool mitm,
+    @Default(false) bool allowLan,
+    @Default(true) bool bypassPrivateRoute,
   }) = _SharedState;
 
   factory SharedState.fromJson(Map<String, Object?> json) =>

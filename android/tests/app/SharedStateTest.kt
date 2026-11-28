@@ -84,6 +84,8 @@ class SharedStateTest {
         assertEquals("Stop", defaults.stopText)
         assertEquals(false, defaults.onlyStatisticsProxy)
         assertEquals(true, defaults.showStopAction)
+        assertEquals(false, defaults.allowLan)
+        assertEquals(true, defaults.bypassPrivateRoute)
         assertNull(defaults.vpnOptions)
         assertNull(defaults.setupParams)
     }

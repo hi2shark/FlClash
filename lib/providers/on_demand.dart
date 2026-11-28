@@ -9,14 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'app.dart';
-import 'config.dart';
 
 part 'generated/on_demand.g.dart';
 
 @Riverpod(keepAlive: true)
 class LocationPermissions extends _$LocationPermissions {
   bool _requesting = false;
-  bool _autoRequested = false;
 
   @override
   WifiSsidPermission build() => WifiSsidPermission.denied;
@@ -40,21 +38,6 @@ class LocationPermissions extends _$LocationPermissions {
     if (permission == WifiSsidPermission.granted ||
         state != WifiSsidPermission.permanentlyDenied) {
       state = permission;
-    }
-    if (ref.read(excludeSSIDsProvider).isEmpty) {
-      _autoRequested = false;
-      return;
-    }
-    if (permission != WifiSsidPermission.denied || _autoRequested) {
-      return;
-    }
-    try {
-      _autoRequested = await request() != null;
-    } on PlatformException catch (error) {
-      commonPrint.log(
-        'requestPermission error $error',
-        logLevel: LogLevel.warning,
-      );
     }
   }
 

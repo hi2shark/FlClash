@@ -138,7 +138,7 @@ internal object AndroidServiceStateHost : ServiceStateHost {
                 plugin.requestNotificationPermission(callback)
 
             override fun requestLocalNetworkPermission(callback: (Boolean) -> Unit) =
-                plugin.requestLocalNetworkPermission(callback)
+                plugin.requestLocalNetworkPermission(autoPrompt = true, callback = callback)
 
             override fun prepareVpn(enable: Boolean, callback: (Boolean) -> Unit) =
                 plugin.prepareVpn(enable, callback)

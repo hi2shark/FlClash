@@ -27,6 +27,8 @@ _SharedState _$SharedStateFromJson(Map<String, dynamic> json) => _SharedState(
           .toList() ??
       const [],
   mitm: json['mitm'] as bool? ?? false,
+  allowLan: json['allowLan'] as bool? ?? false,
+  bypassPrivateRoute: json['bypassPrivateRoute'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$SharedStateToJson(_SharedState instance) =>
@@ -43,4 +45,6 @@ Map<String, dynamic> _$SharedStateToJson(_SharedState instance) =>
       'showStopAction': instance.showStopAction,
       'suspendOnWifiSsids': instance.suspendOnWifiSsids,
       'mitm': instance.mitm,
+      'allowLan': instance.allowLan,
+      'bypassPrivateRoute': instance.bypassPrivateRoute,
     };

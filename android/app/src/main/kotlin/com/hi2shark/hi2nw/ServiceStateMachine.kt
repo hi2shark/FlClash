@@ -173,17 +173,28 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
         }
         val app = host.app()
         if (app != null) {
+            val needsLocalNetwork = needsLocalNetworkPermission(sharedState)
             app.requestNotificationPermission { permitted ->
-                if (permitted) {
+                if (!permitted) {
+                    launch(false)
+                } else if (needsLocalNetwork) {
                     app.requestLocalNetworkPermission { launch(true) }
                 } else {
-                    launch(false)
+                    launch(true)
                 }
             }
         } else {
             launch(true)
         }
         return result
+    }
+
+    private fun needsLocalNetworkPermission(state: SharedState): Boolean {
+        val options = state.vpnOptions
+        if (options != null && options.enable && options.stack in KERNEL_TCP_STACKS) {
+            return true
+        }
+        return state.allowLan || (options?.enable == true && !state.bypassPrivateRoute)
     }
 
     private fun applySharedState() {

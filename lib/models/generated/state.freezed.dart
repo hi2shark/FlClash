@@ -5308,7 +5308,7 @@ $VpnPropsCopyWith<$Res> get vpnProps {
 /// @nodoc
 mixin _$SharedState {
 
-@JsonKey(includeIfNull: false) SetupParams? get setupParams; VpnOptions? get vpnOptions; String get stopTip; String get startTip; String get localNetworkTip; String get currentProfileName; String get stopText; String get suspendedText; bool get onlyStatisticsProxy; bool get showStopAction;@JsonKey(readValue: _readSuspendOnWifiSsids) List<String> get suspendOnWifiSsids; bool get mitm;
+@JsonKey(includeIfNull: false) SetupParams? get setupParams; VpnOptions? get vpnOptions; String get stopTip; String get startTip; String get localNetworkTip; String get currentProfileName; String get stopText; String get suspendedText; bool get onlyStatisticsProxy; bool get showStopAction;@JsonKey(readValue: _readSuspendOnWifiSsids) List<String> get suspendOnWifiSsids; bool get mitm; bool get allowLan; bool get bypassPrivateRoute;
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5322,20 +5322,20 @@ $SharedStateCopyWith<SharedState> get copyWith => _$SharedStateCopyWithImpl<Shar
 @override
 bool operator ==(Object other) {
   final _this = this as SharedState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedState&&(identical(other.setupParams, _this.setupParams) || other.setupParams == _this.setupParams)&&(identical(other.vpnOptions, _this.vpnOptions) || other.vpnOptions == _this.vpnOptions)&&(identical(other.stopTip, _this.stopTip) || other.stopTip == _this.stopTip)&&(identical(other.startTip, _this.startTip) || other.startTip == _this.startTip)&&(identical(other.localNetworkTip, _this.localNetworkTip) || other.localNetworkTip == _this.localNetworkTip)&&(identical(other.currentProfileName, _this.currentProfileName) || other.currentProfileName == _this.currentProfileName)&&(identical(other.stopText, _this.stopText) || other.stopText == _this.stopText)&&(identical(other.suspendedText, _this.suspendedText) || other.suspendedText == _this.suspendedText)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.showStopAction, _this.showStopAction) || other.showStopAction == _this.showStopAction)&&const DeepCollectionEquality().equals(other.suspendOnWifiSsids, _this.suspendOnWifiSsids)&&(identical(other.mitm, _this.mitm) || other.mitm == _this.mitm));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedState&&(identical(other.setupParams, _this.setupParams) || other.setupParams == _this.setupParams)&&(identical(other.vpnOptions, _this.vpnOptions) || other.vpnOptions == _this.vpnOptions)&&(identical(other.stopTip, _this.stopTip) || other.stopTip == _this.stopTip)&&(identical(other.startTip, _this.startTip) || other.startTip == _this.startTip)&&(identical(other.localNetworkTip, _this.localNetworkTip) || other.localNetworkTip == _this.localNetworkTip)&&(identical(other.currentProfileName, _this.currentProfileName) || other.currentProfileName == _this.currentProfileName)&&(identical(other.stopText, _this.stopText) || other.stopText == _this.stopText)&&(identical(other.suspendedText, _this.suspendedText) || other.suspendedText == _this.suspendedText)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.showStopAction, _this.showStopAction) || other.showStopAction == _this.showStopAction)&&const DeepCollectionEquality().equals(other.suspendOnWifiSsids, _this.suspendOnWifiSsids)&&(identical(other.mitm, _this.mitm) || other.mitm == _this.mitm)&&(identical(other.allowLan, _this.allowLan) || other.allowLan == _this.allowLan)&&(identical(other.bypassPrivateRoute, _this.bypassPrivateRoute) || other.bypassPrivateRoute == _this.bypassPrivateRoute));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SharedState;
-  return Object.hash(runtimeType,_this.setupParams,_this.vpnOptions,_this.stopTip,_this.startTip,_this.localNetworkTip,_this.currentProfileName,_this.stopText,_this.suspendedText,_this.onlyStatisticsProxy,_this.showStopAction,const DeepCollectionEquality().hash(_this.suspendOnWifiSsids),_this.mitm);
+  return Object.hash(runtimeType,_this.setupParams,_this.vpnOptions,_this.stopTip,_this.startTip,_this.localNetworkTip,_this.currentProfileName,_this.stopText,_this.suspendedText,_this.onlyStatisticsProxy,_this.showStopAction,const DeepCollectionEquality().hash(_this.suspendOnWifiSsids),_this.mitm,_this.allowLan,_this.bypassPrivateRoute);
 }
 
 @override
 String toString() {
   final _this = this as SharedState;
-  return 'SharedState(setupParams: ${_this.setupParams}, vpnOptions: ${_this.vpnOptions}, stopTip: ${_this.stopTip}, startTip: ${_this.startTip}, localNetworkTip: ${_this.localNetworkTip}, currentProfileName: ${_this.currentProfileName}, stopText: ${_this.stopText}, suspendedText: ${_this.suspendedText}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, showStopAction: ${_this.showStopAction}, suspendOnWifiSsids: ${_this.suspendOnWifiSsids}, mitm: ${_this.mitm})';
+  return 'SharedState(setupParams: ${_this.setupParams}, vpnOptions: ${_this.vpnOptions}, stopTip: ${_this.stopTip}, startTip: ${_this.startTip}, localNetworkTip: ${_this.localNetworkTip}, currentProfileName: ${_this.currentProfileName}, stopText: ${_this.stopText}, suspendedText: ${_this.suspendedText}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, showStopAction: ${_this.showStopAction}, suspendOnWifiSsids: ${_this.suspendOnWifiSsids}, mitm: ${_this.mitm}, allowLan: ${_this.allowLan}, bypassPrivateRoute: ${_this.bypassPrivateRoute})';
 }
 
 
@@ -5346,7 +5346,7 @@ abstract mixin class $SharedStateCopyWith<$Res>  {
   factory $SharedStateCopyWith(SharedState value, $Res Function(SharedState) _then) = _$SharedStateCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeIfNull: false) SetupParams? setupParams, VpnOptions? vpnOptions, String stopTip, String startTip, String localNetworkTip, String currentProfileName, String stopText, String suspendedText, bool onlyStatisticsProxy, bool showStopAction,@JsonKey(readValue: _readSuspendOnWifiSsids) List<String> suspendOnWifiSsids, bool mitm
+@JsonKey(includeIfNull: false) SetupParams? setupParams, VpnOptions? vpnOptions, String stopTip, String startTip, String localNetworkTip, String currentProfileName, String stopText, String suspendedText, bool onlyStatisticsProxy, bool showStopAction,@JsonKey(readValue: _readSuspendOnWifiSsids) List<String> suspendOnWifiSsids, bool mitm, bool allowLan, bool bypassPrivateRoute
 });
 
 
@@ -5363,7 +5363,7 @@ class _$SharedStateCopyWithImpl<$Res>
 
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? setupParams = freezed,Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? localNetworkTip = null,Object? currentProfileName = null,Object? stopText = null,Object? suspendedText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? suspendOnWifiSsids = null,Object? mitm = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? setupParams = freezed,Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? localNetworkTip = null,Object? currentProfileName = null,Object? stopText = null,Object? suspendedText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? suspendOnWifiSsids = null,Object? mitm = null,Object? allowLan = null,Object? bypassPrivateRoute = null,}) {
   return _then(SharedState(
 setupParams: freezed == setupParams ? _self.setupParams : setupParams // ignore: cast_nullable_to_non_nullable
 as SetupParams?,vpnOptions: freezed == vpnOptions ? _self.vpnOptions : vpnOptions // ignore: cast_nullable_to_non_nullable
@@ -5377,6 +5377,8 @@ as String,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatistic
 as bool,showStopAction: null == showStopAction ? _self.showStopAction : showStopAction // ignore: cast_nullable_to_non_nullable
 as bool,suspendOnWifiSsids: null == suspendOnWifiSsids ? _self.suspendOnWifiSsids : suspendOnWifiSsids // ignore: cast_nullable_to_non_nullable
 as List<String>,mitm: null == mitm ? _self.mitm : mitm // ignore: cast_nullable_to_non_nullable
+as bool,allowLan: null == allowLan ? _self.allowLan : allowLan // ignore: cast_nullable_to_non_nullable
+as bool,bypassPrivateRoute: null == bypassPrivateRoute ? _self.bypassPrivateRoute : bypassPrivateRoute // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -5486,10 +5488,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupParams? setupParams,  VpnOptions? vpnOptions,  String stopTip,  String startTip,  String localNetworkTip,  String currentProfileName,  String stopText,  String suspendedText,  bool onlyStatisticsProxy,  bool showStopAction, @JsonKey(readValue: _readSuspendOnWifiSsids)  List<String> suspendOnWifiSsids,  bool mitm)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupParams? setupParams,  VpnOptions? vpnOptions,  String stopTip,  String startTip,  String localNetworkTip,  String currentProfileName,  String stopText,  String suspendedText,  bool onlyStatisticsProxy,  bool showStopAction, @JsonKey(readValue: _readSuspendOnWifiSsids)  List<String> suspendOnWifiSsids,  bool mitm,  bool allowLan,  bool bypassPrivateRoute)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SharedState() when $default != null:
-return $default(_that.setupParams,_that.vpnOptions,_that.stopTip,_that.startTip,_that.localNetworkTip,_that.currentProfileName,_that.stopText,_that.suspendedText,_that.onlyStatisticsProxy,_that.showStopAction,_that.suspendOnWifiSsids,_that.mitm);case _:
+return $default(_that.setupParams,_that.vpnOptions,_that.stopTip,_that.startTip,_that.localNetworkTip,_that.currentProfileName,_that.stopText,_that.suspendedText,_that.onlyStatisticsProxy,_that.showStopAction,_that.suspendOnWifiSsids,_that.mitm,_that.allowLan,_that.bypassPrivateRoute);case _:
   return orElse();
 
 }
@@ -5507,10 +5509,10 @@ return $default(_that.setupParams,_that.vpnOptions,_that.stopTip,_that.startTip,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupParams? setupParams,  VpnOptions? vpnOptions,  String stopTip,  String startTip,  String localNetworkTip,  String currentProfileName,  String stopText,  String suspendedText,  bool onlyStatisticsProxy,  bool showStopAction, @JsonKey(readValue: _readSuspendOnWifiSsids)  List<String> suspendOnWifiSsids,  bool mitm)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupParams? setupParams,  VpnOptions? vpnOptions,  String stopTip,  String startTip,  String localNetworkTip,  String currentProfileName,  String stopText,  String suspendedText,  bool onlyStatisticsProxy,  bool showStopAction, @JsonKey(readValue: _readSuspendOnWifiSsids)  List<String> suspendOnWifiSsids,  bool mitm,  bool allowLan,  bool bypassPrivateRoute)  $default,) {final _that = this;
 switch (_that) {
 case _SharedState():
-return $default(_that.setupParams,_that.vpnOptions,_that.stopTip,_that.startTip,_that.localNetworkTip,_that.currentProfileName,_that.stopText,_that.suspendedText,_that.onlyStatisticsProxy,_that.showStopAction,_that.suspendOnWifiSsids,_that.mitm);case _:
+return $default(_that.setupParams,_that.vpnOptions,_that.stopTip,_that.startTip,_that.localNetworkTip,_that.currentProfileName,_that.stopText,_that.suspendedText,_that.onlyStatisticsProxy,_that.showStopAction,_that.suspendOnWifiSsids,_that.mitm,_that.allowLan,_that.bypassPrivateRoute);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -5527,10 +5529,10 @@ return $default(_that.setupParams,_that.vpnOptions,_that.stopTip,_that.startTip,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false)  SetupParams? setupParams,  VpnOptions? vpnOptions,  String stopTip,  String startTip,  String localNetworkTip,  String currentProfileName,  String stopText,  String suspendedText,  bool onlyStatisticsProxy,  bool showStopAction, @JsonKey(readValue: _readSuspendOnWifiSsids)  List<String> suspendOnWifiSsids,  bool mitm)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false)  SetupParams? setupParams,  VpnOptions? vpnOptions,  String stopTip,  String startTip,  String localNetworkTip,  String currentProfileName,  String stopText,  String suspendedText,  bool onlyStatisticsProxy,  bool showStopAction, @JsonKey(readValue: _readSuspendOnWifiSsids)  List<String> suspendOnWifiSsids,  bool mitm,  bool allowLan,  bool bypassPrivateRoute)?  $default,) {final _that = this;
 switch (_that) {
 case _SharedState() when $default != null:
-return $default(_that.setupParams,_that.vpnOptions,_that.stopTip,_that.startTip,_that.localNetworkTip,_that.currentProfileName,_that.stopText,_that.suspendedText,_that.onlyStatisticsProxy,_that.showStopAction,_that.suspendOnWifiSsids,_that.mitm);case _:
+return $default(_that.setupParams,_that.vpnOptions,_that.stopTip,_that.startTip,_that.localNetworkTip,_that.currentProfileName,_that.stopText,_that.suspendedText,_that.onlyStatisticsProxy,_that.showStopAction,_that.suspendOnWifiSsids,_that.mitm,_that.allowLan,_that.bypassPrivateRoute);case _:
   return null;
 
 }
@@ -5542,7 +5544,7 @@ return $default(_that.setupParams,_that.vpnOptions,_that.stopTip,_that.startTip,
 @JsonSerializable()
 
 class _SharedState implements SharedState {
-  const _SharedState({@JsonKey(includeIfNull: false) this.setupParams, this.vpnOptions, required this.stopTip, required this.startTip, required this.localNetworkTip, required this.currentProfileName, required this.stopText, this.suspendedText = 'Suspended...', required this.onlyStatisticsProxy, this.showStopAction = true, @JsonKey(readValue: _readSuspendOnWifiSsids)  List<String> suspendOnWifiSsids = const [], this.mitm = false}): _suspendOnWifiSsids = suspendOnWifiSsids;
+  const _SharedState({@JsonKey(includeIfNull: false) this.setupParams, this.vpnOptions, required this.stopTip, required this.startTip, required this.localNetworkTip, required this.currentProfileName, required this.stopText, this.suspendedText = 'Suspended...', required this.onlyStatisticsProxy, this.showStopAction = true, @JsonKey(readValue: _readSuspendOnWifiSsids)  List<String> suspendOnWifiSsids = const [], this.mitm = false, this.allowLan = false, this.bypassPrivateRoute = true}): _suspendOnWifiSsids = suspendOnWifiSsids;
   factory _SharedState.fromJson(Map<String, dynamic> json) => _$SharedStateFromJson(json);
 
 @override@JsonKey(includeIfNull: false) final  SetupParams? setupParams;
@@ -5563,6 +5565,8 @@ class _SharedState implements SharedState {
 }
 
 @override@JsonKey() final  bool mitm;
+@override@JsonKey() final  bool allowLan;
+@override@JsonKey() final  bool bypassPrivateRoute;
 
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
@@ -5577,18 +5581,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedState&&(identical(other.setupParams, setupParams) || other.setupParams == setupParams)&&(identical(other.vpnOptions, vpnOptions) || other.vpnOptions == vpnOptions)&&(identical(other.stopTip, stopTip) || other.stopTip == stopTip)&&(identical(other.startTip, startTip) || other.startTip == startTip)&&(identical(other.localNetworkTip, localNetworkTip) || other.localNetworkTip == localNetworkTip)&&(identical(other.currentProfileName, currentProfileName) || other.currentProfileName == currentProfileName)&&(identical(other.stopText, stopText) || other.stopText == stopText)&&(identical(other.suspendedText, suspendedText) || other.suspendedText == suspendedText)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.showStopAction, showStopAction) || other.showStopAction == showStopAction)&&const DeepCollectionEquality().equals(other.suspendOnWifiSsids, _suspendOnWifiSsids)&&(identical(other.mitm, mitm) || other.mitm == mitm));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedState&&(identical(other.setupParams, setupParams) || other.setupParams == setupParams)&&(identical(other.vpnOptions, vpnOptions) || other.vpnOptions == vpnOptions)&&(identical(other.stopTip, stopTip) || other.stopTip == stopTip)&&(identical(other.startTip, startTip) || other.startTip == startTip)&&(identical(other.localNetworkTip, localNetworkTip) || other.localNetworkTip == localNetworkTip)&&(identical(other.currentProfileName, currentProfileName) || other.currentProfileName == currentProfileName)&&(identical(other.stopText, stopText) || other.stopText == stopText)&&(identical(other.suspendedText, suspendedText) || other.suspendedText == suspendedText)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.showStopAction, showStopAction) || other.showStopAction == showStopAction)&&const DeepCollectionEquality().equals(other.suspendOnWifiSsids, _suspendOnWifiSsids)&&(identical(other.mitm, mitm) || other.mitm == mitm)&&(identical(other.allowLan, allowLan) || other.allowLan == allowLan)&&(identical(other.bypassPrivateRoute, bypassPrivateRoute) || other.bypassPrivateRoute == bypassPrivateRoute));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,setupParams,vpnOptions,stopTip,startTip,localNetworkTip,currentProfileName,stopText,suspendedText,onlyStatisticsProxy,showStopAction,const DeepCollectionEquality().hash(_suspendOnWifiSsids),mitm);
+    return Object.hash(runtimeType,setupParams,vpnOptions,stopTip,startTip,localNetworkTip,currentProfileName,stopText,suspendedText,onlyStatisticsProxy,showStopAction,const DeepCollectionEquality().hash(_suspendOnWifiSsids),mitm,allowLan,bypassPrivateRoute);
 }
 
 @override
 String toString() {
-    return 'SharedState(setupParams: $setupParams, vpnOptions: $vpnOptions, stopTip: $stopTip, startTip: $startTip, localNetworkTip: $localNetworkTip, currentProfileName: $currentProfileName, stopText: $stopText, suspendedText: $suspendedText, onlyStatisticsProxy: $onlyStatisticsProxy, showStopAction: $showStopAction, suspendOnWifiSsids: $suspendOnWifiSsids, mitm: $mitm)';
+    return 'SharedState(setupParams: $setupParams, vpnOptions: $vpnOptions, stopTip: $stopTip, startTip: $startTip, localNetworkTip: $localNetworkTip, currentProfileName: $currentProfileName, stopText: $stopText, suspendedText: $suspendedText, onlyStatisticsProxy: $onlyStatisticsProxy, showStopAction: $showStopAction, suspendOnWifiSsids: $suspendOnWifiSsids, mitm: $mitm, allowLan: $allowLan, bypassPrivateRoute: $bypassPrivateRoute)';
 }
 
 
@@ -5599,7 +5603,7 @@ abstract mixin class _$SharedStateCopyWith<$Res> implements $SharedStateCopyWith
   factory _$SharedStateCopyWith(_SharedState value, $Res Function(_SharedState) _then) = __$SharedStateCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeIfNull: false) SetupParams? setupParams, VpnOptions? vpnOptions, String stopTip, String startTip, String localNetworkTip, String currentProfileName, String stopText, String suspendedText, bool onlyStatisticsProxy, bool showStopAction,@JsonKey(readValue: _readSuspendOnWifiSsids) List<String> suspendOnWifiSsids, bool mitm
+@JsonKey(includeIfNull: false) SetupParams? setupParams, VpnOptions? vpnOptions, String stopTip, String startTip, String localNetworkTip, String currentProfileName, String stopText, String suspendedText, bool onlyStatisticsProxy, bool showStopAction,@JsonKey(readValue: _readSuspendOnWifiSsids) List<String> suspendOnWifiSsids, bool mitm, bool allowLan, bool bypassPrivateRoute
 });
 
 
@@ -5616,7 +5620,7 @@ class __$SharedStateCopyWithImpl<$Res>
 
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? setupParams = freezed,Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? localNetworkTip = null,Object? currentProfileName = null,Object? stopText = null,Object? suspendedText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? suspendOnWifiSsids = null,Object? mitm = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? setupParams = freezed,Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? localNetworkTip = null,Object? currentProfileName = null,Object? stopText = null,Object? suspendedText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? suspendOnWifiSsids = null,Object? mitm = null,Object? allowLan = null,Object? bypassPrivateRoute = null,}) {
   return _then(_SharedState(
 setupParams: freezed == setupParams ? _self.setupParams : setupParams // ignore: cast_nullable_to_non_nullable
 as SetupParams?,vpnOptions: freezed == vpnOptions ? _self.vpnOptions : vpnOptions // ignore: cast_nullable_to_non_nullable
@@ -5630,6 +5634,8 @@ as String,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatistic
 as bool,showStopAction: null == showStopAction ? _self.showStopAction : showStopAction // ignore: cast_nullable_to_non_nullable
 as bool,suspendOnWifiSsids: null == suspendOnWifiSsids ? _self._suspendOnWifiSsids : suspendOnWifiSsids // ignore: cast_nullable_to_non_nullable
 as List<String>,mitm: null == mitm ? _self.mitm : mitm // ignore: cast_nullable_to_non_nullable
+as bool,allowLan: null == allowLan ? _self.allowLan : allowLan // ignore: cast_nullable_to_non_nullable
+as bool,bypassPrivateRoute: null == bypassPrivateRoute ? _self.bypassPrivateRoute : bypassPrivateRoute // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

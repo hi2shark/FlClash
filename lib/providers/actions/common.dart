@@ -4,6 +4,7 @@ part of '../action.dart';
 class CommonAction extends _$CommonAction {
   CoreController get _core => ref.read(coreHandlerProvider);
   bool _isUpdatingTraffic = false;
+  bool _installingUpdate = false;
   CancelToken? _updateCancelToken;
 
   @override
@@ -289,8 +290,18 @@ class CommonAction extends _$CommonAction {
     final download = ref.read(updateDownloadStateProvider);
     if (download is! UpdateReady) return;
     if (system.isAndroid) {
+      if (_installingUpdate) return;
+      _installingUpdate = true;
+      final int? status;
+      try {
+        status = await app?.installPackage(download.path);
+      } finally {
+        _installingUpdate = false;
+      }
+      if (status != null && packageInstallAborted(status)) {
+        return;
+      }
       ref.read(updateDownloadStateProvider.notifier).value = null;
-      final status = await app?.installPackage(download.path);
       await clearUpdateDownloads();
       if (status != null && packageInstallFailed(status)) {
         await _showUpdateFailure(
