@@ -1225,29 +1225,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '본 고지는 소프트웨어의 성격, 위험, 책임을 설명하는 것으로, GPL-3.0에 더해지는 추가 조항이 아니며 해당 라이선스가 부여하는 실행, 복제, 수정, 배포 등 어떤 권리도 제한하지 않습니다. 둘이 다를 경우 GPL-3.0이 우선합니다.';
 
   @override
-  String get disclaimerRestateTitle => '문구 다시 입력';
-
-  @override
-  String get disclaimerRestateTip =>
-      '내용을 이해했는지 확인하기 위해 아래 입력란에 다음 문구를 그대로 입력하세요.';
-
-  @override
-  String get disclaimerRestateHint => '위 문구를 입력하세요';
-
-  @override
-  String get disclaimerRestateMismatch => '문구와 일치하지 않습니다';
-
-  @override
-  String get disclaimerAcknowledgeTitle => '문구 확인';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      '내용을 이해했는지 확인하기 위해 다음 문구를 읽고 아래 항목에 체크하세요.';
-
-  @override
-  String get disclaimerAcknowledgeLabel => '이 문구를 읽고 이해했습니다';
-
-  @override
   String get agree => '동의';
 
   @override

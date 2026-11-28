@@ -1274,30 +1274,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta declaración explica la naturaleza, los riesgos y las responsabilidades del uso del Software. No es un término adicional a la GPL-3.0 ni limita ninguno de los derechos que esa licencia te otorga, incluidos los de ejecutar, copiar, modificar y distribuir el Software. Si ambas difieren, prevalece la GPL-3.0.';
 
   @override
-  String get disclaimerRestateTitle => 'Repite la declaración';
-
-  @override
-  String get disclaimerRestateTip =>
-      'Para confirmar que lo entiendes, escribe la siguiente declaración completa en el campo de abajo:';
-
-  @override
-  String get disclaimerRestateHint => 'Escribe la declaración anterior';
-
-  @override
-  String get disclaimerRestateMismatch => 'No coincide con la declaración';
-
-  @override
-  String get disclaimerAcknowledgeTitle => 'Confirma la declaración';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      'Para confirmar que lo entiendes, lee la siguiente declaración y marca la casilla de abajo:';
-
-  @override
-  String get disclaimerAcknowledgeLabel =>
-      'He leído y entiendo esta declaración';
-
-  @override
   String get agree => 'Aceptar';
 
   @override

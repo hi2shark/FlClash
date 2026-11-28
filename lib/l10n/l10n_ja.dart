@@ -1225,29 +1225,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '本声明は本ソフトウェアの性質、リスク、責任を説明するものであり、GPL-3.0 に加わる追加条項ではなく、同ライセンスがあなたに与える実行、複製、改変、配布などのいかなる権利も制限しません。両者が異なる場合は GPL-3.0 が優先します。';
 
   @override
-  String get disclaimerRestateTitle => '声明の復唱';
-
-  @override
-  String get disclaimerRestateTip =>
-      '内容を理解したことを確認するため、以下の声明を下の入力欄に正確に入力してください：';
-
-  @override
-  String get disclaimerRestateHint => '上記の声明を入力';
-
-  @override
-  String get disclaimerRestateMismatch => '声明の内容と一致しません';
-
-  @override
-  String get disclaimerAcknowledgeTitle => '声明の確認';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      '内容を理解したことを確認するため、以下の声明を読み、下のチェックボックスをオンにしてください：';
-
-  @override
-  String get disclaimerAcknowledgeLabel => 'この声明を読み、理解しました';
-
-  @override
   String get agree => '同意する';
 
   @override

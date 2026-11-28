@@ -1259,30 +1259,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This statement explains the nature, risks, and responsibilities of using the Software. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you, including to run, copy, modify, and distribute the Software. Where the two differ, GPL-3.0 prevails.';
 
   @override
-  String get disclaimerRestateTitle => 'Restate the statement';
-
-  @override
-  String get disclaimerRestateTip =>
-      'To confirm you understand, enter the following statement in full in the field below:';
-
-  @override
-  String get disclaimerRestateHint => 'Enter the statement above';
-
-  @override
-  String get disclaimerRestateMismatch => 'Does not match the statement';
-
-  @override
-  String get disclaimerAcknowledgeTitle => 'Confirm the statement';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      'To confirm you understand, read the following statement and check the box below:';
-
-  @override
-  String get disclaimerAcknowledgeLabel =>
-      'I have read and understand this statement';
-
-  @override
   String get agree => 'Agree';
 
   @override

@@ -1260,30 +1260,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Это заявление описывает характер, риски и ответственность при использовании Программы. Оно не является дополнительным условием к GPL-3.0 и не ограничивает никаких прав, которые даёт вам эта лицензия, включая право запускать, копировать, изменять и распространять Программу. При расхождении действует GPL-3.0.';
 
   @override
-  String get disclaimerRestateTitle => 'Повторите заявление';
-
-  @override
-  String get disclaimerRestateTip =>
-      'Чтобы подтвердить, что вы ознакомились с ним, полностью введите следующее заявление в поле ниже:';
-
-  @override
-  String get disclaimerRestateHint => 'Введите заявление выше';
-
-  @override
-  String get disclaimerRestateMismatch => 'Не совпадает с текстом заявления';
-
-  @override
-  String get disclaimerAcknowledgeTitle => 'Подтвердите заявление';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      'Чтобы подтвердить, что вы ознакомились с ним, прочитайте следующее заявление и отметьте пункт ниже:';
-
-  @override
-  String get disclaimerAcknowledgeLabel =>
-      'Я прочитал(а) и понимаю это заявление';
-
-  @override
   String get agree => 'Согласен';
 
   @override
