@@ -74,4 +74,13 @@ class ServiceConfigTest {
         assertSame(second, ServiceConfig.notificationParams.value)
         assertNotSame(first, ServiceConfig.notificationParams.value)
     }
+
+    @Test
+    fun `requestNotificationRefresh increments the refresh epoch`() {
+        val before = ServiceConfig.notificationRefreshEpoch.value
+
+        ServiceConfig.requestNotificationRefresh()
+
+        assertEquals(before + 1, ServiceConfig.notificationRefreshEpoch.value)
+    }
 }

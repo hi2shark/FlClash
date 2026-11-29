@@ -70,4 +70,31 @@ class SpeedTextReaderTest {
 
         assertEquals(6, coreReads)
     }
+
+    @Test
+    fun `reset clears idle cache so the next read asks the Core again`() {
+        reader.read(false)
+        repeat(5) { tick() }
+        val idleReads = coreReads
+
+        reader.reset()
+        coreText = "2.0KB/s↑  1.0KB/s↓"
+        assertEquals(coreText, tick())
+        assertEquals(idleReads + 1, coreReads)
+    }
+
+    @Test
+    fun `a throwing uid counter falls back to reading the Core`() {
+        var reads = 0
+        val throwingReader = SpeedTextReader(
+            uidBytes = { throw SecurityException("denied") },
+            readText = { reads++; "1.0KB/s↑  0B/s↓" },
+            clock = { millis },
+        )
+
+        assertEquals("1.0KB/s↑  0B/s↓", throwingReader.read(false))
+        millis += 1_000
+        assertEquals("1.0KB/s↑  0B/s↓", throwingReader.read(false))
+        assertEquals(2, reads)
+    }
 }

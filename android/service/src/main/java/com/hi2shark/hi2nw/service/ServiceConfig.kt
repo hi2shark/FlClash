@@ -5,6 +5,7 @@ import com.hi2shark.hi2nw.service.models.VpnOptions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 object ServiceConfig {
     @Volatile
@@ -13,6 +14,7 @@ object ServiceConfig {
     private val mutableMitm = MutableStateFlow(false)
     private val mutableSuspendOnWifiSsids = MutableStateFlow<Set<String>>(emptySet())
     private val mutablePackageCacheEpoch = MutableStateFlow(0L)
+    private val mutableNotificationRefreshEpoch = MutableStateFlow(0L)
 
     val vpnOptions: VpnOptions?
         get() = currentVpnOptions
@@ -27,6 +29,9 @@ object ServiceConfig {
         mutableSuspendOnWifiSsids.asStateFlow()
 
     val packageCacheEpoch: StateFlow<Long> = mutablePackageCacheEpoch.asStateFlow()
+
+    val notificationRefreshEpoch: StateFlow<Long> =
+        mutableNotificationRefreshEpoch.asStateFlow()
 
     fun updateVpnOptions(options: VpnOptions) {
         currentVpnOptions = options
@@ -46,5 +51,9 @@ object ServiceConfig {
 
     fun invalidatePackageCache() {
         mutablePackageCacheEpoch.value += 1
+    }
+
+    fun requestNotificationRefresh() {
+        mutableNotificationRefreshEpoch.update { it + 1 }
     }
 }

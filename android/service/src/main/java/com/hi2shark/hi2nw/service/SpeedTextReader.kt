@@ -22,9 +22,15 @@ internal class SpeedTextReader(
     private var movedAt = 0L
     private var text: String? = null
 
+    fun reset() {
+        bytes = Long.MIN_VALUE
+        movedAt = 0L
+        text = null
+    }
+
     fun read(onlyStatisticsProxy: Boolean): String {
         val now = clock()
-        val current = uidBytes()
+        val current = runCatching(uidBytes).getOrDefault(TrafficStats.UNSUPPORTED.toLong())
         if (current == TrafficStats.UNSUPPORTED.toLong() || current != bytes) {
             bytes = current
             movedAt = now

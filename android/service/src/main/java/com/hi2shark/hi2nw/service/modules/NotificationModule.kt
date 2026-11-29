@@ -27,15 +27,27 @@ import com.hi2shark.hi2nw.service.models.NotificationParams
 import com.hi2shark.hi2nw.service.models.getSpeedTrafficText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.launch
 
-private data class ExtendedNotificationParams(
+internal const val NOTIFICATION_TICK_INTERVAL_MS = 1_000L
+
+internal enum class NotificationTrigger {
+    ScreenOn,
+    ScreenOff,
+    UserPresent,
+    PermissionChanged,
+    ForegroundRefresh,
+}
+
+internal data class ExtendedNotificationParams(
     val title: String,
     val stopText: String,
     val showStopAction: Boolean,
@@ -43,20 +55,34 @@ private data class ExtendedNotificationParams(
     val suspendedText: String,
 )
 
-/**
- * A suspended service shows the suspended label instead of the live speed/traffic; the
- * combine re-derives this on every suspend transition and on each 1s ticker tick.
- */
-private fun NotificationParams.toExtended(
+internal data class NotificationRender(
+    val params: ExtendedNotificationParams,
+    val whenMillis: Long,
+)
+
+private data class NotificationWakeState(
+    val screenOn: Boolean,
+    val notificationsEnabled: Boolean,
+    val repostGeneration: Long,
+)
+
+private data class NotificationInput(
+    val wake: NotificationWakeState,
+    val params: NotificationParams,
+    val suspended: Boolean,
+)
+
+internal fun NotificationParams.toExtended(
+    suspended: Boolean = ServiceConfig.runtimeState.isSuspended,
     readSpeed: (Boolean) -> String = Core::getSpeedTrafficText,
 ): ExtendedNotificationParams = ExtendedNotificationParams(
     title,
     stopText,
     showStopAction,
-    if (ServiceConfig.runtimeState.isSuspended) {
+    if (suspended) {
         suspendedText
     } else {
-        readSpeed(onlyStatisticsProxy)
+        runCatching { readSpeed(onlyStatisticsProxy) }.getOrDefault("")
     },
     suspendedText,
 )
@@ -81,9 +107,13 @@ private fun buildServiceNotification(
     builder: NotificationCompat.Builder = createNotificationBuilder(service),
     stopPendingIntent: android.app.PendingIntent = QuickAction.STOP.quickIntent.toPendingIntent,
     updateActions: Boolean = true,
+    whenMillis: Long? = null,
 ): Notification = with(builder) {
     setContentTitle(params.title)
     setContentText(params.contentText)
+    if (whenMillis != null) {
+        setWhen(whenMillis)
+    }
     if (updateActions) {
         clearActions()
         if (params.showStopAction) {
@@ -113,6 +143,104 @@ private fun createNotificationBuilder(service: Service): NotificationCompat.Buil
     }
 }
 
+private fun safeRead(default: Boolean, block: () -> Boolean): Boolean =
+    runCatching(block).getOrDefault(default)
+
+internal suspend fun collectNotificationUpdates(
+    triggers: Flow<NotificationTrigger>,
+    paramsFlow: Flow<NotificationParams>,
+    suspendedFlow: Flow<Boolean>,
+    initialParams: NotificationParams,
+    initialSuspended: Boolean,
+    initialPosted: ExtendedNotificationParams,
+    initialWhenMillis: Long,
+    isScreenOn: () -> Boolean,
+    areNotificationsEnabled: () -> Boolean,
+    readSpeed: (Boolean) -> String,
+    resetSpeed: () -> Unit,
+    nowMillis: () -> Long,
+    tickIntervalMillis: Long = NOTIFICATION_TICK_INTERVAL_MS,
+    onUpdate: (NotificationRender) -> Boolean,
+) {
+    var lastState = initialParams to initialSuspended
+    var lastSuspended = initialSuspended
+    var lastOnlyStatisticsProxy = initialParams.onlyStatisticsProxy
+    var lastRepostGeneration = 0L
+    var lastPosted: ExtendedNotificationParams? = initialPosted
+    var stateChangedAt = initialWhenMillis
+
+    fun post(params: NotificationParams, suspended: Boolean, force: Boolean) {
+        val next = params.toExtended(suspended = suspended, readSpeed = readSpeed)
+        if (!force && next == lastPosted) return
+        if (onUpdate(NotificationRender(params = next, whenMillis = stateChangedAt))) {
+            lastPosted = next
+        } else {
+            lastPosted = null
+        }
+    }
+
+    val initialWake = NotificationWakeState(
+        screenOn = safeRead(default = true, isScreenOn),
+        notificationsEnabled = safeRead(default = true, areNotificationsEnabled),
+        repostGeneration = 0L,
+    )
+    val wakeFlow = triggers.scan(initialWake) { current, trigger ->
+        val enabled = safeRead(default = true, areNotificationsEnabled)
+        when (trigger) {
+            NotificationTrigger.ScreenOff -> NotificationWakeState(
+                screenOn = false,
+                notificationsEnabled = enabled,
+                repostGeneration = current.repostGeneration,
+            )
+
+            NotificationTrigger.ScreenOn -> NotificationWakeState(
+                screenOn = true,
+                notificationsEnabled = enabled,
+                repostGeneration = if (enabled) current.repostGeneration + 1 else current.repostGeneration,
+            )
+
+            NotificationTrigger.UserPresent,
+            NotificationTrigger.PermissionChanged,
+            NotificationTrigger.ForegroundRefresh,
+            -> NotificationWakeState(
+                screenOn = safeRead(default = true, isScreenOn),
+                notificationsEnabled = enabled,
+                repostGeneration = if (enabled) current.repostGeneration + 1 else current.repostGeneration,
+            )
+        }
+    }
+
+    combine(wakeFlow, paramsFlow, suspendedFlow, ::NotificationInput).collectLatest { input ->
+        if (!input.wake.notificationsEnabled) return@collectLatest
+        val nextState = input.params to input.suspended
+        val stateChanged = nextState != lastState
+        val forceRepost = input.wake.repostGeneration != lastRepostGeneration
+        if (!input.wake.screenOn && !stateChanged && !forceRepost) return@collectLatest
+
+        if (input.suspended != lastSuspended) {
+            stateChangedAt = nowMillis()
+            resetSpeed()
+            lastSuspended = input.suspended
+        }
+        if (input.params.onlyStatisticsProxy != lastOnlyStatisticsProxy) {
+            resetSpeed()
+            lastOnlyStatisticsProxy = input.params.onlyStatisticsProxy
+        }
+        lastState = nextState
+        lastRepostGeneration = input.wake.repostGeneration
+
+        if (stateChanged || forceRepost) {
+            post(input.params, input.suspended, force = true)
+        }
+        if (!input.wake.screenOn || input.suspended) return@collectLatest
+
+        while (true) {
+            delay(tickIntervalMillis)
+            post(input.params, input.suspended, force = false)
+        }
+    }
+}
+
 internal class NotificationModule(
     private val service: Service,
     private val scope: CoroutineScope,
@@ -122,7 +250,13 @@ internal class NotificationModule(
 
     override fun start() {
         service.ensureNotificationChannel()
-        val initial = ServiceConfig.notificationParams.value.toExtended(speedTexts::read)
+        val startedAt = System.currentTimeMillis()
+        val initialSuspended = ServiceConfig.runtimeState.isSuspended
+        val initialParams = ServiceConfig.notificationParams.value
+        val initial = initialParams.toExtended(
+            suspended = initialSuspended,
+            readSpeed = speedTexts::read,
+        )
         lastActionState = initial.showStopAction to initial.stopText
         service.startForeground(
             buildServiceNotification(
@@ -130,43 +264,54 @@ internal class NotificationModule(
                 params = initial,
                 builder = notificationBuilder,
                 stopPendingIntent = stopIntent,
+                whenMillis = startedAt,
             ),
         )
         scope.launch {
-            // Some ROMs, vivo's among them, drop updates posted behind the
-            // keyguard, so unlocking restarts the loop to post once more.
-            // SystemUI, an app, sends USER_PRESENT, which a receiver that is
-            // not exported never gets; all three actions are protected.
-            service.receiveBroadcastFlow(exported = true) {
+            // Some ROMs drop updates posted behind the keyguard, so USER_PRESENT
+            // and foreground resume force a repost; USER_PRESENT comes from SystemUI
+            // and requires an exported receiver.
+            val broadcastTriggers = service.receiveBroadcastFlow(exported = true) {
                 addAction(Intent.ACTION_SCREEN_ON)
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_USER_PRESENT)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     addAction(NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED)
                 }
-            }.map { intent ->
-                val screenOn = intent.action == Intent.ACTION_SCREEN_ON ||
-                    (intent.action != Intent.ACTION_SCREEN_OFF && isScreenOn())
-                screenOn && areNotificationsEnabled()
-            }.onStart {
-                emit(isScreenOn() && areNotificationsEnabled())
-            }.collectLatest { active ->
-                if (!active) return@collectLatest
-                combine(
-                    flow {
-                        while (true) {
-                            delay(1_000)
-                            emit(Unit)
-                        }
-                    },
-                    ServiceConfig.notificationParams,
-                    // isSuspendedFlow re-emits once runtimeState is up to date.
-                    ServiceConfig.runtimeState.isSuspendedFlow,
-                ) { _, params, _ ->
-                    params.toExtended(speedTexts::read)
-                }.distinctUntilChanged()
-                    .collect(::update)
+            }.mapNotNull { intent ->
+                when (intent.action) {
+                    Intent.ACTION_SCREEN_ON -> NotificationTrigger.ScreenOn
+                    Intent.ACTION_SCREEN_OFF -> NotificationTrigger.ScreenOff
+                    Intent.ACTION_USER_PRESENT -> NotificationTrigger.UserPresent
+                    else -> if (
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                        intent.action == NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED
+                    ) {
+                        NotificationTrigger.PermissionChanged
+                    } else {
+                        null
+                    }
+                }
             }
+            val refreshTriggers = ServiceConfig.notificationRefreshEpoch
+                .drop(1)
+                .map { NotificationTrigger.ForegroundRefresh }
+
+            collectNotificationUpdates(
+                triggers = merge(broadcastTriggers, refreshTriggers),
+                paramsFlow = ServiceConfig.notificationParams,
+                suspendedFlow = ServiceConfig.runtimeState.isSuspendedFlow,
+                initialParams = initialParams,
+                initialSuspended = initialSuspended,
+                initialPosted = initial,
+                initialWhenMillis = startedAt,
+                isScreenOn = ::isScreenOn,
+                areNotificationsEnabled = ::areNotificationsEnabled,
+                readSpeed = speedTexts::read,
+                resetSpeed = speedTexts::reset,
+                nowMillis = System::currentTimeMillis,
+                onUpdate = ::update,
+            )
         }
     }
 
@@ -182,21 +327,25 @@ internal class NotificationModule(
 
     private val stopIntent by lazy { QuickAction.STOP.quickIntent.toPendingIntent }
 
-    private fun update(params: ExtendedNotificationParams) {
+    private fun update(render: NotificationRender): Boolean = runCatching {
+        val manager = service.getSystemService<NotificationManager>() ?: return@runCatching false
+        val params = render.params
         val actionState = params.showStopAction to params.stopText
         val actionsChanged = actionState != lastActionState
-        lastActionState = actionState
-        service.getSystemService<NotificationManager>()?.notify(
-            GlobalState.NOTIFICATION_ID,
-            buildServiceNotification(
-                service = service,
-                params = params,
-                builder = notificationBuilder,
-                stopPendingIntent = stopIntent,
-                updateActions = actionsChanged,
-            ),
+        val notification = buildServiceNotification(
+            service = service,
+            params = params,
+            builder = notificationBuilder,
+            stopPendingIntent = stopIntent,
+            updateActions = actionsChanged,
+            whenMillis = render.whenMillis,
         )
-    }
+        lastActionState = actionState
+        manager.notify(GlobalState.NOTIFICATION_ID, notification)
+        true
+    }.onFailure { error ->
+        GlobalState.log("Unable to update notification: $error")
+    }.getOrDefault(false)
 
     override fun stop() {
         service.stopForegroundCompat()

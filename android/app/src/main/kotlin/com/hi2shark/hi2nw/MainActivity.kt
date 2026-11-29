@@ -8,6 +8,7 @@ import com.hi2shark.hi2nw.plugins.LinkPlugin
 import com.hi2shark.hi2nw.plugins.ServicePlugin
 import com.hi2shark.hi2nw.plugins.TilePlugin
 import com.hi2shark.hi2nw.plugins.WifiSsidPlugin
+import com.hi2shark.hi2nw.service.ServiceConfig
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -15,6 +16,11 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ServiceConfig.requestNotificationRefresh()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
