@@ -16,14 +16,12 @@ import com.hi2shark.hi2nw.core.Core
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.net.Inet4Address
-import java.net.Inet6Address
 import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
 
 private data class NetworkInfo(
     @Volatile var losingUntilMillis: Long = 0,
-    @Volatile var dnsList: List<InetAddress> = emptyList(),
+    @Volatile var dnsList: List<InetAddress>? = null,
     @Volatile var validated: Boolean = false,
     @Volatile var transportPriority: Int = UNKNOWN_TRANSPORT_PRIORITY,
 )
@@ -66,10 +64,16 @@ object NetworkObserver {
                 networkInfos.keys.retainAll(setOf(network))
             }
             val caps = connectivity?.getNetworkCapabilities(network)
+            val linkDns = runCatching {
+                connectivity?.getLinkProperties(network)?.dnsServers
+            }.getOrNull().orEmpty()
             val info = networkInfos.computeIfAbsent(network) { NetworkInfo() }
             info.losingUntilMillis = 0
             info.validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
             info.transportPriority = transportPriorityOf(caps)
+            if (linkDns.isNotEmpty()) {
+                info.dnsList = linkDns
+            }
             scheduleUpdateDns()
         }
 
@@ -176,12 +180,11 @@ object NetworkObserver {
     private fun updateDns() {
         val preferred = resolvePreferredNetwork()
         mutableActivePhysicalNetwork.value = preferred
-        val dnsList = preferred
-            ?.let { networkInfos[it]?.dnsList }
-            .orEmpty()
-            .map { address -> address.asSocketAddressText(DNS_PORT) }
-            .distinct()
-        if (dnsList != currentDnsList) {
+        val preferredInfo = preferred?.let(networkInfos::get)
+        val rawDns = preferredInfo?.dnsList
+        val dnsList = formatSystemDnsServers(rawDns.orEmpty(), DNS_PORT)
+        val awaitingLinkProperties = preferredInfo != null && rawDns == null
+        if (shouldPublishSystemDns(currentDnsList, dnsList, awaitingLinkProperties)) {
             currentDnsList = dnsList
             Core.updateDNS(dnsList.joinToString(","))
         }
@@ -198,9 +201,3 @@ object NetworkObserver {
 private const val DNS_PORT = 53
 private const val DNS_UPDATE_DELAY_MILLIS = 200L
 private const val UNKNOWN_TRANSPORT_PRIORITY = 100
-
-private fun InetAddress.asSocketAddressText(port: Int): String = when (this) {
-    is Inet6Address -> "[$hostAddress]:$port"
-    is Inet4Address -> "$hostAddress:$port"
-    else -> error("Unsupported address type: ${javaClass.name}")
-}
