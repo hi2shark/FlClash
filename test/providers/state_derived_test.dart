@@ -1222,6 +1222,58 @@ void main() {
       );
     },
   );
+
+  test(
+    'vpnOptions keeps dnsEnable false without a profile and true unless a custom profile turns DNS off',
+    () async {
+      expect(container.read(patchClashConfigProvider).dns.enable, isFalse);
+      expect(
+        (await container.read(vpnOptionsProvider.future)).dnsEnable,
+        false,
+      );
+
+      final normal = Profile.normal(label: 'Sub');
+      final customDefault = Profile.custom(label: 'CustomDefault');
+      final customOff = Profile.custom(label: 'CustomOff').copyWith(
+        overrides: const ProfileOverrides(
+          dns: Dns(enable: false),
+          dnsOverrideKeys: {DnsOverrideKey.enable},
+        ),
+      );
+      final customOn = Profile.custom(label: 'CustomOn').copyWith(
+        overrides: const ProfileOverrides(
+          dns: Dns(enable: true),
+          dnsOverrideKeys: {DnsOverrideKey.enable},
+        ),
+      );
+      _profiles(
+        container,
+      ).replace([normal, customDefault, customOff, customOn]);
+
+      container
+          .read(currentProfileIdProvider.notifier)
+          .update((_) => normal.id);
+      expect((await container.read(vpnOptionsProvider.future)).dnsEnable, true);
+
+      container
+          .read(currentProfileIdProvider.notifier)
+          .update((_) => customDefault.id);
+      expect((await container.read(vpnOptionsProvider.future)).dnsEnable, true);
+
+      container
+          .read(currentProfileIdProvider.notifier)
+          .update((_) => customOff.id);
+      expect(
+        (await container.read(vpnOptionsProvider.future)).dnsEnable,
+        false,
+      );
+
+      container
+          .read(currentProfileIdProvider.notifier)
+          .update((_) => customOn.id);
+      expect((await container.read(vpnOptionsProvider.future)).dnsEnable, true);
+    },
+  );
 }
 
 TestProfiles _profiles(ProviderContainer container) {

@@ -315,13 +315,19 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
   );
   final clashConfig = ref.watch(
     patchClashConfigProvider.select(
-      (state) => (
-        tun: state.tun,
-        mixedPort: state.mixedPort,
-        dnsEnable: state.dns.enable,
-      ),
+      (state) => (tun: state.tun, mixedPort: state.mixedPort),
     ),
   );
+  final currentProfileId = ref.watch(currentProfileIdProvider);
+  final dnsEnable = currentProfileId == null
+      ? false
+      : ref.watch(
+          profileProvider(currentProfileId).select(
+            (profile) => profile != null && profile.type == ProfileType.custom
+                ? profile.overrides.customDnsEnabled
+                : true,
+          ),
+        );
   final vpnSetting = ref.watch(vpnSettingProvider);
   final safeMode = ref.watch(safeModeProvider);
   final modules = ref.watch(mitmModuleNetworkProvider.future);
@@ -361,7 +367,7 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
     port: clashConfig.mixedPort,
     ipv6: vpnSetting.ipv6,
     dnsHijacking: vpnSetting.dnsHijacking,
-    dnsEnable: clashConfig.dnsEnable,
+    dnsEnable: dnsEnable,
     accessControlProps: vpnSetting.accessControlProps,
     allowBypass: vpnSetting.allowBypass,
     bypassDomain:
