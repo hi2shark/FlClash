@@ -42,7 +42,10 @@ class VpnService : SystemVpnService(), ManagedService {
     private val modules = ServiceModules(this)
     private val binder = LocalBinder()
     private val tunLock = Any()
+    private val underlyingNetworkLock = Any()
     private var tunRunning = false
+    private var hasAppliedUnderlyingNetwork = false
+    private var lastUnderlyingNetwork: Network? = null
     private var serviceScope: CoroutineScope? = null
     private var underlyingNetworkJob: Job? = null
 
@@ -210,7 +213,7 @@ class VpnService : SystemVpnService(), ManagedService {
             establish()?.detachFd()
                 ?: error("VPN establishment was rejected by the system")
         }
-        applyUnderlyingNetwork(NetworkObserver.activePhysicalNetwork.value)
+        applyUnderlyingNetwork(NetworkObserver.activePhysicalNetwork.value, force = true)
         synchronized(tunLock) {
             tunRunning = true
             try {
@@ -310,11 +313,24 @@ class VpnService : SystemVpnService(), ManagedService {
         }
     }
 
-    private fun applyUnderlyingNetwork(network: Network?) {
-        runCatching {
-            setUnderlyingNetworks(network?.let { arrayOf(it) })
-        }.onFailure { error ->
-            GlobalState.log("Unable to update underlying networks: $error")
+    private fun applyUnderlyingNetwork(network: Network?, force: Boolean = false) {
+        synchronized(underlyingNetworkLock) {
+            if (force) {
+                hasAppliedUnderlyingNetwork = false
+                lastUnderlyingNetwork = null
+            } else if (hasAppliedUnderlyingNetwork && lastUnderlyingNetwork == network) {
+                return
+            }
+            runCatching {
+                setUnderlyingNetworks(network?.let { arrayOf(it) })
+            }.onSuccess { applied ->
+                if (applied) {
+                    lastUnderlyingNetwork = network
+                    hasAppliedUnderlyingNetwork = true
+                }
+            }.onFailure { error ->
+                GlobalState.log("Unable to update underlying networks: $error")
+            }
         }
     }
 
@@ -333,6 +349,13 @@ class VpnService : SystemVpnService(), ManagedService {
             ServiceConfig.packageCacheEpoch.drop(1).collect {
                 uidPackageNameMap.clear()
             }
+        }
+    }
+
+    private fun clearUnderlyingNetworkState() {
+        synchronized(underlyingNetworkLock) {
+            hasAppliedUnderlyingNetwork = false
+            lastUnderlyingNetwork = null
         }
     }
 
@@ -430,6 +453,7 @@ class VpnService : SystemVpnService(), ManagedService {
             Core.stopTun()
             tunRunning = false
         }
+        clearUnderlyingNetworkState()
     }
 
     companion object {
