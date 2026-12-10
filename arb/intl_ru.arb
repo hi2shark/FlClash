@@ -1345,6 +1345,7 @@
   "mixinSettings": "Настройки подмешивания",
   "morph": "Morph",
   "morphGrade": "Уровень Morph",
+  "udpMode": "Режим UDP",
   "mtu": "MTU",
   "mux": "TLS Mux",
   "networkTest": "Тест сети",

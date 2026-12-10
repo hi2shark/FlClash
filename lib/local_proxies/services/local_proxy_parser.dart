@@ -535,12 +535,13 @@ class LocalProxyParser {
     'ech',
     'fp',
   };
-  static const _nowhereNw3QueryKeys = {'net', 'cipher', 'grade'};
+  static const _nowhereNw3QueryKeys = {'net', 'cipher', 'grade', 'udp'};
   static const _nowhereNw3AllowedKeys = {
     'net',
     'morph',
     'grade',
     'cipher',
+    'udp',
     'sni',
     'pin',
     'insecure',
@@ -913,6 +914,18 @@ class LocalProxyParser {
       cipher = rawCipher;
     }
 
+    String? udpMode;
+    if (query.containsKey('udp')) {
+      final rawUDPMode = query['udp']!;
+      if (rawUDPMode != 'socket' && rawUDPMode != 'target') {
+        return LocalProxyParseResult(
+          raw: raw,
+          error: 'Nowhere udp must be socket or target',
+        );
+      }
+      udpMode = rawUDPMode;
+    }
+
     bool? morph;
     if (query.containsKey('morph')) {
       final rawMorph = query['morph']!;
@@ -960,6 +973,9 @@ class LocalProxyParser {
     }
     if (cipher != null) {
       config['cipher'] = cipher;
+    }
+    if (udpMode != null) {
+      config['udp-mode'] = udpMode;
     }
     final sni = query['sni'];
     if (sni != null && sni.isNotEmpty && sni != 'none') {

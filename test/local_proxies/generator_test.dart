@@ -716,7 +716,7 @@ void main() {
     });
 
     test(
-      'validates Nowhere 3.5.0 grade and cipher strictly and strips them from NW2',
+      'validates Nowhere 3.6.1 grade, cipher, and udp-mode strictly and strips them from NW2',
       () {
         for (final grade in ['full', 'core']) {
           for (final cipher in ['chacha', 'aes']) {
@@ -767,8 +767,35 @@ void main() {
           );
         }
 
+        for (final udpMode in ['socket', 'target']) {
+          final config = _validNowhere3Config()
+            ..addAll({'udp-mode': udpMode, 'udp': false});
+          final map = _firstProxy(
+            generator.generateYaml([_proxy(type: 'nowhere', config: config)]),
+          );
+          expect(map['udp-mode'], udpMode);
+        }
+
+        for (final badUDPMode in ['SOCKET', 'full', 123]) {
+          final config = _validNowhere3Config()
+            ..addAll({'udp-mode': badUDPMode});
+          expect(
+            () => generator.generateYaml([
+              _proxy(type: 'nowhere', config: config),
+            ]),
+            throwsA(
+              isA<ArgumentError>().having(
+                (error) => error.toString(),
+                'message',
+                contains('udp-mode'),
+              ),
+            ),
+            reason: '$badUDPMode',
+          );
+        }
+
         final nw2WithNw3Opts = _validNowhereConfig()
-          ..addAll({'grade': 'core', 'cipher': 'aes'});
+          ..addAll({'grade': 'core', 'cipher': 'aes', 'udp-mode': 'target'});
         final nw2Map = _firstProxy(
           generator.generateYaml([
             _proxy(type: 'nowhere', config: nw2WithNw3Opts),
@@ -776,6 +803,7 @@ void main() {
         );
         expect(nw2Map.containsKey('grade'), isFalse);
         expect(nw2Map.containsKey('cipher'), isFalse);
+        expect(nw2Map.containsKey('udp-mode'), isFalse);
       },
     );
 

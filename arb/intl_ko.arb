@@ -1345,6 +1345,7 @@
   "mixinSettings": "믹스인 설정",
   "morph": "Morph",
   "morphGrade": "Morph 등급",
+  "udpMode": "UDP 모드",
   "mtu": "MTU",
   "mux": "TLS Mux",
   "networkTest": "네트워크 테스트",

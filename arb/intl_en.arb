@@ -1531,6 +1531,7 @@
   "mixinSettings": "Mixin Settings",
   "morph": "Morph",
   "morphGrade": "Morph Grade",
+  "udpMode": "UDP Mode",
   "mtu": "MTU",
   "mux": "TLS Mux",
   "networkTest": "Network Test",

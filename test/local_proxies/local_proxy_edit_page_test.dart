@@ -778,82 +778,91 @@ void main() {
     );
   });
 
-  testWidgets('round-trips Nowhere 3 transport, grade, cipher, and morph', (
-    tester,
-  ) async {
-    final original = _proxy(
-      id: 23,
-      name: 'Nowhere 3 Node',
-      type: 'nowhere',
-      config: {
-        'name': 'Nowhere 3 Node',
-        'type': 'nowhere',
-        'server': 'example.com',
-        'port': 2077,
-        'password': '0123456789abcdef0123456789abcdef',
-        'udp': true,
-        'alpn': ['nw3'],
-        'net': 'udp',
-        'grade': 'core',
-        'cipher': 'aes',
-        'morph': false,
-      },
-    );
-    await tester.runAsync(() => localProxyStore.add(original));
-    final storedBeforeEdit = localProxyStore.proxies.single;
+  testWidgets(
+    'round-trips Nowhere 3 transport, grade, cipher, udp-mode, and morph',
+    (tester) async {
+      final original = _proxy(
+        id: 23,
+        name: 'Nowhere 3 Node',
+        type: 'nowhere',
+        config: {
+          'name': 'Nowhere 3 Node',
+          'type': 'nowhere',
+          'server': 'example.com',
+          'port': 2077,
+          'password': '0123456789abcdef0123456789abcdef',
+          'udp': true,
+          'alpn': ['nw3'],
+          'net': 'udp',
+          'grade': 'core',
+          'cipher': 'aes',
+          'udp-mode': 'target',
+          'morph': false,
+        },
+      );
+      await tester.runAsync(() => localProxyStore.add(original));
+      final storedBeforeEdit = localProxyStore.proxies.single;
 
-    await tester.pumpWidget(_wrap(LocalProxyEditPage(proxy: storedBeforeEdit)));
-    await _pumpFrames(tester);
+      await tester.pumpWidget(
+        _wrap(LocalProxyEditPage(proxy: storedBeforeEdit)),
+      );
+      await _pumpFrames(tester);
 
-    expect(
-      _fieldController(tester, 'Share key (shared key)').text,
-      '0123456789abcdef0123456789abcdef',
-    );
-    expect(find.text('Morph Grade'), findsOneWidget);
-    expect(find.text('Core (core)'), findsOneWidget);
-    expect(find.text('Cipher'), findsOneWidget);
-    expect(find.text('AES-128-CTR (aes)'), findsOneWidget);
-    expect(find.text('Morph'), findsOneWidget);
-    expect(find.text('Up'), findsNothing);
-    expect(find.text('Down'), findsNothing);
+      expect(
+        _fieldController(tester, 'Share key (shared key)').text,
+        '0123456789abcdef0123456789abcdef',
+      );
+      expect(find.text('Morph Grade'), findsOneWidget);
+      expect(find.text('Core (core)'), findsOneWidget);
+      expect(find.text('Cipher'), findsOneWidget);
+      expect(find.text('AES-128-CTR (aes)'), findsOneWidget);
+      expect(find.text('Target (target)'), findsOneWidget);
+      expect(find.text('Morph'), findsOneWidget);
+      expect(find.text('Up'), findsNothing);
+      expect(find.text('Down'), findsNothing);
 
-    await _tapSave(tester);
-    final saved = localProxyStore.proxies.single.config;
-    expect(saved['alpn'], ['nw3']);
-    expect(saved['net'], 'udp');
-    expect(saved['grade'], 'core');
-    expect(saved['cipher'], 'aes');
-    expect(saved['morph'], isFalse);
-    expect(saved.containsKey('up'), isFalse);
-    expect(saved.containsKey('down'), isFalse);
-    expect(saved.containsKey('mux'), isFalse);
-  });
+      await _tapSave(tester);
+      final saved = localProxyStore.proxies.single.config;
+      expect(saved['alpn'], ['nw3']);
+      expect(saved['net'], 'udp');
+      expect(saved['grade'], 'core');
+      expect(saved['cipher'], 'aes');
+      expect(saved['udp-mode'], 'target');
+      expect(saved['morph'], isFalse);
+      expect(saved.containsKey('up'), isFalse);
+      expect(saved.containsKey('down'), isFalse);
+      expect(saved.containsKey('mux'), isFalse);
+    },
+  );
 
-  testWidgets('defaults new Nowhere 3 nodes to full grade and chacha cipher', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(const LocalProxyEditPage(initialType: 'nowhere')),
-    );
-    await _pumpFrames(tester);
+  testWidgets(
+    'defaults new Nowhere 3 nodes to core grade, aes cipher, and socket udp-mode',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(const LocalProxyEditPage(initialType: 'nowhere')),
+      );
+      await _pumpFrames(tester);
 
-    await _enterField(tester, 'Name', 'Fresh NW3');
-    await _enterField(tester, 'Server', 'example.com');
-    await _enterField(tester, 'Port', '2077');
-    await _enterField(
-      tester,
-      'Share key (shared key)',
-      '0123456789abcdef0123456789abcdef',
-    );
-    expect(find.text('Full (full)'), findsOneWidget);
-    expect(find.text('ChaCha20 (chacha)'), findsOneWidget);
+      await _enterField(tester, 'Name', 'Fresh NW3');
+      await _enterField(tester, 'Server', 'example.com');
+      await _enterField(tester, 'Port', '2077');
+      await _enterField(
+        tester,
+        'Share key (shared key)',
+        '0123456789abcdef0123456789abcdef',
+      );
+      expect(find.text('Core (core)'), findsOneWidget);
+      expect(find.text('AES-128-CTR (aes)'), findsOneWidget);
+      expect(find.text('Socket (socket)'), findsOneWidget);
 
-    await _tapSave(tester);
-    final saved = localProxyStore.proxies.single.config;
-    expect(saved['alpn'], ['nw3']);
-    expect(saved['grade'], 'full');
-    expect(saved['cipher'], 'chacha');
-  });
+      await _tapSave(tester);
+      final saved = localProxyStore.proxies.single.config;
+      expect(saved['alpn'], ['nw3']);
+      expect(saved['grade'], 'core');
+      expect(saved['cipher'], 'aes');
+      expect(saved['udp-mode'], 'socket');
+    },
+  );
 
   testWidgets('rejects Nowhere 3 keys that are not 32 hex characters', (
     tester,

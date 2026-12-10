@@ -846,6 +846,7 @@ const _proxyVariants = <String, Map<String, YamlSchema>>{
     'morph': _bool,
     'grade': YamlSchema.scalar(['full', 'core']),
     'cipher': YamlSchema.scalar(['chacha', 'aes']),
+    'udp-mode': YamlSchema.scalar(['socket', 'target']),
     'pool': _str,
     'prewarm-on-start': _bool,
     'max-concurrent-dials': _str,

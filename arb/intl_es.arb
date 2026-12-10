@@ -1345,6 +1345,7 @@
   "mixinSettings": "Ajustes del mix-in",
   "morph": "Morph",
   "morphGrade": "Nivel Morph",
+  "udpMode": "Modo UDP",
   "mtu": "MTU",
   "mux": "Mux TLS",
   "networkTest": "Prueba de red",

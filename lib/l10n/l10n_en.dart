@@ -4645,6 +4645,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get morphGrade => 'Morph Grade';
 
   @override
+  String get udpMode => 'UDP Mode';
+
+  @override
   String get mtu => 'MTU';
 
   @override

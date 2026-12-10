@@ -83,6 +83,7 @@ const _nowhereControlledFields = {
   'morph',
   'grade',
   'cipher',
+  'udp-mode',
   'pool',
   'prewarm-on-start',
   'max-concurrent-dials',
@@ -110,6 +111,8 @@ const _nowhereVersions = ['nw3', 'nw2'];
 const _nowhereCiphers = ['chacha', 'aes'];
 
 const _nowhereGrades = ['full', 'core'];
+
+const _nowhereUDPModes = ['socket', 'target'];
 
 const _sudokuAeadMethods = ['aes-128-gcm', 'chacha20-poly1305', 'none'];
 
@@ -413,6 +416,7 @@ class _LocalProxyEditPageState extends State<LocalProxyEditPage> {
   late String _nowhereNet;
   late String _nowhereCipher;
   late String _nowhereGrade;
+  late String _nowhereUDPMode;
   late String _sudokuAeadMethod;
   late String _sudokuTableType;
   late String _sudokuMultiplex;
@@ -736,6 +740,7 @@ class _LocalProxyEditPageState extends State<LocalProxyEditPage> {
     _nowhereNet = _nowhereNetFromConfig(config);
     _nowhereCipher = _nowhereCipherFromConfig(config);
     _nowhereGrade = _nowhereGradeFromConfig(config);
+    _nowhereUDPMode = _nowhereUDPModeFromConfig(config);
     _sudokuAeadMethod = config['aead-method']?.toString() ?? '';
     if (!_sudokuAeadMethods.contains(_sudokuAeadMethod)) {
       _sudokuAeadMethod = _sudokuAeadMethods.first;
@@ -1149,6 +1154,7 @@ class _LocalProxyEditPageState extends State<LocalProxyEditPage> {
           base['morph'] = _morph;
           base['grade'] = _nowhereGrade;
           base['cipher'] = _nowhereCipher;
+          base['udp-mode'] = _nowhereUDPMode;
           _applyNowhereDialerAndCongestion(base);
         } else {
           _applyNowhereTlsOptions(base);
@@ -1506,14 +1512,21 @@ class _LocalProxyEditPageState extends State<LocalProxyEditPage> {
     final cipher = config['cipher'];
     final value = cipher is String ? cipher : '';
     if (_nowhereCiphers.contains(value)) return value;
-    return 'chacha';
+    return 'aes';
   }
 
   String _nowhereGradeFromConfig(Map<String, dynamic> config) {
     final grade = config['grade'];
     final value = grade is String ? grade : '';
     if (_nowhereGrades.contains(value)) return value;
-    return 'full';
+    return 'core';
+  }
+
+  String _nowhereUDPModeFromConfig(Map<String, dynamic> config) {
+    final udpMode = config['udp-mode'];
+    final value = udpMode is String ? udpMode : '';
+    if (_nowhereUDPModes.contains(value)) return value;
+    return 'socket';
   }
 
   void _applyNowhereTlsOptions(Map<String, dynamic> base) {
@@ -2522,7 +2535,7 @@ class _LocalProxyEditPageState extends State<LocalProxyEditPage> {
             }),
           ),
           const SizedBox(height: 16),
-          if (_isNowhere3)
+          if (_isNowhere3) ...[
             _buildDropdown(
               label: appLocalizations.network,
               value: _nowhereNet,
@@ -2532,8 +2545,19 @@ class _LocalProxyEditPageState extends State<LocalProxyEditPage> {
               ],
               onChanged: (value) =>
                   setState(() => _nowhereNet = value ?? 'tcp'),
-            )
-          else
+            ),
+            const SizedBox(height: 16),
+            _buildDropdown(
+              label: appLocalizations.udpMode,
+              value: _nowhereUDPMode,
+              items: const [
+                (value: 'socket', label: 'Socket (socket)'),
+                (value: 'target', label: 'Target (target)'),
+              ],
+              onChanged: (value) =>
+                  setState(() => _nowhereUDPMode = value ?? 'socket'),
+            ),
+          ] else
             Row(
               children: [
                 Expanded(
@@ -2583,22 +2607,22 @@ class _LocalProxyEditPageState extends State<LocalProxyEditPage> {
               label: appLocalizations.morphGrade,
               value: _nowhereGrade,
               items: const [
-                (value: 'full', label: 'Full (full)'),
                 (value: 'core', label: 'Core (core)'),
+                (value: 'full', label: 'Full (full)'),
               ],
               onChanged: (value) =>
-                  setState(() => _nowhereGrade = value ?? 'full'),
+                  setState(() => _nowhereGrade = value ?? 'core'),
             ),
             const SizedBox(height: 16),
             _buildDropdown(
               label: appLocalizations.cipher,
               value: _nowhereCipher,
               items: const [
-                (value: 'chacha', label: 'ChaCha20 (chacha)'),
                 (value: 'aes', label: 'AES-128-CTR (aes)'),
+                (value: 'chacha', label: 'ChaCha20 (chacha)'),
               ],
               onChanged: (value) =>
-                  setState(() => _nowhereCipher = value ?? 'chacha'),
+                  setState(() => _nowhereCipher = value ?? 'aes'),
             ),
           ],
           if (!_isNowhere3 && _dedicatedTcpTcp) ...[

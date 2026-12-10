@@ -8184,6 +8184,12 @@ abstract class AppLocalizations {
   /// **'Morph Grade'**
   String get morphGrade;
 
+  /// No description provided for @udpMode.
+  ///
+  /// In en, this message translates to:
+  /// **'UDP Mode'**
+  String get udpMode;
+
   /// No description provided for @mtu.
   ///
   /// In en, this message translates to:

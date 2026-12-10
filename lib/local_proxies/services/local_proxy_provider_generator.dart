@@ -133,6 +133,7 @@ class LocalProxyProviderGenerator {
     map.remove('net');
     map.remove('grade');
     map.remove('cipher');
+    map.remove('udp-mode');
 
     _normalizeNowhereMorph(proxy, map);
 
@@ -197,6 +198,7 @@ class LocalProxyProviderGenerator {
     _normalizeNowhereMorph(proxy, map);
     _normalizeNowhereGrade(proxy, map);
     _normalizeNowhereCipher(proxy, map);
+    _normalizeNowhereUDPMode(proxy, map);
 
     _normalizeNonNegativeInteger(proxy, map, 'cwnd');
 
@@ -389,6 +391,16 @@ class LocalProxyProviderGenerator {
     }
     if (value is! String || (value != 'chacha' && value != 'aes')) {
       _invalidNowhere(proxy, 'cipher must be "chacha" or "aes"');
+    }
+  }
+
+  void _normalizeNowhereUDPMode(LocalProxy proxy, Map<String, dynamic> map) {
+    final value = map['udp-mode'];
+    if (value == null) {
+      return;
+    }
+    if (value is! String || (value != 'socket' && value != 'target')) {
+      _invalidNowhere(proxy, 'udp-mode must be "socket" or "target"');
     }
   }
 
