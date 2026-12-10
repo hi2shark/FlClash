@@ -443,6 +443,12 @@ jobs:
         if: startsWith(matrix.os, 'windows')
         run: git config --global core.longpaths true
 
+      # Cold-cache tag builds shell out to unzip, which Windows images dropped from PATH.
+      - name: Install unzip (Windows)
+        if: startsWith(matrix.os, 'windows')
+        shell: pwsh
+        run: choco install unzip --no-progress --yes
+
       # Stable publishes no Windows or Linux arm64 archive; master makes the action
       # clone the SDK at the pinned tag and let it fetch the host's own Dart SDK.
       - name: Setup Flutter
