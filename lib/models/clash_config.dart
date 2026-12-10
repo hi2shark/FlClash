@@ -641,6 +641,7 @@ extension CustomProxyExt on CustomProxy {
       ProxyField.cwnd ||
       ProxyField.morph ||
       ProxyField.grade ||
+      ProxyField.udpMode ||
       ProxyField.dial4 ||
       ProxyField.dial6 => type == 'nowhere',
       ProxyField.fingerprint ||
@@ -723,11 +724,15 @@ extension CustomProxyExt on CustomProxy {
         'none',
         'zero',
       ],
-      'nowhere' => const ['chacha', 'aes'],
+      'nowhere' => const ['aes', 'chacha'],
       _ => const [],
     },
     ProxyField.grade => switch (type) {
-      'nowhere' => const ['full', 'core'],
+      'nowhere' => const ['core', 'full'],
+      _ => const [],
+    },
+    ProxyField.udpMode => switch (type) {
+      'nowhere' => const ['socket', 'target'],
       _ => const [],
     },
     ProxyField.protocol => switch (type) {

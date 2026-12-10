@@ -230,6 +230,7 @@ const _$ProxyFieldEnumMap = {
   ProxyField.cwnd: 'cwnd',
   ProxyField.morph: 'morph',
   ProxyField.grade: 'grade',
+  ProxyField.udpMode: 'udpMode',
 };
 
 _Sniffer _$SnifferFromJson(Map<String, dynamic> json) => _Sniffer(

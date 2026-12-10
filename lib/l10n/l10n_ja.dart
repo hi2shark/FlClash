@@ -4426,9 +4426,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get morphGrade => 'Morph グレード';
 
   @override
-  String get udpMode => 'UDP モード';
-
-  @override
   String get mtu => 'MTU';
 
   @override
@@ -4657,6 +4654,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get udp => 'UDP';
+
+  @override
+  String get udpMode => 'UDP モード';
 
   @override
   String get up => 'アップ';

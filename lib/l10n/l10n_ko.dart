@@ -4504,9 +4504,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get morphGrade => 'Morph 등급';
 
   @override
-  String get udpMode => 'UDP 모드';
-
-  @override
   String get mtu => 'MTU';
 
   @override
@@ -4735,6 +4732,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get udp => 'UDP';
+
+  @override
+  String get udpMode => 'UDP 모드';
 
   @override
   String get up => '업링크';

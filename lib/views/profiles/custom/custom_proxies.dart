@@ -117,6 +117,7 @@ extension on ProxyField {
     ProxyField.cwnd => l.congestionWindow,
     ProxyField.morph => l.morph,
     ProxyField.grade => l.morphGrade,
+    ProxyField.udpMode => l.udpMode,
   };
 
   bool get isCredential => switch (this) {
@@ -165,6 +166,7 @@ extension on ProxyField {
     ProxyField.cwnd ||
     ProxyField.morph ||
     ProxyField.grade ||
+    ProxyField.udpMode ||
     ProxyField.mkcpSeed ||
     ProxyField.mkcpHeader ||
     ProxyField.mekyaUrl => _OptionSection.transport,

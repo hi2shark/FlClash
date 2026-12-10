@@ -388,73 +388,78 @@ void main() {
       expect(nw3BadKey.error, contains('32 lowercase hex'));
     });
 
-    test('parses Nowhere 3.5.0 share links with net, grade, cipher, morph, pin', () {
-      const hexKey = '0123456789abcdef0123456789abcdef';
-      const pin =
-          '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+    test(
+      'parses Nowhere 3.6.1 share links with net, grade, cipher, morph, pin, and udp',
+      () {
+        const hexKey = '0123456789abcdef0123456789abcdef';
+        const pin =
+            '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
-      final full = parser
-          .parseMany(
-            'nowhere://$hexKey@example.com:2077?net=udp&grade=core&cipher=aes&morph=1&sni=cdn.example.com&pin=$pin&insecure=1#NW3%20Node',
-          )
-          .single;
-      expect(full.error, isNull);
-      final config = full.proxy!.config;
-      expect(full.proxy!.name, 'NW3 Node');
-      expect(config['password'], hexKey);
-      expect(config.containsKey('alpn'), isFalse);
-      expect(config['net'], 'udp');
-      expect(config['grade'], 'core');
-      expect(config['cipher'], 'aes');
-      expect(config['morph'], isTrue);
-      expect(config['sni'], 'cdn.example.com');
-      expect(config['pin'], pin);
-      expect(config['skip-cert-verify'], isTrue);
-      expect(config.containsKey('up'), isFalse);
-      expect(config.containsKey('down'), isFalse);
+        final full = parser
+            .parseMany(
+              'nowhere://$hexKey@example.com:2077?net=udp&grade=core&cipher=aes&morph=1&sni=cdn.example.com&pin=$pin&insecure=1#NW3%20Node',
+            )
+            .single;
+        expect(full.error, isNull);
+        final config = full.proxy!.config;
+        expect(full.proxy!.name, 'NW3 Node');
+        expect(config['password'], hexKey);
+        expect(config.containsKey('alpn'), isFalse);
+        expect(config['net'], 'udp');
+        expect(config['grade'], 'core');
+        expect(config['cipher'], 'aes');
+        expect(config['morph'], isTrue);
+        expect(config['sni'], 'cdn.example.com');
+        expect(config['pin'], pin);
+        expect(config['skip-cert-verify'], isTrue);
+        expect(config.containsKey('up'), isFalse);
+        expect(config.containsKey('down'), isFalse);
 
-      final autoDetected = parser
-          .parseMany(
-            'nowhere://$hexKey@example.com:2077?grade=full&cipher=chacha#AutoNW3',
-          )
-          .single;
-      expect(autoDetected.error, isNull);
-      expect(autoDetected.proxy!.config.containsKey('alpn'), isFalse);
-      expect(autoDetected.proxy!.config['net'], 'tcp');
-      expect(autoDetected.proxy!.config['grade'], 'full');
-      expect(autoDetected.proxy!.config['cipher'], 'chacha');
+        final autoDetected = parser
+            .parseMany(
+              'nowhere://$hexKey@example.com:2077?grade=full&cipher=chacha#AutoNW3',
+            )
+            .single;
+        expect(autoDetected.error, isNull);
+        expect(autoDetected.proxy!.config.containsKey('alpn'), isFalse);
+        expect(autoDetected.proxy!.config['net'], 'tcp');
+        expect(autoDetected.proxy!.config['grade'], 'full');
+        expect(autoDetected.proxy!.config['cipher'], 'chacha');
 
-      final gradeOnly = parser
-          .parseMany('nowhere://$hexKey@example.com:2077?grade=core#GradeNW3')
-          .single;
-      expect(gradeOnly.error, isNull);
-      expect(gradeOnly.proxy!.config['net'], 'tcp');
-      expect(gradeOnly.proxy!.config['grade'], 'core');
+        final gradeOnly = parser
+            .parseMany('nowhere://$hexKey@example.com:2077?grade=core#GradeNW3')
+            .single;
+        expect(gradeOnly.error, isNull);
+        expect(gradeOnly.proxy!.config['net'], 'tcp');
+        expect(gradeOnly.proxy!.config['grade'], 'core');
 
-      final morphZero = parser
-          .parseMany('nowhere://$hexKey@example.com:2077?morph=0#MorphOff')
-          .single;
-      expect(morphZero.error, isNull);
-      expect(morphZero.proxy!.config['morph'], isFalse);
+        final morphZero = parser
+            .parseMany('nowhere://$hexKey@example.com:2077?morph=0#MorphOff')
+            .single;
+        expect(morphZero.error, isNull);
+        expect(morphZero.proxy!.config['morph'], isFalse);
 
-      final legacy350 = parser
-          .parseMany(
-            'nowhere://$hexKey@example.com:2077?grade=full&cipher=chacha&udp=target#Legacy350',
-          )
-          .single;
-      expect(legacy350.error, isNull);
-      expect(legacy350.proxy!.config['grade'], 'full');
-      expect(legacy350.proxy!.config['cipher'], 'chacha');
-      expect(legacy350.proxy!.config['udp-mode'], 'target');
+        final legacy350 = parser
+            .parseMany(
+              'nowhere://$hexKey@example.com:2077?grade=full&cipher=chacha&udp=target#Legacy350',
+            )
+            .single;
+        expect(legacy350.error, isNull);
+        expect(legacy350.proxy!.config['grade'], 'full');
+        expect(legacy350.proxy!.config['cipher'], 'chacha');
+        expect(legacy350.proxy!.config['udp-mode'], 'target');
 
-      final socketMode = parser
-          .parseMany('nowhere://$hexKey@example.com:2077?udp=socket#SocketUDP')
-          .single;
-      expect(socketMode.error, isNull);
-      expect(socketMode.proxy!.config['net'], 'tcp');
-      expect(socketMode.proxy!.config['udp-mode'], 'socket');
-      expect(socketMode.proxy!.config.containsKey('grade'), isFalse);
-    });
+        final socketMode = parser
+            .parseMany(
+              'nowhere://$hexKey@example.com:2077?udp=socket#SocketUDP',
+            )
+            .single;
+        expect(socketMode.error, isNull);
+        expect(socketMode.proxy!.config['net'], 'tcp');
+        expect(socketMode.proxy!.config['udp-mode'], 'socket');
+        expect(socketMode.proxy!.config.containsKey('grade'), isFalse);
+      },
+    );
 
     test('rejects invalid Nowhere 3 parameters and NW2/NW3 mixes', () {
       const hexKey = '0123456789abcdef0123456789abcdef';

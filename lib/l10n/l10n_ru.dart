@@ -4642,9 +4642,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get morphGrade => 'Уровень Morph';
 
   @override
-  String get udpMode => 'Режим UDP';
-
-  @override
   String get mtu => 'MTU';
 
   @override
@@ -4877,6 +4874,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get udp => 'UDP';
+
+  @override
+  String get udpMode => 'Режим UDP';
 
   @override
   String get up => 'Up';

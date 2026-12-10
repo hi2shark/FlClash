@@ -817,7 +817,8 @@ enum ProxyField {
   echQueryServerName(['ech-opts', 'query-server-name']),
   cwnd(['cwnd'], ProxyFieldKind.number),
   morph(['morph'], ProxyFieldKind.toggle),
-  grade(['grade'], ProxyFieldKind.choice);
+  grade(['grade'], ProxyFieldKind.choice),
+  udpMode(['udp-mode'], ProxyFieldKind.choice);
 
   final List<String> path;
   final ProxyFieldKind kind;

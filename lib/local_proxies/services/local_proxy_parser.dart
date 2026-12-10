@@ -570,7 +570,7 @@ class LocalProxyParser {
     return false;
   }
 
-  /// Mirrors Nowhere 3.5's literal-key first-value query parser: keys match
+  /// Mirrors Nowhere 3.6's literal-key first-value query parser: keys match
   /// literally without percent-decoding, the first occurrence of a recognized
   /// key wins (ignoring later duplicates), and values are strictly UTF-8
   /// percent-decoded.

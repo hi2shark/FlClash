@@ -108,9 +108,9 @@ const _nowhereControlledFields = {
 
 const _nowhereVersions = ['nw3', 'nw2'];
 
-const _nowhereCiphers = ['chacha', 'aes'];
+const _nowhereCiphers = ['aes', 'chacha'];
 
-const _nowhereGrades = ['full', 'core'];
+const _nowhereGrades = ['core', 'full'];
 
 const _nowhereUDPModes = ['socket', 'target'];
 

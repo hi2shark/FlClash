@@ -1337,6 +1337,28 @@ void main() {
     expect(proxy.withType('ss'), same(proxy));
   });
 
+  test('a nowhere proxy offers udp-mode with the 3.6.1 defaults first', () {
+    const proxy = CustomProxy(
+      id: 0,
+      definition: {
+        'name': 'a',
+        'type': 'nowhere',
+        'grade': 'full',
+        'cipher': 'chacha',
+        'udp-mode': 'target',
+      },
+    );
+
+    expect(proxy.options, contains(ProxyField.udpMode));
+    expect(proxy.choicesOf(ProxyField.cipher).first, 'aes');
+    expect(proxy.choicesOf(ProxyField.grade).first, 'core');
+    expect(proxy.choicesOf(ProxyField.udpMode).first, 'socket');
+
+    final trojan = proxy.withType('trojan');
+    expect(trojan.valueOf(ProxyField.udpMode), isNull);
+    expect(trojan.definition.containsKey('udp-mode'), isFalse);
+  });
+
   test('imported links take names no proxy holds yet', () {
     final proxies = importedCustomProxies(
       [

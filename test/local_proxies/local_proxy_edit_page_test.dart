@@ -776,6 +776,10 @@ void main() {
       localProxyStore.proxies.single.config.containsKey('cipher'),
       isFalse,
     );
+    expect(
+      localProxyStore.proxies.single.config.containsKey('udp-mode'),
+      isFalse,
+    );
   });
 
   testWidgets(
@@ -794,8 +798,8 @@ void main() {
           'udp': true,
           'alpn': ['nw3'],
           'net': 'udp',
-          'grade': 'core',
-          'cipher': 'aes',
+          'grade': 'full',
+          'cipher': 'chacha',
           'udp-mode': 'target',
           'morph': false,
         },
@@ -813,9 +817,10 @@ void main() {
         '0123456789abcdef0123456789abcdef',
       );
       expect(find.text('Morph Grade'), findsOneWidget);
-      expect(find.text('Core (core)'), findsOneWidget);
+      expect(find.text('Full (full)'), findsOneWidget);
       expect(find.text('Cipher'), findsOneWidget);
-      expect(find.text('AES-128-CTR (aes)'), findsOneWidget);
+      expect(find.text('ChaCha20 (chacha)'), findsOneWidget);
+      expect(find.text('UDP Mode'), findsOneWidget);
       expect(find.text('Target (target)'), findsOneWidget);
       expect(find.text('Morph'), findsOneWidget);
       expect(find.text('Up'), findsNothing);
@@ -825,8 +830,8 @@ void main() {
       final saved = localProxyStore.proxies.single.config;
       expect(saved['alpn'], ['nw3']);
       expect(saved['net'], 'udp');
-      expect(saved['grade'], 'core');
-      expect(saved['cipher'], 'aes');
+      expect(saved['grade'], 'full');
+      expect(saved['cipher'], 'chacha');
       expect(saved['udp-mode'], 'target');
       expect(saved['morph'], isFalse);
       expect(saved.containsKey('up'), isFalse);
@@ -834,6 +839,57 @@ void main() {
       expect(saved.containsKey('mux'), isFalse);
     },
   );
+
+  testWidgets('clears udp-mode when a Nowhere 3 node switches to Nowhere 2', (
+    tester,
+  ) async {
+    final original = _proxy(
+      id: 25,
+      name: 'Nowhere Switch Node',
+      type: 'nowhere',
+      config: {
+        'name': 'Nowhere Switch Node',
+        'type': 'nowhere',
+        'server': 'example.com',
+        'port': 2077,
+        'password': '0123456789abcdef0123456789abcdef',
+        'udp': true,
+        'alpn': ['nw3'],
+        'net': 'tcp',
+        'grade': 'full',
+        'cipher': 'chacha',
+        'udp-mode': 'target',
+        'morph': true,
+      },
+    );
+    await tester.runAsync(() => localProxyStore.add(original));
+    final storedBeforeEdit = localProxyStore.proxies.single;
+
+    await tester.pumpWidget(_wrap(LocalProxyEditPage(proxy: storedBeforeEdit)));
+    await _pumpFrames(tester);
+
+    final versionRow = find.ancestor(
+      of: find.text('Nowhere 3'),
+      matching: find.byType(ListItem<String>),
+    );
+    final versionValue = find.descendant(
+      of: versionRow,
+      matching: find.text('Nowhere 3'),
+    );
+    await _scrollTo(tester, versionRow);
+    await _pumpFrames(tester);
+    await tester.tap(versionValue);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nowhere 2'));
+    await tester.pumpAndSettle();
+
+    await _tapSave(tester);
+    final saved = localProxyStore.proxies.single.config;
+    expect(saved['alpn'], ['nw2']);
+    expect(saved.containsKey('udp-mode'), isFalse);
+    expect(saved.containsKey('grade'), isFalse);
+    expect(saved.containsKey('cipher'), isFalse);
+  });
 
   testWidgets(
     'defaults new Nowhere 3 nodes to core grade, aes cipher, and socket udp-mode',

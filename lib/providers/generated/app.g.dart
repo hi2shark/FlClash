@@ -2746,7 +2746,7 @@ final class WifiWatchProvider
   }
 }
 
-String _$wifiWatchHash() => r'769fe2f6b079dc0e9e372cbe9bf21ba6e96ea430';
+String _$wifiWatchHash() => r'97cda36d65e6d42513634468334cf1e0d1d45471';
 
 abstract class _$WifiWatch extends $Notifier<WifiWatchState> {
   WifiWatchState build();
