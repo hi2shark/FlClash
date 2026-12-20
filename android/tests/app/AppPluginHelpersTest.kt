@@ -1,8 +1,8 @@
-package com.follow.clash.plugins
+package com.hi2shark.hi2nw.plugins
 
 import android.content.pm.PackageManager
-import com.follow.clash.common.QuickAction
-import com.follow.clash.common.shortcutId
+import com.hi2shark.hi2nw.common.QuickAction
+import com.hi2shark.hi2nw.common.shortcutId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -10,6 +10,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppPluginHelpersTest {
+    @Test
+    fun xiaomiPowerKeeperBrandsIncludeManufacturerAndBrandAliases() {
+        assertTrue(isXiaomiBrand("Xiaomi", "MI"))
+        assertTrue(isXiaomiBrand("Redmi", "redmi"))
+        assertTrue(isXiaomiBrand("", "POCO"))
+        assertFalse(isXiaomiBrand("Google", "google"))
+        assertFalse(isXiaomiBrand("", ""))
+    }
+
     @Test
     fun parseShortcutLabelsMapsEveryQuickAction() {
         val raw = mapOf(

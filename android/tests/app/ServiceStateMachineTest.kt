@@ -1,21 +1,21 @@
-package com.follow.clash
+package com.hi2shark.hi2nw
 
-import com.follow.clash.common.AccessControlMode
-import com.follow.clash.common.BroadcastAction
-import com.follow.clash.common.RunId
-import com.follow.clash.common.extras
-import com.follow.clash.core.CoreCallException
-import com.follow.clash.models.SharedState
-import com.follow.clash.plugins.ServiceChannel
-import com.follow.clash.plugins.VpnConsent
-import com.follow.clash.plugins.VpnPreparation
-import com.follow.clash.service.ManagedRuns
-import com.follow.clash.service.ManagedService
-import com.follow.clash.service.RunResources
-import com.follow.clash.service.Tunnel
-import com.follow.clash.service.models.AccessControlProps
-import com.follow.clash.service.models.NotificationParams
-import com.follow.clash.service.models.VpnOptions
+import com.hi2shark.hi2nw.common.AccessControlMode
+import com.hi2shark.hi2nw.common.BroadcastAction
+import com.hi2shark.hi2nw.common.RunId
+import com.hi2shark.hi2nw.common.extras
+import com.hi2shark.hi2nw.core.CoreCallException
+import com.hi2shark.hi2nw.models.SharedState
+import com.hi2shark.hi2nw.plugins.ServiceChannel
+import com.hi2shark.hi2nw.plugins.VpnConsent
+import com.hi2shark.hi2nw.plugins.VpnPreparation
+import com.hi2shark.hi2nw.service.ManagedRuns
+import com.hi2shark.hi2nw.service.ManagedService
+import com.hi2shark.hi2nw.service.RunResources
+import com.hi2shark.hi2nw.service.Tunnel
+import com.hi2shark.hi2nw.service.models.AccessControlProps
+import com.hi2shark.hi2nw.service.models.NotificationParams
+import com.hi2shark.hi2nw.service.models.VpnOptions
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import io.flutter.plugin.common.BinaryMessenger
@@ -33,6 +33,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -49,6 +50,9 @@ import java.nio.ByteBuffer
 import java.util.WeakHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.CoroutineContext
 import kotlin.io.path.createTempDirectory
 
@@ -143,6 +147,9 @@ private class FakeService : ManagedService, RunResources {
     var attached = 0
     var discarded = 0
     var detached = 0
+    var wifiSuspended = false
+    val wifiRequests = CopyOnWriteArrayList<Boolean>()
+    var beforeSetWifiSuspended: ((Boolean) -> Unit)? = null
 
     val tunnelsHeld: Int
         get() = attached - detached
@@ -156,6 +163,15 @@ private class FakeService : ManagedService, RunResources {
     }
 
     override fun holds(run: RunId): Boolean = runs.holds(run)
+
+    override fun currentRun(): RunId? = runs.currentRun()
+
+    override fun setWifiSuspended(suspended: Boolean): Boolean {
+        wifiRequests += suspended
+        beforeSetWifiSuspended?.invoke(suspended)
+        wifiSuspended = suspended
+        return true
+    }
 
     override fun stop() {
         stops++
@@ -348,6 +364,7 @@ private class FakeHost(
 
     val toasts = mutableListOf<String>()
     val logs = mutableListOf<String>()
+    val wifiUpdates = mutableListOf<Boolean>()
     val notificationParams = mutableListOf<NotificationParams>()
     val mitm = mutableListOf<Boolean>()
     val source = FakeSource()
@@ -372,7 +389,7 @@ private class FakeHost(
         log = { logs += it },
         onLost = { stillBound, release -> machine.handleBindingLost(stillBound, release) },
     )
-    override val homeDirPath = "/data/user/0/com.follow.clash/files"
+    override val homeDirPath = "/data/user/0/com.hi2shark.hi2nw/files"
     override val sdkInt = 34
 
     val runtime: ServiceRuntime?
@@ -402,6 +419,10 @@ private class FakeHost(
 
     override fun updateMitm(enabled: Boolean) {
         mitm += enabled
+    }
+
+    override fun updateWifiSuspended(suspended: Boolean) {
+        wifiUpdates += suspended
     }
 
     override fun loadSharedState(): SharedState {
@@ -524,7 +545,14 @@ class ServiceStateMachineTest {
             ),
         )
 
-        assertEquals(NotificationParams("Work", "Disconnect", true), params)
+        assertEquals(
+            NotificationParams(
+                title = "Work",
+                stopText = "Disconnect",
+                onlyStatisticsProxy = true,
+            ),
+            params,
+        )
     }
 
     @Test
@@ -545,6 +573,157 @@ class ServiceStateMachineTest {
         machine.sync(configuredState())
 
         assertEquals(listOf(true, false), host.mitm)
+    }
+
+    @Test
+    fun `Wi-Fi policy pauses the Core without retiring the service run`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = host.machine
+        machine.requestStart(vpnOptions()).await()
+        val run = requireNotNull(host.runtime).run
+
+        assertTrue(machine.setWifiSuspended(run, true))
+
+        assertEquals(RunState.STARTED, machine.runState.value)
+        assertEquals(run, requireNotNull(host.runtime).run)
+        assertTrue(requireNotNull(machine.changes.value).paused)
+        assertEquals(listOf(true), host.service.wifiRequests)
+        assertEquals(0, host.service.stops)
+
+        assertTrue(machine.setWifiSuspended(run, false))
+
+        assertEquals(RunState.STARTED, machine.runState.value)
+        assertEquals(run, requireNotNull(host.runtime).run)
+        assertFalse(requireNotNull(machine.changes.value).paused)
+        assertEquals(listOf(true, false), host.service.wifiRequests)
+        assertEquals(0, host.service.stops)
+
+        assertTrue(machine.setWifiSuspended(run, true))
+        machine.requestStop().await()
+        assertFalse(requireNotNull(machine.changes.value).wanted)
+        assertEquals(RunState.STOPPED, machine.runState.value)
+    }
+
+    @Test
+    fun `a stale Wi-Fi policy callback cannot change a newer run`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = host.machine
+        machine.requestStart(vpnOptions()).await()
+        val old = requireNotNull(host.runtime).run
+        machine.requestRestart(vpnOptions()).await()
+        val current = requireNotNull(host.runtime).run
+
+        assertFalse(machine.setWifiSuspended(old, true))
+
+        assertEquals(current, requireNotNull(host.runtime).run)
+        assertTrue(host.service.wifiRequests.isEmpty())
+        assertFalse(requireNotNull(machine.changes.value).paused)
+    }
+
+    @Test
+    fun `a Wi-Fi flip in flight converges to the latest desired value`() = runBlocking {
+        val host = FakeHost(CoroutineScope(Dispatchers.Default))
+        val machine = host.machine
+        host.storedSharedState = configuredState().copy(suspendOnWifiSsids = listOf("Home"))
+        assertTrue(machine.setWifiSuspended(null, true))
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val apply = AtomicBoolean(false)
+        host.service.beforeSetWifiSuspended = { suspended ->
+            if (suspended && apply.compareAndSet(false, true)) {
+                entered.countDown()
+                check(release.await(10, TimeUnit.SECONDS))
+            }
+        }
+        val work = AtomicReference<Deferred<Unit>>()
+        val resumed = AtomicBoolean(false)
+        var flip: Thread? = null
+        val started = Thread { work.set(machine.handleStartAction()) }.apply { start() }
+        try {
+            check(entered.await(10, TimeUnit.SECONDS))
+            val run = requireNotNull(host.runtime).run
+            flip = Thread { resumed.set(machine.setWifiSuspended(run, false)) }.apply { start() }
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+            while (machine.changes.value?.paused != false && System.nanoTime() < deadline) {
+                Thread.sleep(1)
+            }
+            assertFalse(requireNotNull(machine.changes.value).paused)
+        } finally {
+            release.countDown()
+            started.join(10_000)
+            flip?.join(10_000)
+            work.get()?.join()
+        }
+
+        assertFalse(started.isAlive)
+        assertTrue(resumed.get())
+        assertEquals(listOf(true, false), host.service.wifiRequests)
+        assertFalse(host.service.wifiSuspended)
+        assertFalse(requireNotNull(machine.changes.value).paused)
+        assertEquals(listOf(true, false), host.wifiUpdates)
+        assertEquals(2, host.service.wifiRequests.size)
+    }
+
+    @Test
+    fun `a failed runtime drop clears the applied Wi-Fi policy`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = host.machine
+        machine.requestStart(vpnOptions()).await()
+        val run = requireNotNull(host.runtime).run
+        assertTrue(machine.setWifiSuspended(run, true))
+        machine.sync(configuredState().copy(suspendOnWifiSsids = listOf("Home")))
+        host.service.beforeStart = {
+            host.service.beforeStart = null
+            host.service.revoke()
+            host.service.failStart = true
+        }
+
+        assertFalse(machine.restartAsFlutter().await())
+        assertNull(host.runtime)
+
+        host.service.failStart = false
+        machine.sync(configuredState().copy(suspendOnWifiSsids = listOf("Home")))
+        machine.requestStart(vpnOptions()).await()
+        assertEquals(listOf(true, true), host.service.wifiRequests)
+        assertTrue(requireNotNull(machine.changes.value).paused)
+    }
+
+    @Test
+    fun `clearing suspend SSIDs resumes a running service`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = host.machine
+        machine.requestStart(vpnOptions()).await()
+        val run = requireNotNull(host.runtime).run
+        assertTrue(machine.setWifiSuspended(run, true))
+
+        machine.sync(configuredState().copy(suspendOnWifiSsids = emptyList()))
+        testScheduler.runCurrent()
+
+        assertEquals(listOf(true, false), host.service.wifiRequests)
+        assertFalse(requireNotNull(machine.changes.value).paused)
+        assertEquals(listOf(true, false, false), host.wifiUpdates)
+        assertTrue(machine.isRunRequested)
+    }
+
+    @Test
+    fun `clearing suspend SSIDs clears paused without starting a stopped service`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = host.machine
+        host.storedSharedState = SharedState()
+        machine.requestStop().await()
+        machine.applySharedState(SharedState(suspendOnWifiSsids = listOf("Home")))
+
+        assertTrue(machine.setWifiSuspended(null, true))
+
+        machine.sync(configuredState().copy(suspendOnWifiSsids = emptyList()))
+        testScheduler.runCurrent()
+
+        assertEquals(RunState.STOPPED, machine.runState.value)
+        assertTrue(host.service.wifiRequests.isEmpty())
+        assertEquals(listOf(false), host.wifiUpdates)
+
+        machine.requestStart(vpnOptions()).await()
+        assertTrue(host.service.wifiRequests.isEmpty())
     }
 
     @Test
@@ -717,9 +896,37 @@ class ServiceStateMachineTest {
         val app = FakeApp(localNetworkGranted = false)
         host.app = app
         val machine = host.machine
+        machine.sync(configuredState().copy(bypassPrivateRoute = false))
+
+        machine.startAsFlutter().await()
+        assertEquals(1, app.localNetworkRequests)
+        assertEquals(1, host.startCalls)
+    }
+
+    @Test
+    fun `a private-bypassing VPN does not ask for local network access`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val app = FakeApp()
+        host.app = app
+        val machine = host.machine
         machine.sync(configuredState())
 
         machine.startAsFlutter().await()
+
+        assertEquals(0, app.localNetworkRequests)
+        assertEquals(1, host.startCalls)
+    }
+
+    @Test
+    fun `allow LAN asks for local network access even in proxy mode`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val app = FakeApp()
+        host.app = app
+        val machine = host.machine
+        machine.sync(configuredState(enable = false).copy(allowLan = true))
+
+        machine.startAsFlutter().await()
+
         assertEquals(1, app.localNetworkRequests)
         assertEquals(1, host.startCalls)
     }
@@ -1141,7 +1348,16 @@ class ServiceStateMachineTest {
             ),
         )
 
-        assertEquals(listOf(NotificationParams("Work", "Disconnect", true)), host.notificationParams)
+        assertEquals(
+            listOf(
+                NotificationParams(
+                    title = "Work",
+                    stopText = "Disconnect",
+                    onlyStatisticsProxy = true,
+                ),
+            ),
+            host.notificationParams,
+        )
     }
 
     @Test

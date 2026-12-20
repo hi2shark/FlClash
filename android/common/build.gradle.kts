@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.follow.clash.common"
+    namespace = "com.hi2shark.hi2nw.common"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

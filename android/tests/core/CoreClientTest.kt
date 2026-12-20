@@ -1,4 +1,4 @@
-package com.follow.clash.core
+package com.hi2shark.hi2nw.core
 
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject

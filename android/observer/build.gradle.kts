@@ -10,9 +10,10 @@ sourceSets.test {
         include(
             "observer/**/*.kt",
             "app/NetworkReportsTest.kt",
-            "com/follow/clash/plugins/DefaultNetworkWatcher.kt",
-            "com/follow/clash/service/NetworkObserver.kt",
-            "com/follow/clash/core/*.kt",
+            "com/hi2shark/hi2nw/plugins/DefaultNetworkWatcher.kt",
+            "com/hi2shark/hi2nw/service/NetworkObserver.kt",
+            "com/hi2shark/hi2nw/service/SystemDnsFormatter.kt",
+            "com/hi2shark/hi2nw/core/*.kt",
         )
     }
 }

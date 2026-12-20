@@ -1,6 +1,6 @@
-package com.follow.clash.service
+package com.hi2shark.hi2nw.service
 
-import com.follow.clash.service.models.NotificationParams
+import com.hi2shark.hi2nw.service.models.NotificationParams
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
@@ -12,7 +12,7 @@ class ServiceConfigTest {
     fun `notification params default to the app name and stop label`() {
         val defaults = NotificationParams()
 
-        assertEquals("FlClash", defaults.title)
+        assertEquals("HI2NW", defaults.title)
         assertEquals("STOP", defaults.stopText)
         assertEquals(false, defaults.onlyStatisticsProxy)
         assertEquals(true, defaults.showStopAction)
@@ -41,5 +41,26 @@ class ServiceConfigTest {
 
         assertSame(second, ServiceConfig.notificationParams.value)
         assertNotSame(first, ServiceConfig.notificationParams.value)
+    }
+
+    @Test
+    fun `Wi-Fi policy inputs and reports flow to the service module`() {
+        ServiceConfig.updateSuspendOnWifiSsids(setOf("Office", "Home"))
+        ServiceConfig.updateWifiSuspended(true)
+        ServiceConfig.updateWifiWatchState("""{"suspended":true}""")
+
+        assertEquals(setOf("Office", "Home"), ServiceConfig.suspendOnWifiSsids.value)
+        assertEquals(true, ServiceConfig.wifiSuspended.value)
+        assertEquals("""{"suspended":true}""", ServiceConfig.wifiWatchState.value)
+    }
+
+    @Test
+    fun `each notification refresh request advances the epoch`() {
+        val before = ServiceConfig.notificationRefresh.value
+
+        ServiceConfig.requestNotificationRefresh()
+        ServiceConfig.requestNotificationRefresh()
+
+        assertEquals(before + 2, ServiceConfig.notificationRefresh.value)
     }
 }

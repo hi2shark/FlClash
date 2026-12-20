@@ -1,7 +1,7 @@
-package com.follow.clash.plugins
+package com.hi2shark.hi2nw.plugins
 
-import com.follow.clash.service.AssignedAddress
-import com.follow.clash.service.dialableAddresses
+import com.hi2shark.hi2nw.service.AssignedAddress
+import com.hi2shark.hi2nw.service.dialableAddresses
 import java.net.InetAddress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

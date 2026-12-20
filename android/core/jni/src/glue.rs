@@ -1,4 +1,4 @@
-//! The natives of `com.follow.clash.core.mobile.Mobile` over Concord's C ABI. Every callback context
+//! The natives of `com.hi2shark.hi2nw.core.mobile.Mobile` over Concord's C ABI. Every callback context
 //! is a `Box` leaked here for that callback alone, which Concord hands back until its `release`.
 
 use std::ffi::{CStr, c_char, c_void};
@@ -20,7 +20,7 @@ mod java {
     use jni::bind_java_type;
 
     bind_java_type! {
-        pub FrameReceiver => com.follow.clash.core.FrameReceiver,
+        pub FrameReceiver => com.hi2shark.hi2nw.core.FrameReceiver,
         methods {
             fn on_frame(frame: jbyte[]) -> jboolean,
             fn on_closed(),
@@ -28,7 +28,7 @@ mod java {
     }
 
     bind_java_type! {
-        pub Host => com.follow.clash.core.PlatformHost,
+        pub Host => com.hi2shark.hi2nw.core.PlatformHost,
         methods {
             fn protect(fd: jint) -> jboolean,
             fn resolve_uid(protocol: jint, source: JString, target: JString) -> jint,
@@ -189,7 +189,7 @@ pub extern "system" fn JNI_OnLoad(vm: *mut jni::sys::JavaVM, _reserved: *mut c_v
     JNI_VERSION_1_6
 }
 
-#[jni_mangle("com.follow.clash.core.mobile.Mobile")]
+#[jni_mangle("com.hi2shark.hi2nw.core.mobile.Mobile")]
 pub fn open_session<'local>(
     mut env: EnvUnowned<'local>,
     _class: JObject<'local>,
@@ -207,7 +207,7 @@ pub fn open_session<'local>(
     .resolve::<ThrowRuntimeExAndDefault>()
 }
 
-#[jni_mangle("com.follow.clash.core.mobile.Mobile")]
+#[jni_mangle("com.hi2shark.hi2nw.core.mobile.Mobile")]
 pub fn send_frame<'local>(
     mut env: EnvUnowned<'local>,
     _class: JObject<'local>,
@@ -221,7 +221,7 @@ pub fn send_frame<'local>(
     .resolve::<Logcat>()
 }
 
-#[jni_mangle("com.follow.clash.core.mobile.Mobile")]
+#[jni_mangle("com.hi2shark.hi2nw.core.mobile.Mobile")]
 pub fn close_session<'local>(mut env: EnvUnowned<'local>, _class: JObject<'local>, session: jlong) {
     env.with_env(|_| -> Result<(), Error> {
         unsafe { concord::concord_close(session as u64) };
@@ -230,7 +230,7 @@ pub fn close_session<'local>(mut env: EnvUnowned<'local>, _class: JObject<'local
     .resolve::<Logcat>()
 }
 
-#[jni_mangle("com.follow.clash.core.mobile.Mobile")]
+#[jni_mangle("com.hi2shark.hi2nw.core.mobile.Mobile")]
 pub fn set_platform_host<'local>(
     mut env: EnvUnowned<'local>,
     _class: JObject<'local>,
@@ -254,7 +254,7 @@ pub fn set_platform_host<'local>(
     .resolve::<Logcat>()
 }
 
-#[jni_mangle("com.follow.clash.core.mobile.Mobile")]
+#[jni_mangle("com.hi2shark.hi2nw.core.mobile.Mobile")]
 pub fn adopt_fd<'local>(mut env: EnvUnowned<'local>, _class: JObject<'local>, fd: jint) -> jlong {
     env.with_env(|_| -> Result<jlong, Error> {
         Ok(unsafe { concord::concord_adopt_fd(fd) } as jlong)

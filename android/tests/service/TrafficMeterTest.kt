@@ -1,7 +1,7 @@
-package com.follow.clash.service
+package com.hi2shark.hi2nw.service
 
-import com.follow.clash.service.models.Traffic
-import com.follow.clash.service.models.speedText
+import com.hi2shark.hi2nw.service.models.Traffic
+import com.hi2shark.hi2nw.service.models.speedText
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch

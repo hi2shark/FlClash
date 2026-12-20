@@ -1,6 +1,6 @@
-package com.follow.clash.service.models
+package com.hi2shark.hi2nw.service.models
 
-import com.follow.clash.common.AccessControlMode
+import com.hi2shark.hi2nw.common.AccessControlMode
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import java.io.File
@@ -150,5 +150,31 @@ class TunOptionsTest {
     fun `an unset mtu falls back to the core default`() {
         assertEquals(9000, optionsWithRoutes(emptyList()).tunMtu)
         assertEquals(1400, optionsWithRoutes(emptyList()).copy(mtu = 1400).tunMtu)
+    }
+}
+
+class RouteExclusionTest {
+    @Test
+    fun `native exclusions keep valid routes from both families and ignore malformed entries`() {
+        val options = optionsWithRoutes(listOf("0.0.0.0/0", "::/0")).copy(
+            routeExcludeAddress = listOf("10.0.0.0/8", "fd00::/8", "invalid", "192.0.2.1/33"),
+        )
+        assertEquals(
+            listOf("10.0.0.0/8".toCIDR(), "fd00::/8".toCIDR()),
+            options.routeExclusions(),
+        )
+    }
+}
+
+class VpnDnsOptionsTest {
+    @Test
+    fun `legacy options default DNS advertising off and an explicit switch round-trips`() {
+        val gson = Gson()
+        val legacy = gson.fromJson(
+            """{"enable":true,"port":7890,"ipv6":false,"dnsHijacking":false,"accessControlProps":{"enable":false,"mode":"rejectSelected","acceptList":[],"rejectList":[]},"allowBypass":false,"systemProxy":false,"bypassDomain":[],"routes":[]}""",
+            VpnOptions::class.java,
+        )
+        assertEquals(false, legacy.dnsEnable)
+        assertEquals(true, gson.fromJson(gson.toJson(legacy.copy(dnsEnable = true)), VpnOptions::class.java).dnsEnable)
     }
 }

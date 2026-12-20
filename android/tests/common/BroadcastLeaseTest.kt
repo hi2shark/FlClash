@@ -1,4 +1,4 @@
-package com.follow.clash.common
+package com.hi2shark.hi2nw.common
 
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors

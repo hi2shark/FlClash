@@ -1,6 +1,6 @@
-package com.follow.clash.plugins
+package com.hi2shark.hi2nw.plugins
 
-import com.follow.clash.VpnConsentRequest
+import com.hi2shark.hi2nw.VpnConsentRequest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

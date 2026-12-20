@@ -1,9 +1,9 @@
-package com.follow.clash.service
+package com.hi2shark.hi2nw.service
 
-import com.follow.clash.common.AccessControlMode
-import com.follow.clash.common.RunId
-import com.follow.clash.service.models.AccessControlProps
-import com.follow.clash.service.models.VpnOptions
+import com.hi2shark.hi2nw.common.AccessControlMode
+import com.hi2shark.hi2nw.common.RunId
+import com.hi2shark.hi2nw.service.models.AccessControlProps
+import com.hi2shark.hi2nw.service.models.VpnOptions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -31,6 +31,7 @@ private class Resources : RunResources {
     val events = mutableListOf<String>()
     var failAttach = false
     var duringOpen: () -> Unit = {}
+    var openTunnel: Tunnel? = null
 
     override fun startModules() {
         events += "modules up"
@@ -42,6 +43,7 @@ private class Resources : RunResources {
 
     override fun openTunnel(options: VpnOptions): Tunnel {
         duringOpen()
+        openTunnel?.let { return it }
         return object : Tunnel {
             override fun attach() {
                 events += "attach"
@@ -117,5 +119,84 @@ class ManagedRunsTest {
 
         assertTrue(error is IllegalStateException)
         assertEquals(listOf("modules up", "modules down", "discard"), resources.events)
+    }
+
+    @Test
+    fun `suspend keeps the run and modules while resume opens a fresh tunnel`() {
+        start(1)
+
+        assertTrue(runs.suspend())
+        assertTrue(runs.suspend())
+        assertTrue(runs.holds(RunId(1, 1)))
+        assertEquals(listOf("modules up", "attach", "detach"), resources.events)
+
+        assertTrue(runs.resume(options) { true })
+        assertEquals(
+            listOf("modules up", "attach", "detach", "attach"),
+            resources.events,
+        )
+    }
+
+    @Test
+    fun `a failed resume leaves the suspended run available for retry`() {
+        start(1)
+        runs.suspend()
+        resources.failAttach = true
+
+        val error = runCatching { runs.resume(options) { true } }.exceptionOrNull()
+
+        assertTrue(error is IllegalStateException)
+        assertTrue(runs.holds(RunId(1, 1)))
+        assertEquals(listOf("modules up", "attach", "detach", "attach", "detach"), resources.events)
+    }
+
+    @Test
+    fun `a failed attach is released once and leaves no run to end`() {
+        resources.failAttach = true
+
+        val error = runCatching { start(1) }.exceptionOrNull()
+
+        assertTrue(error is IllegalStateException)
+        assertEquals(listOf("modules up", "attach", "modules down", "detach"), resources.events)
+        assertNull(runs.end())
+        assertEquals(listOf("modules up", "attach", "modules down", "detach"), resources.events)
+    }
+
+    @Test
+    fun `a failed attach detaches instead of discarding the descriptor`() {
+        resources.failAttach = true
+
+        val error = runCatching { start(1) }.exceptionOrNull()
+
+        assertTrue(error is IllegalStateException)
+        assertEquals(listOf("modules up", "attach", "modules down", "detach"), resources.events)
+        assertTrue(runs.suspend().not())
+    }
+
+    @Test
+    fun `a failed resume leaves no active tunnel for a later retry`() {
+        start(1)
+        runs.suspend()
+        resources.failAttach = true
+
+        val error = runCatching { runs.resume(options) { true } }.exceptionOrNull()
+
+        assertTrue(error is IllegalStateException)
+        resources.failAttach = false
+        assertTrue(runs.resume(options) { true })
+        assertEquals(
+            listOf("modules up", "attach", "detach", "attach", "detach", "attach"),
+            resources.events,
+        )
+    }
+
+    @Test
+    fun `a run ended before resume cannot open another tunnel`() {
+        start(1)
+        runs.suspend()
+        runs.end()
+
+        assertFalse(runs.resume(options) { true })
+        assertEquals(listOf("modules up", "attach", "detach", "modules down"), resources.events)
     }
 }

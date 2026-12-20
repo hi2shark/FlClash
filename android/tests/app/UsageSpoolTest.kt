@@ -1,9 +1,9 @@
-package com.follow.clash
+package com.hi2shark.hi2nw
 
-import com.follow.clash.core.CoreCallException
-import com.follow.clash.core.CoreClient
-import com.follow.clash.core.FrameReceiver
-import com.follow.clash.core.FrameTransport
+import com.hi2shark.hi2nw.core.CoreCallException
+import com.hi2shark.hi2nw.core.CoreClient
+import com.hi2shark.hi2nw.core.FrameReceiver
+import com.hi2shark.hi2nw.core.FrameTransport
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

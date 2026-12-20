@@ -1,4 +1,4 @@
-package com.follow.clash.service
+package com.hi2shark.hi2nw.service
 
 import android.content.ComponentCallbacks2
 import java.util.concurrent.Executor

@@ -220,10 +220,10 @@ route lists reach it as TUN override keys (see DNS, NTP and Sniffer Overrides). 
 `Tun` key a key of the Core's `tun` section (`concordKeys('tun')`) and pins what `coreJson` sends.
 
 `NetworkProps.bypassPrivateRoute` adds `privateRouteAddress` to the excluded routes, through `TunExt.excludedRoutes` on
-Android and `_makeRealProfileTask` on desktop. VpnService can only add routes before Android 13, so
-`Tun.vpnRouteAddress` cuts the exclusions out of the routes with `subtractCidrs` and lists every family it routes;
-`VpnOptions.addRoutes` installs the final prefixes, so an empty list adds no routes and two /0s route both
-families. A config saved with the old `routeMode` keeps its
+Android and `_makeRealProfileTask` on desktop. `Tun.vpnRouteAddress` cuts the exclusions out of the routes with
+`subtractCidrs` and lists every family it routes; `VpnOptions.addRoutes` installs the final prefixes, so an empty
+list adds no routes and two /0s route both families. On Android 13+, `VpnService` also passes the original exclusions
+to `Builder.excludeRoute`; below that the subtracted list remains authoritative. A config saved with the old `routeMode` keeps its
 choice: `bypassPrivate`, which ignored the route list, loads with the flag on and the list cleared, and `config` with
 the flag off. No stack in the vendored sing-tun reads `endpoint-independent-nat`, so it is not offered. Android builds
 its TUN from the VpnService descriptor, so only MTU and the congestion controller reach it,

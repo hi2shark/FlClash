@@ -1,8 +1,8 @@
-package com.follow.clash.core.mobile
+package com.hi2shark.hi2nw.core.mobile
 
 import android.os.Looper
-import com.follow.clash.core.FrameReceiver
-import com.follow.clash.core.PlatformHost
+import com.hi2shark.hi2nw.core.FrameReceiver
+import com.hi2shark.hi2nw.core.PlatformHost
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 
