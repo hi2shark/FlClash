@@ -209,8 +209,27 @@ void _disableSystemEffects(Map config) {
   return (config: sanitized, ignoredInbounds: ignoredInbounds);
 }
 
-Future<RealProfile> makeRealProfileTask(MakeRealProfileState data) async {
-  return compute<MakeRealProfileState, RealProfile>(_makeRealProfileTask, data);
+typedef ProfileConfigInjector =
+    Future<Map<String, dynamic>> Function(Map<String, dynamic> config);
+
+Future<RealProfile> makeRealProfileTask(
+  MakeRealProfileState data, {
+  ProfileConfigInjector? inject,
+}) async {
+  final result =
+      await compute<
+        MakeRealProfileState,
+        ({Map<String, dynamic> config, String? via})
+      >(_makeRealProfileTask, data);
+  final config = await inject?.call(result.config) ?? result.config;
+  final yaml = await _encodeYaml(config);
+  return (
+    yaml: yaml,
+    md5: yaml.toMd5(),
+    via: result.via,
+    counts: configCountsOf(config),
+    overlay: data.keepOverlay ? config : null,
+  );
 }
 
 void _applyControlAndInbound(
@@ -512,7 +531,9 @@ void _applyRulesAndGroups(
   rawConfig['rules'] = rules;
 }
 
-Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
+Future<({Map<String, dynamic> config, String? via})> _makeRealProfileTask(
+  MakeRealProfileState data,
+) async {
   final rawConfig = Map.from(data.rawConfig);
   final os = data.os ?? Platform.operatingSystem;
   _applyControlAndInbound(rawConfig, data, os);
@@ -525,14 +546,7 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   }
   _applyRulesAndGroups(rawConfig, data);
   final via = _applyMesh(rawConfig, data);
-  final yaml = await _encodeYaml(Map<String, dynamic>.from(rawConfig));
-  return (
-    yaml: yaml,
-    md5: yaml.toMd5(),
-    via: via,
-    counts: configCountsOf(rawConfig),
-    overlay: data.keepOverlay ? Map<String, dynamic>.from(rawConfig) : null,
-  );
+  return (config: Map<String, dynamic>.from(rawConfig), via: via);
 }
 
 typedef ShakingStoreArgs = ({

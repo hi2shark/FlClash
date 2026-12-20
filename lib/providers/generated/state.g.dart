@@ -908,7 +908,7 @@ final class SharedStateProvider
   }
 }
 
-String _$sharedStateHash() => r'5829f80a2f520c27289f29f7bba718fed668e1cd';
+String _$sharedStateHash() => r'1a8a512b9922b64a2f84b9b67d137559feae0a41';
 
 @ProviderFor(vpnRouteAddress)
 final vpnRouteAddressProvider = VpnRouteAddressProvider._();
@@ -949,6 +949,46 @@ final class VpnRouteAddressProvider
 
 String _$vpnRouteAddressHash() => r'2994a2c0890fa22e06c30af4703e052b3c056c90';
 
+@ProviderFor(vpnRouteExcludeAddress)
+final vpnRouteExcludeAddressProvider = VpnRouteExcludeAddressProvider._();
+
+final class VpnRouteExcludeAddressProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<String>>,
+          List<String>,
+          FutureOr<List<String>>
+        >
+    with $FutureModifier<List<String>>, $FutureProvider<List<String>> {
+  VpnRouteExcludeAddressProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'vpnRouteExcludeAddressProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$vpnRouteExcludeAddressHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<String>> create(Ref ref) {
+    return vpnRouteExcludeAddress(ref);
+  }
+}
+
+String _$vpnRouteExcludeAddressHash() =>
+    r'c38bfa248ace93d9b9f5644eaac74297aac3245b';
+
 @ProviderFor(vpnOptions)
 final vpnOptionsProvider = VpnOptionsProvider._();
 
@@ -985,7 +1025,7 @@ final class VpnOptionsProvider
   }
 }
 
-String _$vpnOptionsHash() => r'9defd158beb047b441d029c3feff09f5277b16bb';
+String _$vpnOptionsHash() => r'd5c5ba08ca71b7e614757d68ba7aed975bcd0880';
 
 @ProviderFor(AccessControlState)
 final accessControlStateProvider = AccessControlStateProvider._();
@@ -1078,7 +1118,7 @@ final class SuspendProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$suspendHash() => r'9ab9210f4f3c70f63d9858d492a9c09b3fb24bf1';
+String _$suspendHash() => r'84fd24fde691b761b55e87ae6fc236e4304a1075';
 
 /// Keeps a start on screen for [minimumStart] so a fast restart does not flash.
 

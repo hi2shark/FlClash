@@ -109,6 +109,7 @@ class _SetupProfileBuilder {
         ),
         keepOverlay: profileBase != null,
       ),
+      inject: injectLocalProfileConfig,
     );
     final base = profileBase?.base;
     return (

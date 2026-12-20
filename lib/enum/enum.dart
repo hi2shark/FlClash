@@ -729,6 +729,11 @@ enum ProxyField {
   hysteriaAuth.extra(['auth'], ProxyFieldKind.secret),
   userkey.extra(['userkey'], ProxyFieldKind.secret),
   cipher(['cipher'], ProxyFieldKind.choice),
+  net(['net'], ProxyFieldKind.choice),
+  morph(['morph'], ProxyFieldKind.toggle),
+  grade(['grade'], ProxyFieldKind.choice),
+  udpMode(['udp-mode'], ProxyFieldKind.choice),
+  pin(['pin'], ProxyFieldKind.secret),
   alterId(['alterId'], ProxyFieldKind.number),
   openVpnProto.extra(['proto'], ProxyFieldKind.choice),
   openVpnAuth.extra(['auth'], ProxyFieldKind.choice),
@@ -1113,6 +1118,8 @@ enum RestoreStrategy { compatible, override }
 enum TabAnimation { slide, fade }
 
 enum UpdateChannel { stable, pre }
+
+enum AppIconMode { auto, light, dark }
 
 enum LiquidGlassMode { none, standard, ultra }
 

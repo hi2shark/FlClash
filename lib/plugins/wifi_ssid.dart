@@ -11,6 +11,10 @@ abstract interface class WifiSsidHost {
   Future<rust.WifiSsidPermission> checkPermission();
 
   Future<rust.WifiSsidPermission> requestPermission();
+
+  Future<rust.WifiSsidPermission> checkBackgroundPermission();
+
+  Future<rust.WifiSsidPermission> requestBackgroundPermission();
 }
 
 class AndroidWifiSsidHost implements WifiSsidHost {
@@ -31,6 +35,20 @@ class AndroidWifiSsidHost implements WifiSsidHost {
   @override
   Future<rust.WifiSsidPermission> requestPermission() async {
     return _decode(await _channel.invokeMethod<int>('requestPermission'));
+  }
+
+  @override
+  Future<rust.WifiSsidPermission> checkBackgroundPermission() async {
+    return _decode(
+      await _channel.invokeMethod<int>('checkBackgroundPermission'),
+    );
+  }
+
+  @override
+  Future<rust.WifiSsidPermission> requestBackgroundPermission() async {
+    return _decode(
+      await _channel.invokeMethod<int>('requestBackgroundPermission'),
+    );
   }
 
   rust.WifiSsidPermission _decode(int? value) {
@@ -62,6 +80,14 @@ class _RustWifiSsidHost implements WifiSsidHost {
   Future<rust.WifiSsidPermission> requestPermission() {
     return rust.requestWifiSsidPermission();
   }
+
+  @override
+  Future<rust.WifiSsidPermission> checkBackgroundPermission() async =>
+      rust.WifiSsidPermission.granted;
+
+  @override
+  Future<rust.WifiSsidPermission> requestBackgroundPermission() async =>
+      rust.WifiSsidPermission.granted;
 }
 
 /// Android answers from the app's `WifiSsidPlugin`, the desktop from
@@ -88,6 +114,12 @@ class WifiSsidManager {
   Future<rust.WifiSsidPermission> requestPermission() {
     return _host.requestPermission();
   }
+
+  Future<rust.WifiSsidPermission> checkBackgroundPermission() =>
+      _host.checkBackgroundPermission();
+
+  Future<rust.WifiSsidPermission> requestBackgroundPermission() =>
+      _host.requestBackgroundPermission();
 }
 
 final wifiSsidManager = WifiSsidManager.instance;

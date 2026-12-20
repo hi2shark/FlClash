@@ -39,6 +39,53 @@ void main() {
     container.dispose();
   });
 
+  test('VPN DNS advertising follows the active profile DNS switch', () async {
+    final profiles = container.read(profilesProvider.notifier) as TestProfiles;
+    final custom = Profile.custom(label: 'Custom').copyWith(id: 1);
+    final normal = Profile.normal(label: 'Normal').copyWith(id: 2);
+    profiles.replace([custom, normal]);
+
+    expect(
+      (await container.read(vpnOptionsProvider.future)).dnsEnable,
+      isFalse,
+    );
+
+    container.read(currentProfileIdProvider.notifier).value = normal.id;
+    expect((await container.read(vpnOptionsProvider.future)).dnsEnable, isTrue);
+
+    container.read(currentProfileIdProvider.notifier).value = custom.id;
+    expect((await container.read(vpnOptionsProvider.future)).dnsEnable, isTrue);
+
+    profiles.put(
+      custom.copyWith(
+        overrides: custom.overrides.copyWith(
+          dnsOverrideKeys: {
+            ...custom.overrides.dnsOverrideKeys,
+            DnsOverrideKey.enable,
+          },
+          dns: custom.overrides.dns.copyWith(enable: false),
+        ),
+      ),
+    );
+    expect(
+      (await container.read(vpnOptionsProvider.future)).dnsEnable,
+      isFalse,
+    );
+
+    profiles.put(
+      custom.copyWith(
+        overrides: custom.overrides.copyWith(
+          dnsOverrideKeys: {
+            ...custom.overrides.dnsOverrideKeys,
+            DnsOverrideKey.enable,
+          },
+          dns: custom.overrides.dns.copyWith(enable: true),
+        ),
+      ),
+    );
+    expect((await container.read(vpnOptionsProvider.future)).dnsEnable, isTrue);
+  });
+
   test('group derivation sanitizes runtime state and respects clash mode', () {
     final groups = [
       const Group(

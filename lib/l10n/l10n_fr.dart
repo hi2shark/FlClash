@@ -420,10 +420,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sendFromPhonePermissionDenied =>
-      'Pour recevoir un lien depuis le téléphone, FlClash a besoin de l\'autorisation Appareils à proximité, qui lui donne accès au réseau local. Activez-la dans les paramètres de l\'application.';
+      'Pour recevoir un lien depuis le téléphone, HI2NW a besoin de l\'autorisation Appareils à proximité, qui lui donne accès au réseau local. Activez-la dans les paramètres de l\'application.';
 
   @override
-  String get sendFromPhonePageTitle => 'Envoyer un lien à FlClash';
+  String get sendFromPhonePageTitle => 'Envoyer un lien à HI2NW';
 
   @override
   String get sendFromPhonePageHint =>
@@ -442,7 +442,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareQrcodeTip =>
-      'Scannez avec FlClash sur un autre appareil pour importer ce profil.';
+      'Scannez avec HI2NW sur un autre appareil pour importer ce profil.';
 
   @override
   String get qrcodeTooLongTip =>
@@ -1384,7 +1384,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'Avant d\'utiliser FlClash (« le Logiciel »), lisez attentivement cette déclaration et assurez-vous de bien la comprendre. Appuyer sur « Accepter » signifie que vous avez lu et compris ce qui suit. Si vous ne souhaitez pas continuer, appuyez sur « Quitter ».';
+      'Avant d’utiliser HI2NW (« le Logiciel »), veuillez lire attentivement cette déclaration et vous assurer de l’avoir comprise dans son intégralité. Appuyer sur « Accepter » signifie que vous avez lu, compris et accepté chacune des conditions ci-dessous. Si vous n’êtes pas d’accord, appuyez sur « Quitter » et cessez d’utiliser le Logiciel.';
 
   @override
   String get disclaimerSoftwareTitle => 'Nature du logiciel';
@@ -1459,30 +1459,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       'Cette déclaration explique la nature, les risques et les responsabilités liés à l\'utilisation du Logiciel. Elle n\'ajoute aucune condition à la GPL-3.0 et ne limite aucun des droits que cette licence vous accorde, notamment ceux d\'exécuter, de copier, de modifier et de distribuer le Logiciel. En cas de divergence, la GPL-3.0 prévaut.';
-
-  @override
-  String get disclaimerRestateTitle => 'Recopier la déclaration';
-
-  @override
-  String get disclaimerRestateTip =>
-      'Pour confirmer que vous avez compris, saisissez la déclaration suivante en entier dans le champ ci-dessous :';
-
-  @override
-  String get disclaimerRestateHint => 'Saisissez la déclaration ci-dessus';
-
-  @override
-  String get disclaimerRestateMismatch => 'Ne correspond pas à la déclaration';
-
-  @override
-  String get disclaimerAcknowledgeTitle => 'Confirmer la déclaration';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      'Pour confirmer que vous avez compris, lisez la déclaration suivante et cochez la case ci-dessous :';
-
-  @override
-  String get disclaimerAcknowledgeLabel =>
-      'J\'ai lu et compris cette déclaration';
 
   @override
   String get agree => 'Accepter';
@@ -2552,7 +2528,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helperCorruptTip =>
-      'Service Helper indisponible ; le mode TUN ne peut pas être activé. Réinstallez FlClash pour le rétablir.';
+      'Service Helper indisponible ; le mode TUN ne peut pas être activé. Réinstallez HI2NW pour le rétablir.';
 
   @override
   String get helperInsecureDirTip =>
@@ -2567,12 +2543,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows a refusé d’exécuter FlClashCore.exe (erreur $code). Une stratégie de contrôle des applications, telle que Smart App Control ou AppLocker, bloque les programmes non signés ; autorisez FlClash dans cette stratégie ou désactivez-la, puis réessayez.';
+    return 'Windows a refusé d’exécuter FlClashCore.exe (erreur $code). Une stratégie de contrôle des applications, telle que Smart App Control ou AppLocker, bloque les programmes non signés ; autorisez HI2NW dans cette stratégie ou désactivez-la, puis réessayez.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows Smart App Control a bloqué FlClashCore.exe car il n’est pas signé. Ouvrez Sécurité Windows → Contrôle des applications et du navigateur → Paramètres de Smart App Control, choisissez Désactivé, puis relancez FlClash. Smart App Control ne peut pas être réactivé sans réinstaller Windows.';
+      'Windows Smart App Control a bloqué FlClashCore.exe car il n’est pas signé. Ouvrez Sécurité Windows → Contrôle des applications et du navigateur → Paramètres de Smart App Control, choisissez Désactivé, puis relancez HI2NW. Smart App Control ne peut pas être réactivé sans réinstaller Windows.';
 
   @override
   String get hideFromList => 'Masquer de la liste';
@@ -2860,6 +2836,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get locationPermissionDesc =>
       'Le système exige l’autorisation de localisation pour lire le nom du Wi-Fi. Sur Android, choisissez « Toujours autoriser », sinon le nom du Wi-Fi ne peut pas être lu lorsque l’app est en arrière-plan.';
+
+  @override
+  String get backgroundLocationPermission =>
+      'Autorisation de localisation en arrière-plan';
+
+  @override
+  String get backgroundLocationPermissionDesc =>
+      'Nécessaire pour obtenir le nom du Wi-Fi lorsque l’app est en arrière-plan, afin que À la demande se déclenche de façon fiable.';
 
   @override
   String get excludeSsids => 'SSID exclus';
@@ -3438,7 +3422,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get initFailedTip =>
-      'FlClash a rencontré une erreur au démarrage et ne peut pas continuer. Copiez les détails pour signaler le problème. Si cela se reproduit, effacer les données permet généralement de relancer l’app.';
+      'HI2NW a rencontré une erreur au démarrage et ne peut pas continuer. Copiez les détails pour signaler le problème. Si cela se reproduit, effacer les données permet généralement de relancer l’app.';
 
   @override
   String get errorDetails => 'Détails de l’erreur';
@@ -5399,4 +5383,537 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get appIcon => 'Icône de l’application';
+
+  @override
+  String get acceptDns => 'Accepter le DNS';
+
+  @override
+  String get addLocalProxy => 'Ajouter un proxy local';
+
+  @override
+  String get addLocalRule => 'Ajouter une règle locale';
+
+  @override
+  String get advancedSettings => 'Paramètres avancés';
+
+  @override
+  String get alpn => 'ALPN';
+
+  @override
+  String get anytls => 'AnyTLS';
+
+  @override
+  String get cannotSaveLocalMixin =>
+      'Impossible d’enregistrer la configuration du mix-in de proxy local';
+
+  @override
+  String get certificate => 'Certificat';
+
+  @override
+  String get customTable => 'Table personnalisée';
+
+  @override
+  String get customTables => 'Tables personnalisées';
+
+  @override
+  String get cwnd => 'CWND';
+
+  @override
+  String get dhcp => 'DHCP';
+
+  @override
+  String get disableKcpInput => 'Désactiver l’entrée KCP';
+
+  @override
+  String get disableP2p => 'Désactiver le P2P';
+
+  @override
+  String get disableQuicInput => 'Désactiver l’entrée QUIC';
+
+  @override
+  String get down => 'Descendant';
+
+  @override
+  String get earlyDataHeaderName => 'En-tête des données précoces';
+
+  @override
+  String get easytier => 'EasyTier';
+
+  @override
+  String get ech => 'ECH';
+
+  @override
+  String get echConfig => 'Configuration ECH';
+
+  @override
+  String get echQueryServerName => 'Nom du serveur de requête ECH';
+
+  @override
+  String get editLocalProxy => 'Modifier le proxy local';
+
+  @override
+  String get editLocalRule => 'Modifier la règle locale';
+
+  @override
+  String get enableEncryption => 'Activer le chiffrement';
+
+  @override
+  String get enableExitNode => 'Activer le nœud de sortie';
+
+  @override
+  String get enableHealthCheck => 'Activer la vérification de santé';
+
+  @override
+  String get enableKcpProxy => 'Activer le proxy KCP';
+
+  @override
+  String get enableLocalProxyMixin => 'Activer le mix-in de proxy local';
+
+  @override
+  String get enablePureDownlink => 'Liaison descendante pure';
+
+  @override
+  String get enableQuicProxy => 'Activer le proxy QUIC';
+
+  @override
+  String get enabledNodes => 'Nœuds activés';
+
+  @override
+  String get encryptionAlgorithm => 'Algorithme de chiffrement';
+
+  @override
+  String get fingerprint => 'Empreinte';
+
+  @override
+  String get flow => 'Flux';
+
+  @override
+  String get grpcServiceName => 'Nom du service gRPC';
+
+  @override
+  String get grpcUserAgent => 'Agent utilisateur gRPC';
+
+  @override
+  String get healthCheckInterval => 'Intervalle (secondes)';
+
+  @override
+  String get healthCheckTimeout => 'Délai d’attente (millisecondes)';
+
+  @override
+  String get healthCheckUrl => 'URL de vérification';
+
+  @override
+  String get httpMask => 'Masque HTTP';
+
+  @override
+  String get httpMaskHost => 'Hôte du masque HTTP';
+
+  @override
+  String get httpMaskMode => 'Mode du masque HTTP';
+
+  @override
+  String get httpMethod => 'Méthode HTTP';
+
+  @override
+  String get hysteria2 => 'Hysteria2';
+
+  @override
+  String get importAvailableNodes => 'Importer les nœuds disponibles';
+
+  @override
+  String get incompleteSupport => 'Prise en charge incomplète';
+
+  @override
+  String get instanceName => 'Nom de l’instance';
+
+  @override
+  String get latencyFirst => 'Latence d’abord';
+
+  @override
+  String get listeners => 'Écouteurs';
+
+  @override
+  String get localFile => 'Fichier local';
+
+  @override
+  String get localMixinDesc =>
+      'Mélangez vos nœuds ajoutés manuellement dans l’abonnement actuel sans affecter les mises à jour.';
+
+  @override
+  String get localMixinDisabled => 'Désactivé';
+
+  @override
+  String get localMixinEnabled => 'État : activé';
+
+  @override
+  String localMixinMissingGroups(String groups) {
+    return 'Les groupes cibles $groups n’existent plus, veuillez ressélectionner.';
+  }
+
+  @override
+  String localMixinStatus(int total, int enabled, String groups) {
+    return '$total nœuds · $enabled activés · Groupes : $groups';
+  }
+
+  @override
+  String get localNodes => 'Nœuds locaux';
+
+  @override
+  String get localPrivateKey => 'Clé privée locale';
+
+  @override
+  String get localProxyAnyTlsPasswordEmpty =>
+      'Le mot de passe AnyTLS est requis';
+
+  @override
+  String localProxyCount(int total, int enabled) {
+    return '$total nœuds · $enabled activés';
+  }
+
+  @override
+  String get localProxyEasyTierAdvancedInvalid =>
+      'MTU et marque de routage doivent être des entiers';
+
+  @override
+  String get localProxyEasyTierKeyPairRequired =>
+      'La clé privée et la clé publique locales doivent être fournies ensemble';
+
+  @override
+  String get localProxyHealthCheckInvalid =>
+      'Les paramètres de vérification de santé sont invalides';
+
+  @override
+  String get localProxyIpv4CidrInvalid =>
+      'L’IPv4 de superposition doit être en CIDR, par exemple 10.144.0.1/24';
+
+  @override
+  String get localProxyMixin => 'Mix-in de proxy local';
+
+  @override
+  String get localProxyNameEmpty => 'Le nom du proxy ne peut pas être vide';
+
+  @override
+  String get localProxyNetworkNameEmpty => 'Le nom du réseau est requis';
+
+  @override
+  String get localProxyNowhereCongestionInvalid =>
+      'Le contrôleur de congestion Nowhere 3 doit être vide, bbr, cubic ou reno';
+
+  @override
+  String get localProxyNowhereInvalid =>
+      'Lien ou nœud Nowhere 3 invalide ; vérifiez la clé, le PIN et les options de transport';
+
+  @override
+  String get localProxyNowhereKeyInvalidNw3 =>
+      'La clé partagée Nowhere 3 doit comporter exactement 32 caractères hexadécimaux minuscules';
+
+  @override
+  String get localProxyNowhereNw2Unsupported =>
+      'Les liens Nowhere 2 ne sont pas pris en charge ; utilisez un lien Nowhere 3';
+
+  @override
+  String get localProxyNowherePinInvalid =>
+      'Le PIN Nowhere 3 doit être vide, none ou contenir exactement 64 caractères hexadécimaux minuscules';
+
+  @override
+  String get localProxyPasswordEmpty => 'Le mot de passe est requis';
+
+  @override
+  String get localProxyPeersRequired =>
+      'Ajoutez au moins un pair lorsqu’aucun écouteur n’est configuré';
+
+  @override
+  String get localProxyPortInvalid => 'Le port doit être entre 1 et 65535';
+
+  @override
+  String get localProxyProtocolReimportOnly =>
+      'Ce protocole ne peut être mis à jour qu’en le réimportant';
+
+  @override
+  String get localProxyReloadFailed =>
+      'Échec du rechargement des proxys locaux. Les modifications ont été annulées';
+
+  @override
+  String get localProxyServerEmpty =>
+      'L’adresse du serveur ne peut pas être vide';
+
+  @override
+  String get localProxySsAuthEmpty =>
+      'Le chiffrement et le mot de passe Shadowsocks sont requis';
+
+  @override
+  String get localProxySshAuthEmpty =>
+      'Le mot de passe SSH ou une clé privée est requis';
+
+  @override
+  String get localProxySshPassphraseWithoutKey =>
+      'Une clé privée est requise lors de l’utilisation d’une phrase secrète';
+
+  @override
+  String get localProxySudokuKeyEmpty => 'La clé Sudoku est requise';
+
+  @override
+  String get localProxyTlsKeyPairRequired =>
+      'Le certificat et la clé privée doivent être fournis ensemble';
+
+  @override
+  String get localProxyUsernameEmpty => 'Le nom d’utilisateur est requis';
+
+  @override
+  String get localProxyUuidEmpty => 'L’UUID VLESS est requis';
+
+  @override
+  String get localPublicKey => 'Clé publique locale';
+
+  @override
+  String localRuleCount(int total, int enabled) {
+    return '$total règles · $enabled activées';
+  }
+
+  @override
+  String get localRuleMixin => 'Mix-in de règles locales';
+
+  @override
+  String localRuleMixinStatus(int total, int enabled, int skipped) {
+    return '$total règles · $enabled activées · $skipped ignorées pour cet abonnement';
+  }
+
+  @override
+  String get localRuleNodesNeedMixin =>
+      'Les règles ne peuvent cibler des nœuds locaux qu’après l’activation du mix-in de proxy local.';
+
+  @override
+  String get localRuleReloadFailed =>
+      'Échec du rechargement des règles locales. Les modifications ont été annulées';
+
+  @override
+  String get localRules => 'Règles locales';
+
+  @override
+  String get localRulesDesc =>
+      'Mélangez vos règles de segmentation modifiées localement dans l’abonnement actuel sans affecter les mises à jour.';
+
+  @override
+  String get manageLocalNodes => 'Gérer les nœuds locaux';
+
+  @override
+  String get manageLocalRules => 'Gérer les règles locales';
+
+  @override
+  String get mappedListeners => 'Écouteurs mappés';
+
+  @override
+  String get maxEarlyData => 'Données précoces max';
+
+  @override
+  String get minIdleSession => 'Session inactive minimale';
+
+  @override
+  String get mixinSettings => 'Paramètres du mix-in';
+
+  @override
+  String get morph => 'Morph';
+
+  @override
+  String get morphGrade => 'Niveau Morph';
+
+  @override
+  String get mtu => 'MTU';
+
+  @override
+  String get multiplex => 'Multiplexage';
+
+  @override
+  String get noListener => 'Désactiver l’écouteur';
+
+  @override
+  String get noLocalProxy => 'Aucun proxy local';
+
+  @override
+  String get noLocalRule => 'Aucune règle locale';
+
+  @override
+  String get noLocalRuleGroups =>
+      'Aucun groupe de proxys dans l’abonnement actuel';
+
+  @override
+  String get noProxyGroups =>
+      'Aucun groupe de proxys dans la configuration actuelle';
+
+  @override
+  String get noneOption => 'Aucun';
+
+  @override
+  String get nowhere => 'Nowhere';
+
+  @override
+  String get nowhereShareKey => 'Clé partagée (shared key)';
+
+  @override
+  String get overlayIpv4 => 'IPv4 de superposition';
+
+  @override
+  String get paddingMax => 'Remplissage max';
+
+  @override
+  String get paddingMin => 'Remplissage min';
+
+  @override
+  String get parse => 'Analyser';
+
+  @override
+  String get parseFailed => 'Échec de l’analyse';
+
+  @override
+  String parseResult(int valid, int invalid) {
+    return '$valid nœuds disponibles détectés, $invalid en échec';
+  }
+
+  @override
+  String get pasteNodeLinkHint => 'Un lien de nœud par ligne';
+
+  @override
+  String get pasteShareLink => 'Coller le lien de partage';
+
+  @override
+  String get pathRoot => 'Racine du chemin';
+
+  @override
+  String get pin => 'Épinglage du certificat';
+
+  @override
+  String get privateMode => 'Mode privé';
+
+  @override
+  String get protocolAuth => 'Authentification du protocole';
+
+  @override
+  String get providerInfo => 'Fournisseur';
+
+  @override
+  String get providerName => 'Nom du fournisseur';
+
+  @override
+  String get providerType => 'Type de fournisseur';
+
+  @override
+  String get proxy => 'Proxy';
+
+  @override
+  String get proxyNetworks => 'Réseaux de proxy';
+
+  @override
+  String get reality => 'Reality';
+
+  @override
+  String get realityPublicKey => 'Clé publique';
+
+  @override
+  String get realityShortId => 'ID court';
+
+  @override
+  String get reason => 'Raison';
+
+  @override
+  String get ruleAction => 'Action de règle';
+
+  @override
+  String get saveAndReload => 'Enregistrer et recharger';
+
+  @override
+  String get scanQrcode => 'Scanner le code QR';
+
+  @override
+  String get searchLocalProxy => 'Rechercher nom / protocole / serveur';
+
+  @override
+  String get secureMode => 'Mode sécurisé';
+
+  @override
+  String get security => 'Sécurité';
+
+  @override
+  String get selectProtocol => 'Sélectionner le protocole';
+
+  @override
+  String get selectTargetGroups => 'Sélectionner les groupes de proxys cibles';
+
+  @override
+  String get servername => 'Nom du serveur';
+
+  @override
+  String get sni => 'SNI';
+
+  @override
+  String get socks5 => 'SOCKS5';
+
+  @override
+  String get ss => 'Shadowsocks';
+
+  @override
+  String get ssh => 'SSH';
+
+  @override
+  String get stateDir => 'Répertoire d’état';
+
+  @override
+  String get sudoku => 'Sudoku';
+
+  @override
+  String get sudokuKey => 'Clé Sudoku';
+
+  @override
+  String get supportX25519Mlkem768 => 'Prendre en charge X25519MLKEM768';
+
+  @override
+  String get supportedProtocols => 'Protocoles pris en charge';
+
+  @override
+  String get tableType => 'Type de table';
+
+  @override
+  String get tldDnsZone => 'Zone DNS TLD';
+
+  @override
+  String get tls => 'TLS';
+
+  @override
+  String get transportSettings => 'Paramètres de transport';
+
+  @override
+  String get trojan => 'Trojan';
+
+  @override
+  String get udp => 'UDP';
+
+  @override
+  String get udpMode => 'Mode UDP';
+
+  @override
+  String get up => 'Montant';
+
+  @override
+  String get uuid => 'UUID';
+
+  @override
+  String get vless => 'VLESS';
+
+  @override
+  String get wsHost => 'Hôte';
+
+  @override
+  String get wsPath => 'Chemin';
+
+  @override
+  String get xhttpAdvanced => 'XHTTP avancé';
+
+  @override
+  String get xhttpMode => 'Mode XHTTP';
+
+  @override
+  String get localProxyNowhereAdvancedInvalid =>
+      'Les options entières de Nowhere 3 doivent être non négatives';
 }

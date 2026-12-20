@@ -354,6 +354,13 @@ const _congestionController = YamlSchema.scalar([
   'bbr_meta_v2',
 ]);
 
+const _nowhereCongestionController = YamlSchema.scalar([
+  '',
+  'bbr',
+  'cubic',
+  'reno',
+]);
+
 const _bbrProfile = YamlSchema.scalar([
   'conservative',
   'standard',
@@ -416,6 +423,7 @@ const _proxyTypes = [
   'trusttunnel',
   'openvpn',
   'zerotier',
+  'nowhere',
   'direct',
   'dns',
   'reject',
@@ -1257,6 +1265,23 @@ const _proxyVariants = <String, Map<String, YamlSchema>>{
     'interface-name': _str,
     'routing-mark': _str,
   },
+  'nowhere': {
+    ..._server,
+    'udp': _bool,
+    'password': _str,
+    'net': YamlSchema.scalar(['tcp', 'udp']),
+    'morph': _bool,
+    'cipher': YamlSchema.scalar(['aes', 'chacha']),
+    'grade': YamlSchema.scalar(['core', 'full']),
+    'udp-mode': YamlSchema.scalar(['socket', 'target']),
+    'sni': _str,
+    'pin': _str,
+    'skip-cert-verify': _bool,
+    'congestion-controller': _nowhereCongestionController,
+    'cwnd': _str,
+    'alpn': YamlSchema.list(YamlSchema.scalar(['nw3'])),
+    'tfo': _bool,
+  },
   'dns': {},
   'reject': {},
   'rematch': {
@@ -1645,6 +1670,8 @@ const _listener = YamlSchema.map(
       'shadowquic',
       'sudoku',
       'trusttunnel',
+      'nowhere',
+      'nowhere-egress',
     ]),
     'port': _str,
     'listen': _str,

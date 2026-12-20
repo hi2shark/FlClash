@@ -630,7 +630,7 @@ void main() {
                 height: _macOSHeaderHeight,
                 onDragStart: () => events.add('drag'),
                 onDoubleTap: () => events.add('maximize'),
-                title: const Text(appName),
+                title: const Text(appDisplayName),
               ),
             ],
           ),
@@ -645,11 +645,11 @@ void main() {
     testWidgets('shows the app name and no caption buttons', (tester) async {
       await pumpBar(tester, width: 900);
 
-      expect(find.text(appName), findsOneWidget);
+      expect(find.text(appDisplayName), findsOneWidget);
       expect(find.byType(WindowHeaderActions), findsNothing);
       expect(barRect(tester).height, _macOSHeaderHeight);
       expect(
-        tester.getRect(find.text(appName)).center.dy,
+        tester.getRect(find.text(appDisplayName)).center.dy,
         barRect(tester).center.dy,
       );
     });
@@ -684,7 +684,7 @@ void main() {
       await pumpBar(tester, width: 420);
 
       expect(
-        tester.getRect(find.text(appName)).left,
+        tester.getRect(find.text(appDisplayName)).left,
         greaterThan(trafficLightsWidth),
         reason: 'the app name is drawn under the macOS window buttons',
       );
@@ -694,7 +694,7 @@ void main() {
       await pumpBar(tester, width: 420);
 
       await tester.timedDragFrom(
-        tester.getCenter(find.text(appName)),
+        tester.getCenter(find.text(appDisplayName)),
         const Offset(0, 40),
         const Duration(milliseconds: 100),
       );

@@ -176,10 +176,29 @@ abstract class SharedState with _$SharedState {
     required bool onlyStatisticsProxy,
     @Default(true) bool showStopAction,
     @Default(false) bool mitm,
+    @Default('Suspended…') String suspendedText,
+    @Default([]) List<String> suspendOnWifiSsids,
+    @Default(false) bool allowLan,
+    @Default(true) bool bypassPrivateRoute,
   }) = _SharedState;
 
   factory SharedState.fromJson(Map<String, Object?> json) =>
       _$SharedStateFromJson(json);
+}
+
+@freezed
+abstract class WifiWatchState with _$WifiWatchState {
+  const factory WifiWatchState({
+    String? ssid,
+    int? rssi,
+    @Default(false) bool validated,
+    @Default(false) bool wifiPresent,
+    @Default(false) bool suspended,
+    int? pendingSuspendDeadline,
+  }) = _WifiWatchState;
+
+  factory WifiWatchState.fromJson(Map<String, Object?> json) =>
+      _$WifiWatchStateFromJson(json);
 }
 
 /// Everything the profile build takes from the settings.

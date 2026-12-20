@@ -9,14 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'app.dart';
-import 'config.dart';
 
 part 'generated/on_demand.g.dart';
 
 @Riverpod(keepAlive: true)
 class LocationPermissions extends _$LocationPermissions {
   bool _requesting = false;
-  bool _autoRequested = false;
 
   @override
   WifiSsidPermission build() => WifiSsidPermission.denied;
@@ -41,32 +39,58 @@ class LocationPermissions extends _$LocationPermissions {
         state != WifiSsidPermission.permanentlyDenied) {
       state = permission;
     }
-    if (ref.read(excludeSSIDsProvider).isEmpty) {
-      _autoRequested = false;
-      return;
-    }
-    if (permission != WifiSsidPermission.denied || _autoRequested) {
-      return;
-    }
-    try {
-      _autoRequested = await request() != null;
-    } on PlatformException catch (error) {
-      commonPrint.log(
-        'requestPermission error $error',
-        logLevel: LogLevel.warning,
-      );
-    }
   }
 
-  /// Null while another request is showing, so only the caller that raised
-  /// the prompt follows up on the answer.
   Future<WifiSsidPermission?> request() async {
-    if (_requesting) {
+    if (_requesting || ref.read(safeModeProvider)) {
       return null;
     }
     _requesting = true;
     try {
       final permission = await wifiSsidManager.requestPermission();
+      state = permission;
+      return permission;
+    } finally {
+      _requesting = false;
+    }
+  }
+}
+
+@Riverpod(keepAlive: true)
+class BackgroundLocationPermissions extends _$BackgroundLocationPermissions
+    with AutoDisposeNotifierMixin {
+  bool _requesting = false;
+
+  @override
+  WifiSsidPermission build() => WifiSsidPermission.denied;
+
+  Future<void> refresh() async {
+    if (ref.read(safeModeProvider)) {
+      return;
+    }
+    final WifiSsidPermission permission;
+    try {
+      permission = await wifiSsidManager.checkBackgroundPermission();
+    } catch (error) {
+      commonPrint.log(
+        'checkBackgroundPermission error $error',
+        logLevel: LogLevel.warning,
+      );
+      return;
+    }
+    if (permission == WifiSsidPermission.granted ||
+        state != WifiSsidPermission.permanentlyDenied) {
+      state = permission;
+    }
+  }
+
+  Future<WifiSsidPermission?> request() async {
+    if (_requesting || ref.read(safeModeProvider)) {
+      return null;
+    }
+    _requesting = true;
+    try {
+      final permission = await wifiSsidManager.requestBackgroundPermission();
       state = permission;
       return permission;
     } finally {

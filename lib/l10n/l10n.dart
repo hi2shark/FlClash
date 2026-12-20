@@ -83,7 +83,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,7 +92,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -894,13 +897,13 @@ abstract class AppLocalizations {
   /// No description provided for @sendFromPhonePermissionDenied.
   ///
   /// In en, this message translates to:
-  /// **'Receiving a link from your phone needs the Nearby devices permission, which lets FlClash reach the local network. Turn it on in the app\'s settings.'**
+  /// **'Receiving a link from your phone needs the Nearby devices permission, which lets HI2NW reach the local network. Turn it on in the app\'s settings.'**
   String get sendFromPhonePermissionDenied;
 
   /// No description provided for @sendFromPhonePageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Send a link to FlClash'**
+  /// **'Send a link to HI2NW'**
   String get sendFromPhonePageTitle;
 
   /// No description provided for @sendFromPhonePageHint.
@@ -930,7 +933,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareQrcodeTip.
   ///
   /// In en, this message translates to:
-  /// **'Scan with FlClash on another device to import this profile.'**
+  /// **'Scan with HI2NW on another device to import this profile.'**
   String get shareQrcodeTip;
 
   /// No description provided for @qrcodeTooLongTip.
@@ -2676,7 +2679,7 @@ abstract class AppLocalizations {
   /// No description provided for @disclaimerDesc.
   ///
   /// In en, this message translates to:
-  /// **'Before using FlClash (\"the Software\"), please read this statement carefully and make sure you understand it. Tapping \"Agree\" means you have read and understood what follows. If you do not want to continue, tap \"Exit\".'**
+  /// **'Before using HI2NW (\"the Software\"), please read this statement carefully and make sure you understand all of it. Tapping \"Agree\" means you have read, understood, and accept every term below. If you do not agree, tap \"Exit\" and stop using the Software.'**
   String get disclaimerDesc;
 
   /// No description provided for @disclaimerSoftwareTitle.
@@ -2804,48 +2807,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This statement explains the nature, risks, and responsibilities of using the Software. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you, including to run, copy, modify, and distribute the Software. Where the two differ, GPL-3.0 prevails.'**
   String get disclaimerAcceptContent;
-
-  /// No description provided for @disclaimerRestateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Restate the statement'**
-  String get disclaimerRestateTitle;
-
-  /// No description provided for @disclaimerRestateTip.
-  ///
-  /// In en, this message translates to:
-  /// **'To confirm you understand, enter the following statement in full in the field below:'**
-  String get disclaimerRestateTip;
-
-  /// No description provided for @disclaimerRestateHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the statement above'**
-  String get disclaimerRestateHint;
-
-  /// No description provided for @disclaimerRestateMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Does not match the statement'**
-  String get disclaimerRestateMismatch;
-
-  /// No description provided for @disclaimerAcknowledgeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm the statement'**
-  String get disclaimerAcknowledgeTitle;
-
-  /// No description provided for @disclaimerAcknowledgeTip.
-  ///
-  /// In en, this message translates to:
-  /// **'To confirm you understand, read the following statement and check the box below:'**
-  String get disclaimerAcknowledgeTip;
-
-  /// No description provided for @disclaimerAcknowledgeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'I have read and understand this statement'**
-  String get disclaimerAcknowledgeLabel;
 
   /// No description provided for @agree.
   ///
@@ -4662,7 +4623,7 @@ abstract class AppLocalizations {
   /// No description provided for @helperCorruptTip.
   ///
   /// In en, this message translates to:
-  /// **'Helper service unavailable; TUN mode cannot be enabled. Reinstall FlClash to restore it.'**
+  /// **'Helper service unavailable; TUN mode cannot be enabled. Reinstall HI2NW to restore it.'**
   String get helperCorruptTip;
 
   /// No description provided for @helperInsecureDirTip.
@@ -4686,13 +4647,13 @@ abstract class AppLocalizations {
   /// No description provided for @coreBlockedByPolicyTip.
   ///
   /// In en, this message translates to:
-  /// **'Windows refused to run FlClashCore.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow FlClash in that policy or turn it off, then try again.'**
+  /// **'Windows refused to run FlClashCore.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow HI2NW in that policy or turn it off, then try again.'**
   String coreBlockedByPolicyTip(Object code);
 
   /// No description provided for @coreBlockedBySmartAppControlTip.
   ///
   /// In en, this message translates to:
-  /// **'Windows Smart App Control blocked FlClashCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start FlClash again. Smart App Control cannot be turned back on without reinstalling Windows.'**
+  /// **'Windows Smart App Control blocked FlClashCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start HI2NW again. Smart App Control cannot be turned back on without reinstalling Windows.'**
   String get coreBlockedBySmartAppControlTip;
 
   /// No description provided for @hideFromList.
@@ -5186,6 +5147,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The system requires location permission to read the Wi-Fi name. On Android choose \"Allow all the time\", otherwise the Wi-Fi name cannot be read while the app is in the background.'**
   String get locationPermissionDesc;
+
+  /// No description provided for @backgroundLocationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Background Location Permission'**
+  String get backgroundLocationPermission;
+
+  /// No description provided for @backgroundLocationPermissionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Required to obtain the Wi-Fi name while the app is in the background, so that On Demand can trigger reliably.'**
+  String get backgroundLocationPermissionDesc;
 
   /// No description provided for @excludeSsids.
   ///
@@ -6150,7 +6123,7 @@ abstract class AppLocalizations {
   /// No description provided for @initFailedTip.
   ///
   /// In en, this message translates to:
-  /// **'FlClash ran into an error while starting and can\'t continue. Copy the details to report the problem. If it keeps happening, clearing the data usually lets the app start again.'**
+  /// **'HI2NW ran into an error while starting and can\'t continue. Copy the details to report the problem. If it keeps happening, clearing the data usually lets the app start again.'**
   String get initFailedTip;
 
   /// No description provided for @errorDetails.
@@ -9374,6 +9347,996 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}'**
   String ignoredInbounds(num count);
+
+  /// No description provided for @appIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get appIcon;
+
+  /// No description provided for @acceptDns.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept DNS'**
+  String get acceptDns;
+
+  /// No description provided for @addLocalProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Add local proxy'**
+  String get addLocalProxy;
+
+  /// No description provided for @addLocalRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add local rule'**
+  String get addLocalRule;
+
+  /// No description provided for @advancedSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced settings'**
+  String get advancedSettings;
+
+  /// No description provided for @alpn.
+  ///
+  /// In en, this message translates to:
+  /// **'ALPN'**
+  String get alpn;
+
+  /// No description provided for @anytls.
+  ///
+  /// In en, this message translates to:
+  /// **'AnyTLS'**
+  String get anytls;
+
+  /// No description provided for @cannotSaveLocalMixin.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save local proxy mix-in config'**
+  String get cannotSaveLocalMixin;
+
+  /// No description provided for @certificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get certificate;
+
+  /// No description provided for @customTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom table'**
+  String get customTable;
+
+  /// No description provided for @customTables.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom tables'**
+  String get customTables;
+
+  /// No description provided for @cwnd.
+  ///
+  /// In en, this message translates to:
+  /// **'CWND'**
+  String get cwnd;
+
+  /// No description provided for @dhcp.
+  ///
+  /// In en, this message translates to:
+  /// **'DHCP'**
+  String get dhcp;
+
+  /// No description provided for @disableKcpInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable KCP input'**
+  String get disableKcpInput;
+
+  /// No description provided for @disableP2p.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable P2P'**
+  String get disableP2p;
+
+  /// No description provided for @disableQuicInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable QUIC input'**
+  String get disableQuicInput;
+
+  /// No description provided for @down.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get down;
+
+  /// No description provided for @earlyDataHeaderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Early Data Header'**
+  String get earlyDataHeaderName;
+
+  /// No description provided for @easytier.
+  ///
+  /// In en, this message translates to:
+  /// **'EasyTier'**
+  String get easytier;
+
+  /// No description provided for @ech.
+  ///
+  /// In en, this message translates to:
+  /// **'ECH'**
+  String get ech;
+
+  /// No description provided for @echConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'ECH config'**
+  String get echConfig;
+
+  /// No description provided for @echQueryServerName.
+  ///
+  /// In en, this message translates to:
+  /// **'ECH query server name'**
+  String get echQueryServerName;
+
+  /// No description provided for @editLocalProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit local proxy'**
+  String get editLocalProxy;
+
+  /// No description provided for @editLocalRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit local rule'**
+  String get editLocalRule;
+
+  /// No description provided for @enableEncryption.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable encryption'**
+  String get enableEncryption;
+
+  /// No description provided for @enableExitNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable exit node'**
+  String get enableExitNode;
+
+  /// No description provided for @enableHealthCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable health check'**
+  String get enableHealthCheck;
+
+  /// No description provided for @enableKcpProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable KCP proxy'**
+  String get enableKcpProxy;
+
+  /// No description provided for @enableLocalProxyMixin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable local proxy mix-in'**
+  String get enableLocalProxyMixin;
+
+  /// No description provided for @enablePureDownlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure downlink'**
+  String get enablePureDownlink;
+
+  /// No description provided for @enableQuicProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable QUIC proxy'**
+  String get enableQuicProxy;
+
+  /// No description provided for @enabledNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled nodes'**
+  String get enabledNodes;
+
+  /// No description provided for @encryptionAlgorithm.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption algorithm'**
+  String get encryptionAlgorithm;
+
+  /// No description provided for @fingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint'**
+  String get fingerprint;
+
+  /// No description provided for @flow.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow'**
+  String get flow;
+
+  /// No description provided for @grpcServiceName.
+  ///
+  /// In en, this message translates to:
+  /// **'gRPC Service Name'**
+  String get grpcServiceName;
+
+  /// No description provided for @grpcUserAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'gRPC User Agent'**
+  String get grpcUserAgent;
+
+  /// No description provided for @healthCheckInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval (seconds)'**
+  String get healthCheckInterval;
+
+  /// No description provided for @healthCheckTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout (milliseconds)'**
+  String get healthCheckTimeout;
+
+  /// No description provided for @healthCheckUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Check URL'**
+  String get healthCheckUrl;
+
+  /// No description provided for @httpMask.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP mask'**
+  String get httpMask;
+
+  /// No description provided for @httpMaskHost.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP mask host'**
+  String get httpMaskHost;
+
+  /// No description provided for @httpMaskMode.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP mask mode'**
+  String get httpMaskMode;
+
+  /// No description provided for @httpMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP Method'**
+  String get httpMethod;
+
+  /// No description provided for @hysteria2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hysteria2'**
+  String get hysteria2;
+
+  /// No description provided for @importAvailableNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Import available nodes'**
+  String get importAvailableNodes;
+
+  /// No description provided for @incompleteSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete support'**
+  String get incompleteSupport;
+
+  /// No description provided for @instanceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Instance name'**
+  String get instanceName;
+
+  /// No description provided for @latencyFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency first'**
+  String get latencyFirst;
+
+  /// No description provided for @listeners.
+  ///
+  /// In en, this message translates to:
+  /// **'Listeners'**
+  String get listeners;
+
+  /// No description provided for @localFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Local file'**
+  String get localFile;
+
+  /// No description provided for @localMixinDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix your manually added nodes into the current subscription without affecting updates.'**
+  String get localMixinDesc;
+
+  /// No description provided for @localMixinDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get localMixinDisabled;
+
+  /// No description provided for @localMixinEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: enabled'**
+  String get localMixinEnabled;
+
+  /// No description provided for @localMixinMissingGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Target groups {groups} no longer exist, please reselect.'**
+  String localMixinMissingGroups(String groups);
+
+  /// No description provided for @localMixinStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} nodes · {enabled} enabled · Groups: {groups}'**
+  String localMixinStatus(int total, int enabled, String groups);
+
+  /// No description provided for @localNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Nodes'**
+  String get localNodes;
+
+  /// No description provided for @localPrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Local private key'**
+  String get localPrivateKey;
+
+  /// No description provided for @localProxyAnyTlsPasswordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'AnyTLS password is required'**
+  String get localProxyAnyTlsPasswordEmpty;
+
+  /// No description provided for @localProxyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} nodes · {enabled} enabled'**
+  String localProxyCount(int total, int enabled);
+
+  /// No description provided for @localProxyEasyTierAdvancedInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'MTU and routing mark must be integers'**
+  String get localProxyEasyTierAdvancedInvalid;
+
+  /// No description provided for @localProxyEasyTierKeyPairRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Local private key and public key must be provided together'**
+  String get localProxyEasyTierKeyPairRequired;
+
+  /// No description provided for @localProxyHealthCheckInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Health check settings are invalid'**
+  String get localProxyHealthCheckInvalid;
+
+  /// No description provided for @localProxyIpv4CidrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay IPv4 must be CIDR, for example 10.144.0.1/24'**
+  String get localProxyIpv4CidrInvalid;
+
+  /// No description provided for @localProxyMixin.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Proxy Mix-in'**
+  String get localProxyMixin;
+
+  /// No description provided for @localProxyNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy name cannot be empty'**
+  String get localProxyNameEmpty;
+
+  /// No description provided for @localProxyNetworkNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Network name is required'**
+  String get localProxyNetworkNameEmpty;
+
+  /// No description provided for @localProxyNowhereCongestionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Nowhere 3 congestion controller must be empty, bbr, cubic or reno'**
+  String get localProxyNowhereCongestionInvalid;
+
+  /// No description provided for @localProxyNowhereInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Nowhere 3 link or node; check the key, pin and transport options'**
+  String get localProxyNowhereInvalid;
+
+  /// No description provided for @localProxyNowhereKeyInvalidNw3.
+  ///
+  /// In en, this message translates to:
+  /// **'Nowhere 3 share key must be exactly 32 lowercase hexadecimal characters'**
+  String get localProxyNowhereKeyInvalidNw3;
+
+  /// No description provided for @localProxyNowhereNw2Unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Nowhere 2 links are not supported; use a Nowhere 3 link'**
+  String get localProxyNowhereNw2Unsupported;
+
+  /// No description provided for @localProxyNowherePinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Nowhere 3 pin must be empty, none or exactly 64 lowercase hexadecimal characters'**
+  String get localProxyNowherePinInvalid;
+
+  /// No description provided for @localProxyPasswordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required'**
+  String get localProxyPasswordEmpty;
+
+  /// No description provided for @localProxyPeersRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one peer when no listener is configured'**
+  String get localProxyPeersRequired;
+
+  /// No description provided for @localProxyPortInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Port must be 1-65535'**
+  String get localProxyPortInvalid;
+
+  /// No description provided for @localProxyProtocolReimportOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This protocol can only be updated by re-importing it'**
+  String get localProxyProtocolReimportOnly;
+
+  /// No description provided for @localProxyReloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reload local proxies. Changes were rolled back'**
+  String get localProxyReloadFailed;
+
+  /// No description provided for @localProxyServerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address cannot be empty'**
+  String get localProxyServerEmpty;
+
+  /// No description provided for @localProxySsAuthEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadowsocks cipher and password are required'**
+  String get localProxySsAuthEmpty;
+
+  /// No description provided for @localProxySshAuthEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH password or private key is required'**
+  String get localProxySshAuthEmpty;
+
+  /// No description provided for @localProxySshPassphraseWithoutKey.
+  ///
+  /// In en, this message translates to:
+  /// **'A private key is required when using a passphrase'**
+  String get localProxySshPassphraseWithoutKey;
+
+  /// No description provided for @localProxySudokuKeyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Sudoku key is required'**
+  String get localProxySudokuKeyEmpty;
+
+  /// No description provided for @localProxyTlsKeyPairRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate and private key must be provided together'**
+  String get localProxyTlsKeyPairRequired;
+
+  /// No description provided for @localProxyUsernameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Username is required'**
+  String get localProxyUsernameEmpty;
+
+  /// No description provided for @localProxyUuidEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'VLESS UUID is required'**
+  String get localProxyUuidEmpty;
+
+  /// No description provided for @localPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Local public key'**
+  String get localPublicKey;
+
+  /// No description provided for @localRuleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} rules · {enabled} enabled'**
+  String localRuleCount(int total, int enabled);
+
+  /// No description provided for @localRuleMixin.
+  ///
+  /// In en, this message translates to:
+  /// **'Local rule mix-in'**
+  String get localRuleMixin;
+
+  /// No description provided for @localRuleMixinStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} rules · {enabled} enabled · {skipped} skipped for this subscription'**
+  String localRuleMixinStatus(int total, int enabled, int skipped);
+
+  /// No description provided for @localRuleNodesNeedMixin.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules can target local nodes only after local proxy mix-in is enabled.'**
+  String get localRuleNodesNeedMixin;
+
+  /// No description provided for @localRuleReloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reload local rules. Changes were rolled back'**
+  String get localRuleReloadFailed;
+
+  /// No description provided for @localRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Rules'**
+  String get localRules;
+
+  /// No description provided for @localRulesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix locally edited split rules into the current subscription without affecting updates.'**
+  String get localRulesDesc;
+
+  /// No description provided for @manageLocalNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Local Nodes'**
+  String get manageLocalNodes;
+
+  /// No description provided for @manageLocalRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage local rules'**
+  String get manageLocalRules;
+
+  /// No description provided for @mappedListeners.
+  ///
+  /// In en, this message translates to:
+  /// **'Mapped listeners'**
+  String get mappedListeners;
+
+  /// No description provided for @maxEarlyData.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Early Data'**
+  String get maxEarlyData;
+
+  /// No description provided for @minIdleSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Min idle session'**
+  String get minIdleSession;
+
+  /// No description provided for @mixinSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixin Settings'**
+  String get mixinSettings;
+
+  /// No description provided for @morph.
+  ///
+  /// In en, this message translates to:
+  /// **'Morph'**
+  String get morph;
+
+  /// No description provided for @morphGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Morph Grade'**
+  String get morphGrade;
+
+  /// No description provided for @mtu.
+  ///
+  /// In en, this message translates to:
+  /// **'MTU'**
+  String get mtu;
+
+  /// No description provided for @multiplex.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplex'**
+  String get multiplex;
+
+  /// No description provided for @noListener.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable listener'**
+  String get noListener;
+
+  /// No description provided for @noLocalProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'No local proxies'**
+  String get noLocalProxy;
+
+  /// No description provided for @noLocalRule.
+  ///
+  /// In en, this message translates to:
+  /// **'No local rules'**
+  String get noLocalRule;
+
+  /// No description provided for @noLocalRuleGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'No proxy groups in the current subscription'**
+  String get noLocalRuleGroups;
+
+  /// No description provided for @noProxyGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'No proxy groups in current config'**
+  String get noProxyGroups;
+
+  /// No description provided for @noneOption.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noneOption;
+
+  /// No description provided for @nowhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Nowhere'**
+  String get nowhere;
+
+  /// No description provided for @nowhereShareKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Share key (shared key)'**
+  String get nowhereShareKey;
+
+  /// No description provided for @overlayIpv4.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay IPv4'**
+  String get overlayIpv4;
+
+  /// No description provided for @paddingMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Padding max'**
+  String get paddingMax;
+
+  /// No description provided for @paddingMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Padding min'**
+  String get paddingMin;
+
+  /// No description provided for @parse.
+  ///
+  /// In en, this message translates to:
+  /// **'Parse'**
+  String get parse;
+
+  /// No description provided for @parseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Parse failed'**
+  String get parseFailed;
+
+  /// No description provided for @parseResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected {valid} available nodes, {invalid} failed'**
+  String parseResult(int valid, int invalid);
+
+  /// No description provided for @pasteNodeLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One node link per line'**
+  String get pasteNodeLinkHint;
+
+  /// No description provided for @pasteShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste share link'**
+  String get pasteShareLink;
+
+  /// No description provided for @pathRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Path root'**
+  String get pathRoot;
+
+  /// No description provided for @pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate pin'**
+  String get pin;
+
+  /// No description provided for @privateMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Private mode'**
+  String get privateMode;
+
+  /// No description provided for @protocolAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol authentication'**
+  String get protocolAuth;
+
+  /// No description provided for @providerInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get providerInfo;
+
+  /// No description provided for @providerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider name'**
+  String get providerName;
+
+  /// No description provided for @providerType.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider type'**
+  String get providerType;
+
+  /// No description provided for @proxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get proxy;
+
+  /// No description provided for @proxyNetworks.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy networks'**
+  String get proxyNetworks;
+
+  /// No description provided for @reality.
+  ///
+  /// In en, this message translates to:
+  /// **'Reality'**
+  String get reality;
+
+  /// No description provided for @realityPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Key'**
+  String get realityPublicKey;
+
+  /// No description provided for @realityShortId.
+  ///
+  /// In en, this message translates to:
+  /// **'Short ID'**
+  String get realityShortId;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @ruleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule action'**
+  String get ruleAction;
+
+  /// No description provided for @saveAndReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and reload'**
+  String get saveAndReload;
+
+  /// No description provided for @scanQrcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get scanQrcode;
+
+  /// No description provided for @searchLocalProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name / protocol / server'**
+  String get searchLocalProxy;
+
+  /// No description provided for @secureMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure mode'**
+  String get secureMode;
+
+  /// No description provided for @security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get security;
+
+  /// No description provided for @selectProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'Select protocol'**
+  String get selectProtocol;
+
+  /// No description provided for @selectTargetGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Select target proxy groups'**
+  String get selectTargetGroups;
+
+  /// No description provided for @servername.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Name'**
+  String get servername;
+
+  /// No description provided for @sni.
+  ///
+  /// In en, this message translates to:
+  /// **'SNI'**
+  String get sni;
+
+  /// No description provided for @socks5.
+  ///
+  /// In en, this message translates to:
+  /// **'SOCKS5'**
+  String get socks5;
+
+  /// No description provided for @ss.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadowsocks'**
+  String get ss;
+
+  /// No description provided for @ssh.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH'**
+  String get ssh;
+
+  /// No description provided for @stateDir.
+  ///
+  /// In en, this message translates to:
+  /// **'State directory'**
+  String get stateDir;
+
+  /// No description provided for @sudoku.
+  ///
+  /// In en, this message translates to:
+  /// **'Sudoku'**
+  String get sudoku;
+
+  /// No description provided for @sudokuKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Sudoku key'**
+  String get sudokuKey;
+
+  /// No description provided for @supportX25519Mlkem768.
+  ///
+  /// In en, this message translates to:
+  /// **'Support X25519MLKEM768'**
+  String get supportX25519Mlkem768;
+
+  /// No description provided for @supportedProtocols.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported protocols'**
+  String get supportedProtocols;
+
+  /// No description provided for @tableType.
+  ///
+  /// In en, this message translates to:
+  /// **'Table type'**
+  String get tableType;
+
+  /// No description provided for @tldDnsZone.
+  ///
+  /// In en, this message translates to:
+  /// **'TLD DNS zone'**
+  String get tldDnsZone;
+
+  /// No description provided for @tls.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS'**
+  String get tls;
+
+  /// No description provided for @transportSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport settings'**
+  String get transportSettings;
+
+  /// No description provided for @trojan.
+  ///
+  /// In en, this message translates to:
+  /// **'Trojan'**
+  String get trojan;
+
+  /// No description provided for @udp.
+  ///
+  /// In en, this message translates to:
+  /// **'UDP'**
+  String get udp;
+
+  /// No description provided for @udpMode.
+  ///
+  /// In en, this message translates to:
+  /// **'UDP Mode'**
+  String get udpMode;
+
+  /// No description provided for @up.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get up;
+
+  /// No description provided for @uuid.
+  ///
+  /// In en, this message translates to:
+  /// **'UUID'**
+  String get uuid;
+
+  /// No description provided for @vless.
+  ///
+  /// In en, this message translates to:
+  /// **'VLESS'**
+  String get vless;
+
+  /// No description provided for @wsHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get wsHost;
+
+  /// No description provided for @wsPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Path'**
+  String get wsPath;
+
+  /// No description provided for @xhttpAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'XHTTP Advanced'**
+  String get xhttpAdvanced;
+
+  /// No description provided for @xhttpMode.
+  ///
+  /// In en, this message translates to:
+  /// **'XHTTP Mode'**
+  String get xhttpMode;
+
+  /// No description provided for @localProxyNowhereAdvancedInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Nowhere 3 integer options must be non-negative'**
+  String get localProxyNowhereAdvancedInvalid;
 }
 
 class _AppLocalizationsDelegate

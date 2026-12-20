@@ -41,6 +41,13 @@ class _UsageListener with ServiceListener {
   void onUsageKept() => kept++;
 }
 
+class _WifiWatchListener with ServiceListener {
+  final states = <WifiWatchState>[];
+
+  @override
+  void onWifiWatchState(WifiWatchState state) => states.add(state);
+}
+
 class _ThrowingListener with ServiceListener {
   var called = false;
 
@@ -433,6 +440,39 @@ void main() {
       await reportStopped(lastRevision());
 
       expect(listener.stops, 1);
+    });
+  });
+
+  group('Wi-Fi watch reports', () {
+    const payload =
+        '{"ssid":"Office","rssi":-52,"validated":true,'
+        '"wifiPresent":true,"suspended":true}';
+
+    test('reads and decodes the current native state', () async {
+      mockChannel((_) async => jsonDecode(payload));
+
+      final state = await Service().getWifiWatchState();
+      expect(state.ssid, 'Office');
+      expect(state.rssi, -52);
+      expect(state.validated, isTrue);
+      expect(state.wifiPresent, isTrue);
+      expect(state.suspended, isTrue);
+    });
+
+    test('dispatches native state events to listeners', () async {
+      final listener = _WifiWatchListener();
+      Service().addListener(listener);
+      addTearDown(() => Service().removeListener(listener));
+
+      await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+            channelName,
+            codec.encodeMethodCall(const MethodCall('wifiWatchState', payload)),
+            null,
+          );
+
+      expect(listener.states.single.ssid, 'Office');
+      expect(listener.states.single.suspended, isTrue);
     });
   });
 

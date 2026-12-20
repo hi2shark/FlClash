@@ -32,6 +32,8 @@ const _groupFloors = <String, double>{
   'pages': 71.0,
   'plugins': 67.0,
   'lib': 20.0,
+  'local_proxies': 60.0,
+  'local_rules': 50.0,
 };
 
 class _Coverage {

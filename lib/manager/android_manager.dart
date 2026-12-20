@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/launch.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/plugins/service.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -51,12 +52,21 @@ class _AndroidContainerState extends ConsumerState<AndroidManager>
       }
     });
     ref.listenManual(
+      patchClashConfigProvider.select((state) => state.allowLan),
+      (prev, next) {
+        if (prev == false && next && !ref.read(safeModeProvider)) {
+          unawaited(app?.requestLocalNetworkPermission());
+        }
+      },
+    );
+    ref.listenManual(
       appSettingProvider.select((state) => state.trafficStatistics),
       (_, next) => _setUsageRecording(next),
       fireImmediately: true,
     );
     ref.read(setupActionProvider.notifier).observeService();
     service?.addListener(this);
+    unawaited(_readWifiWatchState());
     app?.onPackagesChanged = _reloadPackages;
   }
 
@@ -105,6 +115,30 @@ class _AndroidContainerState extends ConsumerState<AndroidManager>
       unawaited(ref.read(usageActionProvider.notifier).storeKept());
     }
     super.onUsageKept();
+  }
+
+  Future<void> _readWifiWatchState() async {
+    try {
+      final state = await service?.getWifiWatchState();
+      if (mounted && state != null) _publishWifiWatchState(state);
+    } catch (error) {
+      commonPrint.log(
+        'Unable to read Wi-Fi watch state: $error',
+        logLevel: LogLevel.warning,
+      );
+    }
+  }
+
+  void _publishWifiWatchState(WifiWatchState state) {
+    ref
+        .read(wifiWatchProvider.notifier)
+        .update(Map<String, dynamic>.from(state.toJson()));
+    ref.read(currentSSIDProvider.notifier).value = state.ssid;
+  }
+
+  @override
+  void onWifiWatchState(WifiWatchState state) {
+    if (mounted) _publishWifiWatchState(state);
   }
 
   @override

@@ -72,7 +72,6 @@ void main() {
       'FlClash-0.9.5-windows-amd64-portable.zip',
       'FlClash-0.9.5-windows-arm64-portable.zip',
       'FlClash-0.9.5-macos-arm64.dmg',
-      'FlClash-0.9.5-macos-amd64.dmg',
       'FlClash-0.9.5-linux-amd64.deb',
       'FlClash-0.9.5-linux-arm64.deb',
       'FlClash-0.9.5-linux-amd64.rpm',
@@ -86,8 +85,8 @@ void main() {
   test('reads every link of the release notes template', () {
     final names = releaseNotesAssetNames(_read(releaseNotesTemplate), _version);
 
-    expect(names, hasLength(15));
-    expect(names.toSet(), hasLength(15));
+    expect(names, hasLength(14));
+    expect(names.toSet(), hasLength(14));
     expect(
       names,
       containsAll([
@@ -100,10 +99,9 @@ void main() {
     );
   });
 
-  test('reads both disk images of the Homebrew cask', () {
+  test('reads the Apple Silicon disk image of the Homebrew cask', () {
     expect(homebrewAssetNames(_read(homebrewCaskTemplate), _version), [
       'FlClash-0.9.5-macos-arm64.dmg',
-      'FlClash-0.9.5-macos-amd64.dmg',
     ]);
   });
 
@@ -117,7 +115,6 @@ void main() {
         'FlClash-0.9.5-windows-amd64-setup.exe',
         'FlClash-0.9.5-windows-arm64-setup.exe',
         'FlClash-0.9.5-macos-arm64.dmg',
-        'FlClash-0.9.5-macos-amd64.dmg',
       ]),
     );
   });
@@ -137,6 +134,72 @@ void main() {
       ),
       throwsA(isA<PackageError>()),
     );
+  });
+
+  test(
+    'keeps the release workflow on the fork toolchain and release guards',
+    () {
+      final source = _read('.github/workflows/build.yaml');
+      final workflow = loadYaml(source) as YamlMap;
+      final env = workflow['env'] as YamlMap;
+      expect(env['FLUTTER_VERSION'], '3.50.3');
+      expect(env['NDK_VERSION'], 'r28c');
+      expect(source, isNot(contains('external-ui')));
+      expect(source, isNot(contains('logfmt')));
+      expect(source, isNot(contains('tool/changelog.dart')));
+      expect(source, contains(r'REPOSITORY: ${{ github.repository }}'));
+      expect(source, contains(r's|REPOSITORY|$REPOSITORY|g'));
+
+      final jobs = workflow['jobs'] as YamlMap;
+      for (final name in ['version', 'build', 'upload']) {
+        final condition = (jobs[name] as YamlMap)['if'] as String;
+        expect(condition, contains('github.repository_owner'));
+        expect(condition, contains('fromJson(\'["chen08209", "hi2shark"]\')'));
+      }
+      final rows =
+          (((jobs['build'] as YamlMap)['strategy'] as YamlMap)['matrix']
+                  as YamlMap)['include']
+              as YamlList;
+      final macos = rows
+          .cast<YamlMap>()
+          .where((row) => row['platform'] == 'macos')
+          .toList();
+      expect(macos, hasLength(1));
+      expect(macos.single['os'], 'macos-15');
+      expect(macos.single['arch'], 'arm64');
+
+      final upload = jobs['upload'] as YamlMap;
+      final steps = (upload['steps'] as YamlList).cast<YamlMap>();
+      for (final step in steps) {
+        final name = step['name'] as String?;
+        if (name == null) continue;
+        if ([
+          'Create Homebrew Cask Source Dir',
+          'Push to Homebrew tap',
+          'Create Fdroid Source Dir',
+          'Push to fdroid repo',
+          'Post to Telegram',
+        ].contains(name)) {
+          expect(
+            step['if'],
+            contains("github.repository == 'chen08209/FlClash'"),
+          );
+        }
+      }
+    },
+  );
+
+  test('builds Android with Concord instead of the old Go core', () {
+    final source = _read('.github/workflows/android-build.yaml');
+    final workflow = loadYaml(source) as YamlMap;
+    final env = workflow['env'] as YamlMap;
+    expect(env['FLUTTER_VERSION'], '3.50.3');
+    expect(env['NDK_VERSION'], 'r28c');
+    expect(source, contains('concord/assets/ca-certificates.crt'));
+    expect(source, contains('concord/crates/tsnet/go/go.sum'));
+    expect(source, isNot(contains('core/go.sum')));
+    expect(source, contains(':core:testDebugUnitTest'));
+    expect(source, contains(':observer:testDebugUnitTest'));
   });
 
   group('a release built by the CI matrix', () {

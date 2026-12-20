@@ -210,13 +210,17 @@ final class _AndroidRun extends _RunDispatch {
       if (!policy && !preload && run.revision == null) await _service.stop().$2;
       return;
     }
-    if (_ref.read(suspendProvider) || policy || preload) {
+    final legacySuspension =
+        !_ref.read(nativeWifiWatchProvider) && _ref.read(suspendProvider);
+    if (legacySuspension || policy || preload) {
       final accepted = await _setup._listenerScheduler.run(() async {
-        final suspended = _ref.read(suspendProvider);
+        final suspended = _ref.read(nativeWifiWatchProvider)
+            ? false
+            : _ref.read(suspendProvider);
         if (!_setup._isCurrent(run) ||
             !run.running ||
             _setup._observedStop(run) ||
-            !suspended && _setup._preparing != null) {
+            (!suspended && _setup._preparing != null)) {
           return false;
         }
         if (suspended && run.phase == _DispatchPhase.paused) return false;
@@ -268,7 +272,9 @@ final class _AndroidRun extends _RunDispatch {
           _setup._observedStop(run)) {
         return;
       }
-      if (_ref.read(suspendProvider)) return await send(run);
+      if (!_ref.read(nativeWifiWatchProvider) && _ref.read(suspendProvider)) {
+        return await send(run);
+      }
       if (restart != null) {
         final reply = await _setup._listenerScheduler.run(() async {
           if (!current() || run.phase != restart) return null;

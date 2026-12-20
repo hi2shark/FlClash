@@ -267,7 +267,60 @@ const customProxyTypes = [
   'openvpn',
   'zerotier',
   'easytier',
+  'nowhere',
 ];
+
+const nowhereDefaults = <String, Object>{
+  'net': 'tcp',
+  'morph': true,
+  'cipher': 'aes',
+  'grade': 'core',
+  'udp-mode': 'socket',
+  'cwnd': 0,
+  'pin': '',
+  'sni': '',
+};
+
+const nowhereCongestionControllers = ['', 'bbr', 'cubic', 'reno'];
+
+const nowhereNw2OnlyKeys = {
+  'up',
+  'down',
+  'mux',
+  'pool',
+  'prewarm-on-start',
+  'max-concurrent-dials',
+  'warm-backoff-initial',
+  'warm-backoff-max',
+  'dial4',
+  'dial6',
+  'fingerprint',
+  'client-fingerprint',
+  'ech-opts',
+  'certificate',
+  'private-key',
+  'smux',
+};
+
+final _nowherePasswordPattern = RegExp(r'^[0-9a-f]{32}$');
+final _nowherePinPattern = RegExp(r'^[0-9a-f]{64}$');
+
+Map<String, dynamic> _normalizedNowhere(Map definition) {
+  final forbidden = nowhereNw2OnlyKeys.map((key) => key.toLowerCase());
+  final normalized = {
+    for (final MapEntry(:key, :value) in definition.entries)
+      if (!forbidden.contains(key.toString().toLowerCase()))
+        key.toString(): value,
+  };
+  for (final key in ['pin', 'sni']) {
+    if (normalized[key] == 'none') normalized[key] = '';
+  }
+  return {
+    ...normalized,
+    for (final MapEntry(:key, :value) in nowhereDefaults.entries)
+      key: normalized[key] ?? value,
+  };
+}
 
 /// The standard methods of sing-shadowsocks2, which mihomo's ss adapter
 /// creates its cipher with.
@@ -464,14 +517,21 @@ abstract class CustomProxy with _$CustomProxy {
   }) = _CustomProxy;
 
   factory CustomProxy.fromJson(Map<String, Object?> json) =>
-      _$CustomProxyFromJson(json);
+      _$CustomProxyFromJson(_normalizedDefinition(json));
 
   factory CustomProxy.fromDefinition(Map definition, {int? id}) {
     return CustomProxy(
       id: id ?? snowflake.id,
-      definition: Map<String, dynamic>.from(definition),
+      definition: _normalizedDefinition(definition),
     );
   }
+}
+
+Map<String, dynamic> _normalizedDefinition(Map definition) {
+  final normalized = Map<String, dynamic>.from(definition);
+  return normalized['type'] == 'nowhere'
+      ? _normalizedNowhere(normalized)
+      : normalized;
 }
 
 /// Types can name one key differently, and only one of those fields may judge
@@ -528,6 +588,7 @@ extension CustomProxyExt on CustomProxy {
     'masque' => const {'server', 'port', 'private-key', 'public-key'},
     'openvpn' => const {'server', 'port', 'ca'},
     'zerotier' => const {'network'},
+    'nowhere' => const {'server', 'port', 'password'},
     'easytier' => {
       'network-name',
       if (!definition.containsKey('listeners')) 'peers',
@@ -564,6 +625,7 @@ extension CustomProxyExt on CustomProxy {
         ),
         'snell' => const (fields: [.psk], account: [.psk, .userkey]),
         'sudoku' => const (fields: [.key], account: [.key]),
+        'nowhere' => const (fields: [.password], account: [.password]),
         'wireguard' => const (
           fields: [.privateKey, .publicKey],
           account: [.privateKey, .preSharedKey],
@@ -609,6 +671,22 @@ extension CustomProxyExt on CustomProxy {
   /// until then.
   List<ProxyField> get options {
     final fields = this.fields;
+    if (type == 'nowhere') {
+      return const [
+        .cipher,
+        .net,
+        .morph,
+        .grade,
+        .udpMode,
+        .sni,
+        .pin,
+        .alpn,
+        .skipCertVerify,
+        .congestionController,
+        .cwnd,
+        .tfo,
+      ];
+    }
     return [
       for (final field in ProxyField.values)
         if (!fields.contains(field) && _offers(field)) field,
@@ -1032,6 +1110,7 @@ extension CustomProxyExt on CustomProxy {
         'zero',
       ],
       'openvpn' => _openVpnCiphers,
+      'nowhere' => const ['aes', 'chacha'],
       _ => const [],
     },
     ProxyField.protocol => switch (type) {
@@ -1067,6 +1146,10 @@ extension CustomProxyExt on CustomProxy {
     },
     ProxyField.flow => const ['xtls-rprx-vision'],
     ProxyField.quicCongestionControl => const ['cubic', 'bbr', 'reno'],
+    ProxyField.net => type == 'nowhere' ? const ['tcp', 'udp'] : const [],
+    ProxyField.grade => type == 'nowhere' ? const ['core', 'full'] : const [],
+    ProxyField.udpMode =>
+      type == 'nowhere' ? const ['socket', 'target'] : const [],
     ProxyField.clientFingerprint => _clientFingerprints,
     ProxyField.plugin => const [
       'obfs',
@@ -1094,13 +1177,10 @@ extension CustomProxyExt on CustomProxy {
       'wireguard',
     ],
     ProxyField.obfsMode => const ['http', 'tls', 'shadow-tls', 'restls', 'jls'],
-    ProxyField.congestionController => const [
-      'cubic',
-      'new_reno',
-      'bbr',
-      'bbr_meta_v1',
-      'bbr_meta_v2',
-    ],
+    ProxyField.congestionController =>
+      type == 'nowhere'
+          ? nowhereCongestionControllers
+          : const ['cubic', 'new_reno', 'bbr', 'bbr_meta_v1', 'bbr_meta_v2'],
     ProxyField.udpRelayMode => const ['native', 'quic'],
     ProxyField.packetEncoding => const ['xudp', 'packetaddr'],
     ProxyField.xhttpMode => const [
@@ -1205,7 +1285,9 @@ extension CustomProxyExt on CustomProxy {
         next = next.withField(key, value);
       }
     }
-    return next;
+    return type == 'nowhere'
+        ? next.copyWith(definition: _normalizedNowhere(next.definition))
+        : next;
   }
 
   List<String> stringsOf(List<String> path) => switch (_valueAt(path)) {
@@ -1213,6 +1295,57 @@ extension CustomProxyExt on CustomProxy {
     final String item when item.isNotEmpty => [item],
     _ => const [],
   };
+
+  List<CustomIssue> get nowhereIssues {
+    if (type != 'nowhere') return const [];
+    final password = definition['password'];
+    final pin = definition['pin']?.toString() ?? '';
+    final alpn = definition['alpn'];
+    final net = definition['net']?.toString() ?? '';
+    final cipher = definition['cipher']?.toString() ?? '';
+    final grade = definition['grade']?.toString() ?? '';
+    final udpMode = definition['udp-mode']?.toString() ?? '';
+    final congestion = definition['congestion-controller']?.toString() ?? '';
+    final cwnd = definition['cwnd'];
+    return [
+      if (password is! String || !_nowherePasswordPattern.hasMatch(password))
+        const CustomIssue.coreRejected(
+          'password must be exactly 32 lowercase hexadecimal characters',
+        ),
+      if (!const {'', 'none'}.contains(pin) &&
+          !_nowherePinPattern.hasMatch(pin))
+        const CustomIssue.coreRejected(
+          'pin must be empty, none, or exactly 64 lowercase hexadecimal characters',
+        ),
+      if (alpn != null &&
+          !(alpn is List && alpn.length == 1 && alpn.single == 'nw3'))
+        const CustomIssue.coreRejected('alpn must be nw3'),
+      if (definition['sni'] != null && definition['sni'] is! String)
+        const CustomIssue.coreRejected('sni must be a string'),
+      if (!const {'', 'tcp', 'udp'}.contains(net))
+        const CustomIssue.coreRejected('net must be tcp or udp'),
+      if (!const {'', 'aes', 'chacha'}.contains(cipher))
+        const CustomIssue.coreRejected('cipher must be aes or chacha'),
+      if (!const {'', 'core', 'full'}.contains(grade))
+        const CustomIssue.coreRejected('grade must be core or full'),
+      if (!const {'', 'socket', 'target'}.contains(udpMode))
+        const CustomIssue.coreRejected('udp-mode must be socket or target'),
+      if (!nowhereCongestionControllers.contains(congestion))
+        const CustomIssue.coreRejected('invalid congestion-controller'),
+      if (cwnd != null && (cwnd is! int || cwnd < 0 || cwnd > 0xffffffff))
+        const CustomIssue.coreRejected(
+          'cwnd must be a non-negative 32-bit integer',
+        ),
+      for (final key in const ['morph', 'skip-cert-verify', 'tfo'])
+        if (definition[key] != null && definition[key] is! bool)
+          CustomIssue.coreRejected('$key must be a boolean'),
+      for (final key in nowhereNw2OnlyKeys)
+        if (definition.keys.any(
+          (candidate) => candidate.toString().toLowerCase() == key,
+        ))
+          CustomIssue.coreRejected("option '$key' is not supported on nowhere"),
+    ];
+  }
 
   /// The entries of [field]'s map less the keys other fields edit, as
   /// WebSocket Host, with a list of values shown as one line.

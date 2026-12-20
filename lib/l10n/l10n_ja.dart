@@ -413,10 +413,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sendFromPhonePermissionDenied =>
-      'スマートフォンからリンクを受け取るには、FlClash がローカルネットワークにアクセスするための「付近のデバイス」権限が必要です。アプリの設定でオンにしてください。';
+      'スマートフォンからリンクを受け取るには、HI2NW がローカルネットワークにアクセスするための「付近のデバイス」権限が必要です。アプリの設定でオンにしてください。';
 
   @override
-  String get sendFromPhonePageTitle => 'FlClash にリンクを送信';
+  String get sendFromPhonePageTitle => 'HI2NW にリンクを送信';
 
   @override
   String get sendFromPhonePageHint => 'サブスクリプションリンクまたはプロキシ共有リンク';
@@ -431,7 +431,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sendFromPhoneConfirmTitle => 'スマートフォンから届いたリンクをインポートしますか？';
 
   @override
-  String get shareQrcodeTip => '別のデバイスの FlClash でスキャンすると、このプロファイルをインポートできます。';
+  String get shareQrcodeTip => '別のデバイスの HI2NW でスキャンすると、このプロファイルをインポートできます。';
 
   @override
   String get qrcodeTooLongTip => 'このリンクは長すぎて QR コードにできません。「リンクをコピー」を使ってください。';
@@ -1333,7 +1333,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'FlClash（以下「本ソフトウェア」）を使用する前に、本声明をよくお読みのうえ十分に理解してください。「同意する」をタップすると、以下の内容を読み理解したことになります。続行しない場合は「終了」をタップしてください。';
+      'HI2NW（以下「本ソフトウェア」）をご利用になる前に、本声明の内容をよくお読みになり、十分にご理解ください。「同意する」をタップすると、以下のすべての条項を読み、理解し、承諾したものとみなされます。同意いただけない場合は「終了」をタップし、本ソフトウェアの使用を中止してください。';
 
   @override
   String get disclaimerSoftwareTitle => 'ソフトウェアの性質';
@@ -1408,29 +1408,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       '本声明は本ソフトウェアの性質、リスク、責任を説明するものであり、GPL-3.0 に加わる追加条項ではなく、同ライセンスがあなたに与える実行、複製、改変、配布などのいかなる権利も制限しません。両者が異なる場合は GPL-3.0 が優先します。';
-
-  @override
-  String get disclaimerRestateTitle => '声明の復唱';
-
-  @override
-  String get disclaimerRestateTip =>
-      '内容を理解したことを確認するため、以下の声明を下の入力欄に正確に入力してください：';
-
-  @override
-  String get disclaimerRestateHint => '上記の声明を入力';
-
-  @override
-  String get disclaimerRestateMismatch => '声明の内容と一致しません';
-
-  @override
-  String get disclaimerAcknowledgeTitle => '声明の確認';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      '内容を理解したことを確認するため、以下の声明を読み、下のチェックボックスをオンにしてください：';
-
-  @override
-  String get disclaimerAcknowledgeLabel => 'この声明を読み、理解しました';
 
   @override
   String get agree => '同意する';
@@ -2421,7 +2398,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get helperCorruptTip =>
-      'Helper サービスが利用できないため、TUN モードを有効にできません。FlClash を再インストールしてください。';
+      'Helper サービスが利用できないため、TUN モードを有効にできません。HI2NW を再インストールしてください。';
 
   @override
   String get helperInsecureDirTip =>
@@ -2435,12 +2412,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows が FlClashCore.exe の実行を拒否しました（エラー $code）。スマート アプリ コントロールや AppLocker などのアプリ制御ポリシーは未署名のプログラムをブロックします。ポリシーで FlClash を許可するか、ポリシーを無効にしてから再試行してください。';
+    return 'Windows が FlClashCore.exe の実行を拒否しました（エラー $code）。スマート アプリ コントロールや AppLocker などのアプリ制御ポリシーは未署名のプログラムをブロックします。ポリシーで HI2NW を許可するか、ポリシーを無効にしてから再試行してください。';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows のスマート アプリ コントロールが、署名されていない FlClashCore.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、FlClash を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。';
+      'Windows のスマート アプリ コントロールが、署名されていない FlClashCore.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、HI2NW を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。';
 
   @override
   String get hideFromList => 'リストから隠す';
@@ -2705,6 +2682,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get locationPermissionDesc =>
       'システムの要件により、Wi-Fi 名の取得には位置情報の権限が必要です。Android では「常に許可」を選択してください。そうしないと、アプリがバックグラウンドにあるときに Wi-Fi 名を取得できません。';
+
+  @override
+  String get backgroundLocationPermission => 'バックグラウンド位置情報の権限';
+
+  @override
+  String get backgroundLocationPermissionDesc =>
+      'アプリがバックグラウンドにあるときに Wi-Fi 名を取得するために必要です。これにより、オンデマンド機能が確実に動作します。';
 
   @override
   String get excludeSsids => '除外SSID';
@@ -3267,7 +3251,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get initFailedTip =>
-      'FlClash の起動中にエラーが発生したため、続行できません。詳細をコピーして問題を報告できます。繰り返し発生する場合は、データを消去すると起動できるようになることがあります。';
+      'HI2NW の起動中にエラーが発生したため、続行できません。詳細をコピーして問題を報告できます。繰り返し発生する場合は、データを消去すると起動できるようになることがあります。';
 
   @override
   String get errorDetails => 'エラーの詳細';
@@ -5101,4 +5085,519 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get appIcon => 'アプリアイコン';
+
+  @override
+  String get acceptDns => 'DNS を受け入れる';
+
+  @override
+  String get addLocalProxy => 'ローカルプロキシを追加';
+
+  @override
+  String get addLocalRule => 'ローカルルールを追加';
+
+  @override
+  String get advancedSettings => '詳細設定';
+
+  @override
+  String get alpn => 'ALPN';
+
+  @override
+  String get anytls => 'AnyTLS';
+
+  @override
+  String get cannotSaveLocalMixin => 'ローカルプロキシ混入設定を保存できません';
+
+  @override
+  String get certificate => '証明書';
+
+  @override
+  String get customTable => 'カスタムテーブル';
+
+  @override
+  String get customTables => 'カスタムテーブル一覧';
+
+  @override
+  String get cwnd => 'CWND';
+
+  @override
+  String get dhcp => 'DHCP';
+
+  @override
+  String get disableKcpInput => 'KCP 入力を無効化';
+
+  @override
+  String get disableP2p => 'P2P を無効化';
+
+  @override
+  String get disableQuicInput => 'QUIC 入力を無効化';
+
+  @override
+  String get down => 'ダウン';
+
+  @override
+  String get earlyDataHeaderName => 'Early Data Header';
+
+  @override
+  String get easytier => 'EasyTier';
+
+  @override
+  String get ech => 'ECH';
+
+  @override
+  String get echConfig => 'ECH 設定';
+
+  @override
+  String get echQueryServerName => 'ECH クエリサーバー名';
+
+  @override
+  String get editLocalProxy => 'ローカルプロキシを編集';
+
+  @override
+  String get editLocalRule => 'ローカルルールを編集';
+
+  @override
+  String get enableEncryption => '暗号化を有効化';
+
+  @override
+  String get enableExitNode => '出口ノードとして動作';
+
+  @override
+  String get enableHealthCheck => 'ヘルスチェックを有効化';
+
+  @override
+  String get enableKcpProxy => 'KCP プロキシを有効化';
+
+  @override
+  String get enableLocalProxyMixin => 'ローカルプロキシ混入を有効化';
+
+  @override
+  String get enablePureDownlink => '純ダウンリンク';
+
+  @override
+  String get enableQuicProxy => 'QUIC プロキシを有効化';
+
+  @override
+  String get enabledNodes => '有効なノード';
+
+  @override
+  String get encryptionAlgorithm => '暗号化アルゴリズム';
+
+  @override
+  String get fingerprint => 'フィンガープリント';
+
+  @override
+  String get flow => 'フロー';
+
+  @override
+  String get grpcServiceName => 'gRPC Service Name';
+
+  @override
+  String get grpcUserAgent => 'gRPC User Agent';
+
+  @override
+  String get healthCheckInterval => '間隔（秒）';
+
+  @override
+  String get healthCheckTimeout => 'タイムアウト（ミリ秒）';
+
+  @override
+  String get healthCheckUrl => 'チェック URL';
+
+  @override
+  String get httpMask => 'HTTP マスク';
+
+  @override
+  String get httpMaskHost => 'HTTP マスクホスト';
+
+  @override
+  String get httpMaskMode => 'HTTP マスクモード';
+
+  @override
+  String get httpMethod => 'HTTP Method';
+
+  @override
+  String get hysteria2 => 'Hysteria2';
+
+  @override
+  String get importAvailableNodes => '利用可能なノードをインポート';
+
+  @override
+  String get incompleteSupport => '一部未対応';
+
+  @override
+  String get instanceName => 'インスタンス名';
+
+  @override
+  String get latencyFirst => '遅延優先';
+
+  @override
+  String get listeners => 'リスナー';
+
+  @override
+  String get localFile => 'ローカルファイル';
+
+  @override
+  String get localMixinDesc => '手動で追加したノードを現在のサブスクリプションに混入し、更新に影響を与えません。';
+
+  @override
+  String get localMixinDisabled => '無効';
+
+  @override
+  String get localMixinEnabled => '状態：有効';
+
+  @override
+  String localMixinMissingGroups(String groups) {
+    return '対象グループ $groups が存在しません。再選択してください。';
+  }
+
+  @override
+  String localMixinStatus(int total, int enabled, String groups) {
+    return '$total ノード · $enabled 有効 · グループ：$groups';
+  }
+
+  @override
+  String get localNodes => 'ローカルノード';
+
+  @override
+  String get localPrivateKey => 'ローカル秘密鍵';
+
+  @override
+  String get localProxyAnyTlsPasswordEmpty => 'AnyTLS パスワードを入力してください';
+
+  @override
+  String localProxyCount(int total, int enabled) {
+    return '$total ノード · $enabled 有効';
+  }
+
+  @override
+  String get localProxyEasyTierAdvancedInvalid => 'MTU とルーティングマークは整数である必要があります';
+
+  @override
+  String get localProxyEasyTierKeyPairRequired => 'ローカル秘密鍵と公開鍵はセットで入力してください';
+
+  @override
+  String get localProxyHealthCheckInvalid => 'ヘルスチェック設定が無効です';
+
+  @override
+  String get localProxyIpv4CidrInvalid =>
+      'Overlay IPv4 は CIDR 形式である必要があります（例: 10.144.0.1/24）';
+
+  @override
+  String get localProxyMixin => 'ローカルプロキシ混入';
+
+  @override
+  String get localProxyNameEmpty => 'プロキシ名を入力してください';
+
+  @override
+  String get localProxyNetworkNameEmpty => 'ネットワーク名は必須です';
+
+  @override
+  String get localProxyNowhereCongestionInvalid =>
+      'Nowhere 3 の輻輳制御は空、bbr、cubic、reno のいずれかである必要があります';
+
+  @override
+  String get localProxyNowhereInvalid =>
+      'Nowhere 3 リンクまたはノードが無効です。キー、PIN、転送オプションを確認してください';
+
+  @override
+  String get localProxyNowhereKeyInvalidNw3 =>
+      'Nowhere 3 の共有キーは小文字の16進数32文字である必要があります';
+
+  @override
+  String get localProxyNowhereNw2Unsupported =>
+      'Nowhere 2 リンクには対応していません。Nowhere 3 リンクを使用してください';
+
+  @override
+  String get localProxyNowherePinInvalid =>
+      'Nowhere 3 PIN は空、none、または 64 文字の小文字 16 進数である必要があります';
+
+  @override
+  String get localProxyPasswordEmpty => 'パスワードを入力してください';
+
+  @override
+  String get localProxyPeersRequired => 'リスナー未設定時はピアを1つ以上追加してください';
+
+  @override
+  String get localProxyPortInvalid => 'ポートは 1-65535 の範囲で入力してください';
+
+  @override
+  String get localProxyProtocolReimportOnly => 'このプロトコルは再インポートでのみ更新できます';
+
+  @override
+  String get localProxyReloadFailed => 'ローカルプロキシの再読み込みに失敗したため、変更を元に戻しました';
+
+  @override
+  String get localProxyServerEmpty => 'サーバーアドレスを入力してください';
+
+  @override
+  String get localProxySsAuthEmpty => 'Shadowsocks の暗号方式とパスワードを入力してください';
+
+  @override
+  String get localProxySshAuthEmpty => 'SSH のパスワードまたは秘密鍵を入力してください';
+
+  @override
+  String get localProxySshPassphraseWithoutKey => 'パスフレーズを使用するには秘密鍵が必要です';
+
+  @override
+  String get localProxySudokuKeyEmpty => 'Sudoku キーが必要です';
+
+  @override
+  String get localProxyTlsKeyPairRequired => '証明書と秘密鍵は同時に指定してください';
+
+  @override
+  String get localProxyUsernameEmpty => 'ユーザー名を入力してください';
+
+  @override
+  String get localProxyUuidEmpty => 'VLESS UUID を入力してください';
+
+  @override
+  String get localPublicKey => 'ローカル公開鍵';
+
+  @override
+  String localRuleCount(int total, int enabled) {
+    return '$total ルール · $enabled 有効';
+  }
+
+  @override
+  String get localRuleMixin => 'ローカルルール混入';
+
+  @override
+  String localRuleMixinStatus(int total, int enabled, int skipped) {
+    return '$total ルール · $enabled 有効 · このサブスクリプションでは $skipped 件をスキップ';
+  }
+
+  @override
+  String get localRuleNodesNeedMixin =>
+      'ローカルノードを対象にするには、先にローカルプロキシ混入を有効にしてください。';
+
+  @override
+  String get localRuleReloadFailed => 'ローカルルールの再読み込みに失敗したため、変更を元に戻しました';
+
+  @override
+  String get localRules => 'ローカルルール';
+
+  @override
+  String get localRulesDesc => 'ローカルで編集した分流ルールを現在のサブスクリプションに混入し、更新に影響を与えません。';
+
+  @override
+  String get manageLocalNodes => 'ローカルノード管理';
+
+  @override
+  String get manageLocalRules => 'ローカルルール管理';
+
+  @override
+  String get mappedListeners => 'マップ済みリスナー';
+
+  @override
+  String get maxEarlyData => 'Max Early Data';
+
+  @override
+  String get minIdleSession => '最小アイドルセッション';
+
+  @override
+  String get mixinSettings => '混入設定';
+
+  @override
+  String get morph => 'Morph';
+
+  @override
+  String get morphGrade => 'Morph グレード';
+
+  @override
+  String get mtu => 'MTU';
+
+  @override
+  String get multiplex => 'マルチプレックス';
+
+  @override
+  String get noListener => 'リスナーを無効化';
+
+  @override
+  String get noLocalProxy => 'ローカルプロキシがありません';
+
+  @override
+  String get noLocalRule => 'ローカルルールはありません';
+
+  @override
+  String get noLocalRuleGroups => '現在のサブスクリプションにプロキシグループがありません';
+
+  @override
+  String get noProxyGroups => '現在の設定にプロキシグループがありません';
+
+  @override
+  String get noneOption => 'なし';
+
+  @override
+  String get nowhere => 'Nowhere';
+
+  @override
+  String get nowhereShareKey => '共有キー (shared key)';
+
+  @override
+  String get overlayIpv4 => 'Overlay IPv4';
+
+  @override
+  String get paddingMax => 'パディング最大値';
+
+  @override
+  String get paddingMin => 'パディング最小値';
+
+  @override
+  String get parse => '解析';
+
+  @override
+  String get parseFailed => '解析失敗';
+
+  @override
+  String parseResult(int valid, int invalid) {
+    return '$valid 件利用可能、$invalid 件失敗';
+  }
+
+  @override
+  String get pasteNodeLinkHint => '1行に1つのノードリンクを貼り付け';
+
+  @override
+  String get pasteShareLink => '共有リンクを貼り付け';
+
+  @override
+  String get pathRoot => 'パスルート';
+
+  @override
+  String get pin => '証明書ピン';
+
+  @override
+  String get privateMode => 'プライベートモード';
+
+  @override
+  String get protocolAuth => 'プロトコル認証';
+
+  @override
+  String get providerInfo => 'Provider';
+
+  @override
+  String get providerName => 'Provider 名';
+
+  @override
+  String get providerType => 'Provider 種別';
+
+  @override
+  String get proxy => 'プロキシ';
+
+  @override
+  String get proxyNetworks => 'プロキシネットワーク';
+
+  @override
+  String get reality => 'Reality';
+
+  @override
+  String get realityPublicKey => 'Public Key';
+
+  @override
+  String get realityShortId => 'Short ID';
+
+  @override
+  String get reason => '理由';
+
+  @override
+  String get ruleAction => 'ルールアクション';
+
+  @override
+  String get saveAndReload => '保存して再読み込み';
+
+  @override
+  String get scanQrcode => 'QRコードをスキャン';
+
+  @override
+  String get searchLocalProxy => '名前 / プロトコル / サーバー で検索';
+
+  @override
+  String get secureMode => 'セキュアモード';
+
+  @override
+  String get security => 'セキュリティ';
+
+  @override
+  String get selectProtocol => 'プロトコルを選択';
+
+  @override
+  String get selectTargetGroups => '対象プロキシグループを選択';
+
+  @override
+  String get servername => 'サーバー名';
+
+  @override
+  String get sni => 'SNI';
+
+  @override
+  String get socks5 => 'SOCKS5';
+
+  @override
+  String get ss => 'Shadowsocks';
+
+  @override
+  String get ssh => 'SSH';
+
+  @override
+  String get stateDir => '状態ディレクトリ';
+
+  @override
+  String get sudoku => 'Sudoku';
+
+  @override
+  String get sudokuKey => 'Sudoku キー';
+
+  @override
+  String get supportX25519Mlkem768 => 'Support X25519MLKEM768';
+
+  @override
+  String get supportedProtocols => '対応プロトコル';
+
+  @override
+  String get tableType => 'テーブルタイプ';
+
+  @override
+  String get tldDnsZone => 'TLD DNS ゾーン';
+
+  @override
+  String get tls => 'TLS';
+
+  @override
+  String get transportSettings => '転送設定';
+
+  @override
+  String get trojan => 'Trojan';
+
+  @override
+  String get udp => 'UDP';
+
+  @override
+  String get udpMode => 'UDP モード';
+
+  @override
+  String get up => 'アップ';
+
+  @override
+  String get uuid => 'UUID';
+
+  @override
+  String get vless => 'VLESS';
+
+  @override
+  String get wsHost => 'Host';
+
+  @override
+  String get wsPath => 'パス';
+
+  @override
+  String get xhttpAdvanced => 'XHTTP 詳細';
+
+  @override
+  String get xhttpMode => 'XHTTP Mode';
+
+  @override
+  String get localProxyNowhereAdvancedInvalid =>
+      'Nowhere 3 の整数オプションは 0 以上である必要があります';
 }

@@ -28,6 +28,10 @@ const _allowed = {
   // `Window` is the process-wide desktop window singleton; the notifier tracks
   // whether it is shown for the whole run.
   'lib/common/window.dart#_shown',
+  'lib/local_proxies/services/local_proxy_store.dart#proxiesNotifier',
+  'lib/local_proxies/services/local_proxy_store.dart#configNotifier',
+  'lib/local_rules/services/local_rule_store.dart#rulesNotifier',
+  'lib/local_rules/services/local_rule_store.dart#configNotifier',
 };
 
 final _declaration = RegExp(

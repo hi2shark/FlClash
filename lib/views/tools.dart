@@ -9,6 +9,8 @@ import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/hotkey.dart';
+import 'package:fl_clash/views/local_proxies.dart';
+import 'package:fl_clash/views/local_rules.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,6 +77,23 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     );
   }
 
+  Widget _getLocalList() {
+    return generateSection(
+      items: [
+        ListItem.open(
+          leading: const GlyphIcon(AppGlyphs.appsList),
+          title: Text(context.appLocalizations.localProxies),
+          widget: const LocalProxiesView(),
+        ),
+        ListItem.open(
+          leading: const GlyphIcon(AppGlyphs.appsList),
+          title: Text(context.appLocalizations.localRules),
+          widget: const LocalRulesView(),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final developerMode = ref.watch(
@@ -92,6 +111,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           );
         },
       ),
+      _getLocalList(),
       _getSettingList(),
       _getOtherList(developerMode),
     ];

@@ -23,6 +23,7 @@ import 'core.dart';
 import 'database.dart';
 import 'mitm.dart';
 import 'tailnet.dart';
+import 'wifi_watch.dart';
 
 part 'generated/state.g.dart';
 part 'state/proxies.dart';

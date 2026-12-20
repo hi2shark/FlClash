@@ -54,6 +54,74 @@ void main() {
     expect(groups, containsAll(group.variants.keys));
   });
 
+  test('offers only NW3 fields and values for nowhere proxies', () {
+    final fields = proxy.fieldsFor('nowhere');
+    expect(fields.keys, [
+      'name',
+      'type',
+      'server',
+      'port',
+      'udp',
+      'password',
+      'net',
+      'morph',
+      'cipher',
+      'grade',
+      'udp-mode',
+      'sni',
+      'pin',
+      'skip-cert-verify',
+      'congestion-controller',
+      'cwnd',
+      'alpn',
+      'tfo',
+    ]);
+    expect(fields['net']!.values, ['tcp', 'udp']);
+    expect(fields['cipher']!.values, ['aes', 'chacha']);
+    expect(fields['grade']!.values, ['core', 'full']);
+    expect(fields['udp-mode']!.values, ['socket', 'target']);
+    expect(fields['alpn']!.entry!.values, ['nw3']);
+    expect(fields['congestion-controller']!.values, [
+      '',
+      'bbr',
+      'cubic',
+      'reno',
+    ]);
+    expect(
+      fields.keys.where(
+        (key) => const {
+          'up',
+          'down',
+          'mux',
+          'pool',
+          'prewarm-on-start',
+          'max-concurrent-dials',
+          'warm-backoff-initial',
+          'warm-backoff-max',
+          'dial4',
+          'dial6',
+          'fingerprint',
+          'client-fingerprint',
+          'ech-opts',
+          'certificate',
+          'private-key',
+          'smux',
+        }.contains(key),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('nowhere listeners remain YAML passthrough', () {
+    final listener = top['listeners']!.entry!;
+    expect(
+      listener.fields['type']!.values,
+      containsAll(['nowhere', 'nowhere-egress']),
+    );
+    expect(listener.variants, isNot(contains('nowhere')));
+    expect(listener.variants, isNot(contains('nowhere-egress')));
+  });
+
   test(
     'offers every group type Concord applies, smart with its own fields',
     () {

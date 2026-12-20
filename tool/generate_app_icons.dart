@@ -27,10 +27,10 @@ const _darkPlateColors = {
   'stop-opacity="0.163"': 'stop-opacity="0.1"',
 };
 const _darkArtLights = {
-  'fill="#ffb29a" transform="translate(0 19.72)" filter="url(#glow)" opacity="0.217"':
-      'fill="#ff6a5c" transform="translate(0 19.72)" filter="url(#glow)" opacity="0.28"',
-  'fill="#ff9789" transform="translate(0 4.28)" filter="url(#drop)" opacity="0.652"':
-      'fill="#120204" transform="translate(0 4.28)" filter="url(#drop)" opacity="0.7"',
+  'fill="#7dd3fc" transform="translate(0 19.72)" filter="url(#glow)" opacity="0.217"':
+      'fill="#38bdf8" transform="translate(0 19.72)" filter="url(#glow)" opacity="0.28"',
+  'fill="#60a5fa" transform="translate(0 4.28)" filter="url(#drop)" opacity="0.652"':
+      'fill="#0b1224" transform="translate(0 4.28)" filter="url(#drop)" opacity="0.7"',
   'fill="#ffffff" mask="url(#innerlight)" opacity="0.447"':
       'fill="#ffffff" mask="url(#innerlight)" opacity="0.15"',
   'fill="#ffffff" mask="url(#toplight)" opacity="0"':
@@ -69,12 +69,21 @@ Future<void> main() async {
   }
   final source = File(_source).readAsStringSync();
   final icon = _AppIcon.parse(source);
+  final dark = _AppIcon.parse(source, darkPlate: true);
   final temp = await Directory.systemTemp.createTemp('app_icons_');
   final out = _Output(icon, temp);
   try {
     await out.png(
       'assets/images/icon.png',
       icon.document(1024, 1024, icon.bare(1024)),
+    );
+    await out.png(
+      'assets/images/icon_dark.png',
+      appIconDocument(source, 1024, dark: true),
+    );
+    await out.png(
+      'assets/images/icon_light.png',
+      appIconDocument(source, 1024),
     );
     final ico = buildIco([
       for (final size in icoSizes)
@@ -105,7 +114,13 @@ Future<void> main() async {
     );
 
     _writePlate('$_res/drawable/ic_launcher_plate.xml', icon);
+    _writePlate('$_res/drawable-night/ic_launcher_plate.xml', dark);
     _writeSplashColor('$_res/values/ic_launcher_background.xml', icon);
+    _writeSplashColor(
+      '$_res/values/ic_launcher_background_dark.xml',
+      dark,
+      name: 'ic_launcher_background_dark',
+    );
     await out.webp(
       '$_res/drawable-xxxhdpi/ic_launcher_art.webp',
       icon.artDocument(_artPx),
@@ -144,6 +159,52 @@ Future<void> main() async {
           icon.framed(
             _Frame.circle(96 * u, 88 * u),
             _Shadow(dy: 2 * u, blur: 2 * u, opacity: .38),
+          ),
+        ),
+      );
+      await out.webp(
+        '$_res/mipmap-$density/ic_launcher_light.webp',
+        icon.document(
+          size,
+          size,
+          icon.framed(
+            _Frame.square(20 * u, 152 * u, 12 * u),
+            _Shadow(dy: 2 * u, blur: 2 * u, opacity: .49),
+          ),
+        ),
+      );
+      await out.webp(
+        '$_res/mipmap-$density/ic_launcher_dark.webp',
+        dark.document(
+          size,
+          size,
+          icon.framed(
+            _Frame.square(20 * u, 152 * u, 12 * u),
+            _Shadow(dy: 2 * u, blur: 2 * u, opacity: .49),
+            plateIcon: dark,
+          ),
+        ),
+      );
+      await out.webp(
+        '$_res/mipmap-$density/ic_launcher_light_round.webp',
+        icon.document(
+          size,
+          size,
+          icon.framed(
+            _Frame.circle(96 * u, 88 * u),
+            _Shadow(dy: 2 * u, blur: 2 * u, opacity: .38),
+          ),
+        ),
+      );
+      await out.webp(
+        '$_res/mipmap-$density/ic_launcher_dark_round.webp',
+        dark.document(
+          size,
+          size,
+          icon.framed(
+            _Frame.circle(96 * u, 88 * u),
+            _Shadow(dy: 2 * u, blur: 2 * u, opacity: .38),
+            plateIcon: dark,
           ),
         ),
       );
@@ -186,27 +247,11 @@ Future<void> main() async {
 
 /// The `#plate-fill` of [source] as it stands, over gradients in the dark colors.
 String darkPlateDocument(String source, int size) {
-  final icon = _AppIcon.parse(source);
-  final gradients = icon.plateGradients;
-  for (final light in _darkPlateColors.keys) {
-    if (!gradients.any((gradient) => gradient.contains(light))) {
-      throw StateError('#plate-fill no longer uses $light');
-    }
-  }
-  var defs = icon.defs;
-  for (final gradient in gradients) {
-    defs = defs.replaceFirst(
-      gradient,
-      _darkPlateColors.entries.fold(
-        gradient,
-        (text, color) => text.replaceAll(color.key, color.value),
-      ),
-    );
-  }
+  final icon = _AppIcon.parse(source, darkPlate: true);
   return '<svg xmlns="http://www.w3.org/2000/svg" '
       'xmlns:xlink="http://www.w3.org/1999/xlink" '
       'width="$size" height="$size" viewBox="0 0 240 240">'
-      '<defs>$defs</defs><use xlink:href="#plate-fill"/></svg>';
+      '<defs>${icon.defs}</defs><use xlink:href="#plate-fill"/></svg>';
 }
 
 /// The macOS `#art` layer of [source] with its shadow and lights in the dark colors.
@@ -219,6 +264,24 @@ String darkArtDocument(String source, int size) {
   });
   final icon = _AppIcon.parse(dark);
   return icon.document(size, size, icon.layer('art', size.toDouble()));
+}
+
+String appIconDocument(String source, int size, {bool dark = false}) {
+  final edited = dark
+      ? _darkArtLights.entries.fold(source, (text, light) {
+          if (!text.contains(light.key)) {
+            throw StateError('#art no longer draws ${light.key}');
+          }
+          return text.replaceFirst(light.key, light.value);
+        })
+      : source;
+  final icon = _AppIcon.parse(edited, darkPlate: dark);
+  return icon.document(
+    size,
+    size,
+    '${icon.layer('plate-fill', size.toDouble())}'
+    '${icon.layer('art', size.toDouble())}',
+  );
 }
 
 Future<void> _writeMacIcon(String source, _AppIcon icon, _Output out) async {
@@ -234,6 +297,34 @@ Future<void> _writeMacIcon(String source, _AppIcon icon, _Output out) async {
   await out.png(
     '$_macIcon/Assets/plate_dark.png',
     darkPlateDocument(source, 1024),
+  );
+  const darkSizes = {
+    'app_icon_dark_16.png': 16,
+    'app_icon_dark_32.png': 32,
+    'app_icon_dark_64.png': 64,
+    'app_icon_dark_128.png': 128,
+    'app_icon_dark_256.png': 256,
+    'app_icon_dark_512.png': 512,
+    'app_icon_dark_1024.png': 1024,
+  };
+  const darkAsset = 'macos/Runner/Assets.xcassets/AppIconDark.imageset';
+  Directory(darkAsset).createSync(recursive: true);
+  for (final MapEntry(key: name, value: size) in darkSizes.entries) {
+    await out.png(
+      '$darkAsset/$name',
+      appIconDocument(source, size, dark: true),
+    );
+  }
+  File('$darkAsset/Contents.json').writeAsStringSync(
+    '${const JsonEncoder.withIndent('  ').convert({
+      'images': [
+        for (final size in [16, 32, 128, 256, 512]) ...[
+          {'size': '${size}x$size', 'idiom': 'mac', 'filename': 'app_icon_dark_$size.png', 'scale': '1x'},
+          {'size': '${size}x$size', 'idiom': 'mac', 'filename': 'app_icon_dark_${size * 2}.png', 'scale': '2x'},
+        ],
+      ],
+      'info': {'author': 'xcode', 'version': 1},
+    })}\n',
   );
   File('$_macIcon/icon.json').writeAsStringSync(
     '${const JsonEncoder.withIndent('  ').convert({
@@ -303,6 +394,7 @@ void _writeInset(String path, _AppIcon icon, double glyphDp) {
 }
 
 void _writePlate(String path, _AppIcon icon) {
+  File(path).parent.createSync(recursive: true);
   File(path).writeAsStringSync(
     '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
     '    xmlns:aapt="http://schemas.android.com/aapt"\n'
@@ -316,7 +408,11 @@ void _writePlate(String path, _AppIcon icon) {
   stdout.writeln('Generated $path');
 }
 
-void _writeSplashColor(String path, _AppIcon icon) {
+void _writeSplashColor(
+  String path,
+  _AppIcon icon, {
+  String name = 'ic_launcher_background',
+}) {
   final base = _gradient('basecolor').firstMatch(icon.defs)![0]!;
   final stops = RegExp(r'<stop [^>]*>').allMatches(base).toList();
   final color = RegExp(
@@ -325,7 +421,7 @@ void _writeSplashColor(String path, _AppIcon icon) {
   File(path).writeAsStringSync(
     '<?xml version="1.0" encoding="utf-8"?>\n'
     '<resources>\n'
-    '    <color name="ic_launcher_background">#$color</color>\n'
+    '    <color name="$name">#$color</color>\n'
     '</resources>\n',
   );
   stdout.writeln('Generated $path');
@@ -364,7 +460,7 @@ void _writeMonochrome(String path, _AppIcon icon) {
   final scale = _phoneGlyphDp / _adaptiveDp * 240 / icon.rawHeight;
   final paths = [
     for (final bar in icon.bars) bar.pathData(icon.radius),
-    icon.dot.pathData(icon.radius),
+    if (icon.dot != null) icon.dot!.pathData(icon.radius),
   ];
   File(path).writeAsStringSync(
     '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
@@ -479,10 +575,8 @@ final class _AppIcon {
     this.face,
   );
 
-  factory _AppIcon.parse(String source) {
-    final defs = RegExp(
-      r'<defs>([\s\S]*)</defs>',
-    ).firstMatch(source)!.group(1)!;
+  factory _AppIcon.parse(String source, {bool darkPlate = false}) {
+    var defs = RegExp(r'<defs>([\s\S]*)</defs>').firstMatch(source)!.group(1)!;
     final mask = RegExp(
       r'<mask id="mask"[\s\S]*?</mask>',
     ).firstMatch(defs)!.group(0)!;
@@ -496,15 +590,28 @@ final class _AppIcon {
           math.Point(attr(line[0]!, 'x2'), attr(line[0]!, 'y2')),
         ),
     ];
-    final circle = RegExp(r'<circle [^>]*>').firstMatch(mask)![0]!;
+    final circle = RegExp(r'<circle [^>]*>').firstMatch(mask)?.group(0);
     final face = RegExp(
       r'<linearGradient id="face"[\s\S]*?</linearGradient>',
     ).firstMatch(defs)![0]!;
     final faceTag = RegExp(r'<linearGradient [^>]*>').firstMatch(face)![0]!;
+    if (darkPlate) {
+      for (final gradient in _AppIcon._plateGradients(defs)) {
+        defs = defs.replaceFirst(
+          gradient,
+          _darkPlateColors.entries.fold(
+            gradient,
+            (text, color) => text.replaceAll(color.key, color.value),
+          ),
+        );
+      }
+    }
     return _AppIcon._(
       defs,
       bars,
-      _Dot(math.Point(attr(circle, 'cx'), attr(circle, 'cy'))),
+      circle == null
+          ? null
+          : _Dot(math.Point(attr(circle, 'cx'), attr(circle, 'cy'))),
       attr(mask, 'stroke-width') / 2,
       double.parse(RegExp(r'scale\(([\d.]+)\)').firstMatch(mask)!.group(1)!),
       _Gradient(
@@ -525,12 +632,31 @@ final class _AppIcon {
 
   final String defs;
   final List<_Bar> bars;
-  final _Dot dot;
+  final _Dot? dot;
   final double radius;
   final double glyphScale;
   final _Gradient face;
 
-  List<String> get plateGradients {
+  List<String> get plateGradients => _plateGradients(defs);
+
+  String framed(_Frame frame, _Shadow shadow, {_AppIcon? plateIcon}) {
+    final dp = frame.size / _adaptiveVisibleDp;
+    final plate = _adaptiveDp * dp;
+    return '<clipPath id="frame">${frame.element}</clipPath>'
+        '<filter id="drop" x="-20%" y="-20%" width="140%" height="140%">'
+        '<feGaussianBlur stdDeviation="${shadow.blur}"/></filter>'
+        '<g fill="#000" opacity="${shadow.opacity}" '
+        'transform="translate(0 ${shadow.dy})" filter="url(#drop)">'
+        '${frame.element}</g>'
+        '<g clip-path="url(#frame)">'
+        '${(plateIcon ?? this).plateFill(frame.center - plate / 2, frame.center - plate / 2, plate)}'
+        '${art(_phoneGlyphDp * dp, frame.center, frame.center)}</g>';
+  }
+
+  String fullBleed(double size, double glyph) =>
+      '${plateFill(0, 0, size)}${art(glyph, size / 2, size / 2)}';
+
+  static List<String> _plateGradients(String defs) {
     final fill = RegExp(
       r'<g id="plate-fill">[\s\S]*?</g>',
     ).firstMatch(defs)![0]!;
@@ -570,11 +696,11 @@ final class _AppIcon {
   math.Rectangle<double> get _rawBounds {
     final xs = [
       for (final bar in bars) ...[bar.from.x, bar.to.x],
-      dot.center.x,
+      if (dot != null) dot!.center.x,
     ];
     final ys = [
       for (final bar in bars) ...[bar.from.y, bar.to.y],
-      dot.center.y,
+      if (dot != null) dot!.center.y,
     ];
     final left = xs.reduce(math.min) - radius;
     final top = ys.reduce(math.min) - radius;
@@ -658,25 +784,6 @@ final class _AppIcon {
     return '<use xlink:href="#plate-fill" '
         'transform="matrix($k 0 0 $k $left $top)"/>';
   }
-
-  /// An adaptive icon as a pre-O launcher draws it: the visible 72 dp of the
-  /// 108 dp layers fill [frame], which casts [shadow].
-  String framed(_Frame frame, _Shadow shadow) {
-    final dp = frame.size / _adaptiveVisibleDp;
-    final plate = _adaptiveDp * dp;
-    return '<clipPath id="frame">${frame.element}</clipPath>'
-        '<filter id="drop" x="-20%" y="-20%" width="140%" height="140%">'
-        '<feGaussianBlur stdDeviation="${shadow.blur}"/></filter>'
-        '<g fill="#000" opacity="${shadow.opacity}" '
-        'transform="translate(0 ${shadow.dy})" filter="url(#drop)">'
-        '${frame.element}</g>'
-        '<g clip-path="url(#frame)">'
-        '${plateFill(frame.center - plate / 2, frame.center - plate / 2, plate)}'
-        '${art(_phoneGlyphDp * dp, frame.center, frame.center)}</g>';
-  }
-
-  String fullBleed(double size, double glyph) =>
-      '${plateFill(0, 0, size)}${art(glyph, size / 2, size / 2)}';
 }
 
 final class _Output {

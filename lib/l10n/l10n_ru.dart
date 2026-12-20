@@ -420,10 +420,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sendFromPhonePermissionDenied =>
-      'Чтобы получить ссылку с телефона, FlClash нужно разрешение «Устройства поблизости» для доступа к локальной сети. Включите его в настройках приложения.';
+      'Чтобы получить ссылку с телефона, HI2NW нужно разрешение «Устройства поблизости» для доступа к локальной сети. Включите его в настройках приложения.';
 
   @override
-  String get sendFromPhonePageTitle => 'Отправить ссылку в FlClash';
+  String get sendFromPhonePageTitle => 'Отправить ссылку в HI2NW';
 
   @override
   String get sendFromPhonePageHint => 'Ссылка на подписку или ссылка на прокси';
@@ -440,7 +440,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareQrcodeTip =>
-      'Отсканируйте в FlClash на другом устройстве, чтобы импортировать этот профиль.';
+      'Отсканируйте в HI2NW на другом устройстве, чтобы импортировать этот профиль.';
 
   @override
   String get qrcodeTooLongTip =>
@@ -1369,7 +1369,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'Перед использованием FlClash («Программа») внимательно прочитайте это заявление и убедитесь, что понимаете его. Нажимая «Согласен», вы подтверждаете, что прочитали и поняли изложенное ниже. Если не хотите продолжать, нажмите «Выход».';
+      'Перед использованием HI2NW (далее — «Программа») внимательно прочитайте это заявление и убедитесь, что понимаете его полностью. Нажимая «Согласен», вы подтверждаете, что прочитали, поняли и принимаете все приведённые ниже условия. Если вы не согласны, нажмите «Выход» и прекратите использование Программы.';
 
   @override
   String get disclaimerSoftwareTitle => 'Характер программы';
@@ -1444,30 +1444,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       'Это заявление описывает характер, риски и ответственность при использовании Программы. Оно не является дополнительным условием к GPL-3.0 и не ограничивает никаких прав, которые даёт вам эта лицензия, включая право запускать, копировать, изменять и распространять Программу. При расхождении действует GPL-3.0.';
-
-  @override
-  String get disclaimerRestateTitle => 'Повторите заявление';
-
-  @override
-  String get disclaimerRestateTip =>
-      'Чтобы подтвердить, что вы ознакомились с ним, полностью введите следующее заявление в поле ниже:';
-
-  @override
-  String get disclaimerRestateHint => 'Введите заявление выше';
-
-  @override
-  String get disclaimerRestateMismatch => 'Не совпадает с текстом заявления';
-
-  @override
-  String get disclaimerAcknowledgeTitle => 'Подтвердите заявление';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      'Чтобы подтвердить, что вы ознакомились с ним, прочитайте следующее заявление и отметьте пункт ниже:';
-
-  @override
-  String get disclaimerAcknowledgeLabel =>
-      'Я прочитал(а) и понимаю это заявление';
 
   @override
   String get agree => 'Согласен';
@@ -2529,7 +2505,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helperCorruptTip =>
-      'Служба Helper недоступна, поэтому TUN-режим включить нельзя. Переустановите FlClash.';
+      'Служба Helper недоступна, поэтому TUN-режим включить нельзя. Переустановите HI2NW.';
 
   @override
   String get helperInsecureDirTip =>
@@ -2544,12 +2520,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows отказалась запускать FlClashCore.exe (ошибка $code). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите FlClash в этой политике или отключите её и повторите попытку.';
+    return 'Windows отказалась запускать FlClashCore.exe (ошибка $code). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите HI2NW в этой политике или отключите её и повторите попытку.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Smart App Control в Windows заблокировал неподписанный FlClashCore.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите FlClash. Повторно включить Smart App Control без переустановки Windows нельзя.';
+      'Smart App Control в Windows заблокировал неподписанный FlClashCore.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите HI2NW. Повторно включить Smart App Control без переустановки Windows нельзя.';
 
   @override
   String get hideFromList => 'Скрыть из списка';
@@ -2833,6 +2809,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get locationPermissionDesc =>
       'По требованию системы для получения имени сети Wi-Fi необходимо разрешение на геолокацию. На Android выберите «Разрешить всегда», иначе имя сети Wi-Fi нельзя получить, пока приложение в фоне.';
+
+  @override
+  String get backgroundLocationPermission => 'Разрешение на геолокацию в фоне';
+
+  @override
+  String get backgroundLocationPermissionDesc =>
+      'Требуется для получения имени Wi-Fi, когда приложение находится в фоне, чтобы функция «По запросу» срабатывала надёжно.';
 
   @override
   String get excludeSsids => 'Исключённые SSID';
@@ -3415,7 +3398,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get initFailedTip =>
-      'При запуске FlClash произошла ошибка, и работа не может быть продолжена. Скопируйте подробности, чтобы сообщить о проблеме. Если ошибка повторяется, очистка данных обычно позволяет снова запустить приложение.';
+      'При запуске HI2NW произошла ошибка, и работа не может быть продолжена. Скопируйте подробности, чтобы сообщить о проблеме. Если ошибка повторяется, очистка данных обычно позволяет снова запустить приложение.';
 
   @override
   String get errorDetails => 'Подробности ошибки';
@@ -5347,4 +5330,531 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get appIcon => 'Значок приложения';
+
+  @override
+  String get acceptDns => 'Принимать DNS';
+
+  @override
+  String get addLocalProxy => 'Добавить локальный прокси';
+
+  @override
+  String get addLocalRule => 'Добавить локальное правило';
+
+  @override
+  String get advancedSettings => 'Расширенные настройки';
+
+  @override
+  String get alpn => 'ALPN';
+
+  @override
+  String get anytls => 'AnyTLS';
+
+  @override
+  String get cannotSaveLocalMixin =>
+      'Не удалось сохранить настройки подмешивания';
+
+  @override
+  String get certificate => 'Сертификат';
+
+  @override
+  String get customTable => 'Пользовательская таблица';
+
+  @override
+  String get customTables => 'Пользовательские таблицы';
+
+  @override
+  String get cwnd => 'CWND';
+
+  @override
+  String get dhcp => 'DHCP';
+
+  @override
+  String get disableKcpInput => 'Отключить вход KCP';
+
+  @override
+  String get disableP2p => 'Отключить P2P';
+
+  @override
+  String get disableQuicInput => 'Отключить вход QUIC';
+
+  @override
+  String get down => 'Down';
+
+  @override
+  String get earlyDataHeaderName => 'Early Data Header';
+
+  @override
+  String get easytier => 'EasyTier';
+
+  @override
+  String get ech => 'ECH';
+
+  @override
+  String get echConfig => 'ECH конфиг';
+
+  @override
+  String get echQueryServerName => 'Имя сервера запроса ECH';
+
+  @override
+  String get editLocalProxy => 'Изменить локальный прокси';
+
+  @override
+  String get editLocalRule => 'Изменить локальное правило';
+
+  @override
+  String get enableEncryption => 'Включить шифрование';
+
+  @override
+  String get enableExitNode => 'Работа как exit-узел';
+
+  @override
+  String get enableHealthCheck => 'Включить проверку состояния';
+
+  @override
+  String get enableKcpProxy => 'Включить KCP-прокси';
+
+  @override
+  String get enableLocalProxyMixin => 'Включить подмешивание локальных прокси';
+
+  @override
+  String get enablePureDownlink => 'Чистая линия вниз';
+
+  @override
+  String get enableQuicProxy => 'Включить QUIC-прокси';
+
+  @override
+  String get enabledNodes => 'Включённые узлы';
+
+  @override
+  String get encryptionAlgorithm => 'Алгоритм шифрования';
+
+  @override
+  String get fingerprint => 'Отпечаток';
+
+  @override
+  String get flow => 'Flow';
+
+  @override
+  String get grpcServiceName => 'gRPC Service Name';
+
+  @override
+  String get grpcUserAgent => 'gRPC User Agent';
+
+  @override
+  String get healthCheckInterval => 'Интервал (с)';
+
+  @override
+  String get healthCheckTimeout => 'Таймаут (мс)';
+
+  @override
+  String get healthCheckUrl => 'URL проверки';
+
+  @override
+  String get httpMask => 'HTTP-маскировка';
+
+  @override
+  String get httpMaskHost => 'Хост HTTP-маскировки';
+
+  @override
+  String get httpMaskMode => 'Режим HTTP-маскировки';
+
+  @override
+  String get httpMethod => 'HTTP Method';
+
+  @override
+  String get hysteria2 => 'Hysteria2';
+
+  @override
+  String get importAvailableNodes => 'Импортировать доступные узлы';
+
+  @override
+  String get incompleteSupport => 'Частичная поддержка';
+
+  @override
+  String get instanceName => 'Имя экземпляра';
+
+  @override
+  String get latencyFirst => 'Приоритет задержки';
+
+  @override
+  String get listeners => 'Слушатели';
+
+  @override
+  String get localFile => 'Локальный файл';
+
+  @override
+  String get localMixinDesc =>
+      'Подмешивайте добавленные вручную узлы в текущую подписку, не влияя на обновления.';
+
+  @override
+  String get localMixinDisabled => 'Отключено';
+
+  @override
+  String get localMixinEnabled => 'Статус: включено';
+
+  @override
+  String localMixinMissingGroups(String groups) {
+    return 'Целевые группы $groups больше не существуют, выберите заново.';
+  }
+
+  @override
+  String localMixinStatus(int total, int enabled, String groups) {
+    return '$total узлов · $enabled включено · Группы: $groups';
+  }
+
+  @override
+  String get localNodes => 'Локальные узлы';
+
+  @override
+  String get localPrivateKey => 'Локальный закрытый ключ';
+
+  @override
+  String get localProxyAnyTlsPasswordEmpty => 'Введите пароль AnyTLS';
+
+  @override
+  String localProxyCount(int total, int enabled) {
+    return '$total узлов · $enabled включено';
+  }
+
+  @override
+  String get localProxyEasyTierAdvancedInvalid =>
+      'MTU и метка маршрутизации должны быть целыми числами';
+
+  @override
+  String get localProxyEasyTierKeyPairRequired =>
+      'Локальный закрытый и открытый ключи нужно указывать вместе';
+
+  @override
+  String get localProxyHealthCheckInvalid =>
+      'Некорректные настройки проверки состояния';
+
+  @override
+  String get localProxyIpv4CidrInvalid =>
+      'Overlay IPv4 должен быть в формате CIDR, например 10.144.0.1/24';
+
+  @override
+  String get localProxyMixin => 'Локальные прокси';
+
+  @override
+  String get localProxyNameEmpty => 'Введите имя прокси';
+
+  @override
+  String get localProxyNetworkNameEmpty => 'Укажите имя сети';
+
+  @override
+  String get localProxyNowhereCongestionInvalid =>
+      'Контроллер перегрузки Nowhere 3 должен быть пустым, bbr, cubic или reno';
+
+  @override
+  String get localProxyNowhereInvalid =>
+      'Недопустимая ссылка или узел Nowhere 3; проверьте ключ, PIN и параметры транспорта';
+
+  @override
+  String get localProxyNowhereKeyInvalidNw3 =>
+      'Ключ обмена Nowhere 3 должен состоять ровно из 32 строчных шестнадцатеричных символов';
+
+  @override
+  String get localProxyNowhereNw2Unsupported =>
+      'Ссылки Nowhere 2 не поддерживаются; используйте ссылку Nowhere 3';
+
+  @override
+  String get localProxyNowherePinInvalid =>
+      'PIN Nowhere 3 должен быть пустым, none или содержать ровно 64 строчные шестнадцатеричные символа';
+
+  @override
+  String get localProxyPasswordEmpty => 'Введите пароль';
+
+  @override
+  String get localProxyPeersRequired =>
+      'Добавьте хотя бы один пир, если слушатель не настроен';
+
+  @override
+  String get localProxyPortInvalid => 'Порт должен быть от 1 до 65535';
+
+  @override
+  String get localProxyProtocolReimportOnly =>
+      'Этот протокол можно обновить только повторным импортом';
+
+  @override
+  String get localProxyReloadFailed =>
+      'Не удалось перезагрузить локальные прокси; изменения отменены';
+
+  @override
+  String get localProxyServerEmpty => 'Введите адрес сервера';
+
+  @override
+  String get localProxySsAuthEmpty => 'Укажите шифрование и пароль Shadowsocks';
+
+  @override
+  String get localProxySshAuthEmpty => 'Укажите пароль SSH или приватный ключ';
+
+  @override
+  String get localProxySshPassphraseWithoutKey =>
+      'Для парольной фразы требуется приватный ключ';
+
+  @override
+  String get localProxySudokuKeyEmpty => 'Требуется ключ Sudoku';
+
+  @override
+  String get localProxyTlsKeyPairRequired =>
+      'Сертификат и приватный ключ необходимо указать вместе';
+
+  @override
+  String get localProxyUsernameEmpty => 'Введите имя пользователя';
+
+  @override
+  String get localProxyUuidEmpty => 'Укажите UUID VLESS';
+
+  @override
+  String get localPublicKey => 'Локальный открытый ключ';
+
+  @override
+  String localRuleCount(int total, int enabled) {
+    return '$total правил · $enabled включено';
+  }
+
+  @override
+  String get localRuleMixin => 'Подмешивание локальных правил';
+
+  @override
+  String localRuleMixinStatus(int total, int enabled, int skipped) {
+    return '$total правил · $enabled включено · $skipped пропущено для этой подписки';
+  }
+
+  @override
+  String get localRuleNodesNeedMixin =>
+      'Правила могут указывать на локальные узлы только после включения подмешивания локальных прокси.';
+
+  @override
+  String get localRuleReloadFailed =>
+      'Не удалось перезагрузить локальные правила; изменения отменены';
+
+  @override
+  String get localRules => 'Локальные правила';
+
+  @override
+  String get localRulesDesc =>
+      'Подмешивайте локально отредактированные правила маршрутизации в текущую подписку, не влияя на обновления.';
+
+  @override
+  String get manageLocalNodes => 'Управление локальными узлами';
+
+  @override
+  String get manageLocalRules => 'Управление локальными правилами';
+
+  @override
+  String get mappedListeners => 'Внешние слушатели';
+
+  @override
+  String get maxEarlyData => 'Max Early Data';
+
+  @override
+  String get minIdleSession => 'Мин. простаивающих сессий';
+
+  @override
+  String get mixinSettings => 'Настройки подмешивания';
+
+  @override
+  String get morph => 'Morph';
+
+  @override
+  String get morphGrade => 'Уровень Morph';
+
+  @override
+  String get mtu => 'MTU';
+
+  @override
+  String get multiplex => 'Мультиплекс';
+
+  @override
+  String get noListener => 'Отключить слушатель';
+
+  @override
+  String get noLocalProxy => 'Нет локальных прокси';
+
+  @override
+  String get noLocalRule => 'Нет локальных правил';
+
+  @override
+  String get noLocalRuleGroups => 'В текущей подписке нет групп прокси';
+
+  @override
+  String get noProxyGroups => 'В текущей конфигурации нет групп';
+
+  @override
+  String get noneOption => 'Нет';
+
+  @override
+  String get nowhere => 'Nowhere';
+
+  @override
+  String get nowhereShareKey => 'Ключ обмена (shared key)';
+
+  @override
+  String get overlayIpv4 => 'Overlay IPv4';
+
+  @override
+  String get paddingMax => 'Максимальное заполнение';
+
+  @override
+  String get paddingMin => 'Минимальное заполнение';
+
+  @override
+  String get parse => 'Разобрать';
+
+  @override
+  String get parseFailed => 'Ошибка разбора';
+
+  @override
+  String parseResult(int valid, int invalid) {
+    return 'Доступно $valid, ошибок $invalid';
+  }
+
+  @override
+  String get pasteNodeLinkHint => 'По одной ссылке на строку';
+
+  @override
+  String get pasteShareLink => 'Вставить ссылку';
+
+  @override
+  String get pathRoot => 'Корень пути';
+
+  @override
+  String get pin => 'Пин сертификата';
+
+  @override
+  String get privateMode => 'Приватный режим';
+
+  @override
+  String get protocolAuth => 'Аутентификация протокола';
+
+  @override
+  String get providerInfo => 'Провайдер';
+
+  @override
+  String get providerName => 'Имя провайдера';
+
+  @override
+  String get providerType => 'Тип провайдера';
+
+  @override
+  String get proxy => 'Прокси';
+
+  @override
+  String get proxyNetworks => 'Проксируемые сети';
+
+  @override
+  String get reality => 'Reality';
+
+  @override
+  String get realityPublicKey => 'Public Key';
+
+  @override
+  String get realityShortId => 'Short ID';
+
+  @override
+  String get reason => 'Причина';
+
+  @override
+  String get ruleAction => 'Действие правила';
+
+  @override
+  String get saveAndReload => 'Сохранить и перезагрузить';
+
+  @override
+  String get scanQrcode => 'Сканировать QR-код';
+
+  @override
+  String get searchLocalProxy => 'Поиск по имени / протоколу / серверу';
+
+  @override
+  String get secureMode => 'Безопасный режим';
+
+  @override
+  String get security => 'Безопасность';
+
+  @override
+  String get selectProtocol => 'Выберите протокол';
+
+  @override
+  String get selectTargetGroups => 'Выберите целевые группы';
+
+  @override
+  String get servername => 'Имя сервера';
+
+  @override
+  String get sni => 'SNI';
+
+  @override
+  String get socks5 => 'SOCKS5';
+
+  @override
+  String get ss => 'Shadowsocks';
+
+  @override
+  String get ssh => 'SSH';
+
+  @override
+  String get stateDir => 'Каталог состояния';
+
+  @override
+  String get sudoku => 'Sudoku';
+
+  @override
+  String get sudokuKey => 'Ключ Sudoku';
+
+  @override
+  String get supportX25519Mlkem768 => 'Support X25519MLKEM768';
+
+  @override
+  String get supportedProtocols => 'Поддерживаемые протоколы';
+
+  @override
+  String get tableType => 'Тип таблицы';
+
+  @override
+  String get tldDnsZone => 'Зона TLD DNS';
+
+  @override
+  String get tls => 'TLS';
+
+  @override
+  String get transportSettings => 'Настройки транспорта';
+
+  @override
+  String get trojan => 'Trojan';
+
+  @override
+  String get udp => 'UDP';
+
+  @override
+  String get udpMode => 'Режим UDP';
+
+  @override
+  String get up => 'Up';
+
+  @override
+  String get uuid => 'UUID';
+
+  @override
+  String get vless => 'VLESS';
+
+  @override
+  String get wsHost => 'Host';
+
+  @override
+  String get wsPath => 'Путь';
+
+  @override
+  String get xhttpAdvanced => 'XHTTP дополнительно';
+
+  @override
+  String get xhttpMode => 'XHTTP Mode';
+
+  @override
+  String get localProxyNowhereAdvancedInvalid =>
+      'Целочисленные параметры Nowhere 3 должны быть неотрицательными';
 }

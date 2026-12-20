@@ -297,6 +297,14 @@ SharedState sharedState(Ref ref) {
     stopText: currentAppLocalizations.stop,
     stopTip: currentAppLocalizations.stopVpn,
     startTip: currentAppLocalizations.startVpn,
+    suspendedText: currentAppLocalizations.suspended,
+    suspendOnWifiSsids: ref.watch(excludeSSIDsProvider),
+    allowLan: ref.watch(
+      patchClashConfigProvider.select((config) => config.allowLan),
+    ),
+    bypassPrivateRoute: ref.watch(
+      networkSettingProvider.select((state) => state.bypassPrivateRoute),
+    ),
     setupParams: ref.watch(setupParamsProvider),
     vpnOptions: ref.watch(vpnOptionsProvider).value,
     mitm: ref.watch(
@@ -334,6 +342,15 @@ Future<List<String>> vpnRouteAddress(Ref ref) async {
 }
 
 @Riverpod(keepAlive: true)
+Future<List<String>> vpnRouteExcludeAddress(Ref ref) async {
+  final modules = await ref.watch(mitmModuleNetworkProvider.future);
+  final routes = ref.watch(
+    patchClashConfigProvider.select((state) => state.tun.routeExcludeAddress),
+  );
+  return {...routes, ...?modules.routeExcludeAddress?.values}.toList();
+}
+
+@Riverpod(keepAlive: true)
 Future<VpnOptions> vpnOptions(Ref ref) async {
   final networkSetting = ref.watch(
     networkSettingProvider.select(
@@ -348,6 +365,16 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
       (state) => (tun: state.tun, mixedPort: state.mixedPort),
     ),
   );
+  final currentProfileId = ref.watch(currentProfileIdProvider);
+  final dnsEnable = currentProfileId == null
+      ? false
+      : ref.watch(
+          profileProvider(currentProfileId).select(
+            (profile) => profile != null && profile.type == ProfileType.custom
+                ? profile.overrides.customDnsEnabled
+                : true,
+          ),
+        );
   final vpnSetting = ref.watch(vpnSettingProvider);
   final safeMode = ref.watch(safeModeProvider);
   final routeAddress = ref.watch(vpnRouteAddressProvider.future);
@@ -361,6 +388,7 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
         vpnSetting.systemProxy && !networkSetting.authenticated && !safeMode,
     port: clashConfig.mixedPort,
     ipv6: vpnSetting.ipv6,
+    dnsEnable: dnsEnable,
     dnsHijacking: vpnSetting.dnsHijacking,
     accessControlProps: vpnSetting.accessControlProps,
     allowBypass: vpnSetting.allowBypass,
@@ -368,6 +396,7 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
         (await modules).bypassDomain?.applyTo(networkSetting.bypassDomain) ??
         networkSetting.bypassDomain,
     routeAddress: await routeAddress,
+    routeExcludeAddress: await ref.watch(vpnRouteExcludeAddressProvider.future),
     mtu: tun.mtu,
     congestionController: tun.congestionController,
   );
@@ -384,6 +413,9 @@ class AccessControlState extends _$AccessControlState
 
 @riverpod
 bool suspend(Ref ref) {
+  if (ref.watch(nativeWifiWatchProvider)) {
+    return ref.watch(wifiWatchProvider.select((state) => state.suspended));
+  }
   final currentSSID = ref.watch(currentSSIDProvider);
   final excludeSSIDs = ref.watch(excludeSSIDsProvider);
   return excludeSSIDs.contains(currentSSID);

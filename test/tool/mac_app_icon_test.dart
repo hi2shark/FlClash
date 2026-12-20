@@ -40,8 +40,8 @@ void main() {
     final svg = darkArtDocument(source, 1024);
 
     for (final light in [
-      'fill="#ff6a5c" transform="translate(0 19.72)" filter="url(#glow)" opacity="0.28"',
-      'fill="#120204" transform="translate(0 4.28)" filter="url(#drop)" opacity="0.7"',
+      'fill="#38bdf8" transform="translate(0 19.72)" filter="url(#glow)" opacity="0.28"',
+      'fill="#0b1224" transform="translate(0 4.28)" filter="url(#drop)" opacity="0.7"',
       'fill="#ffffff" mask="url(#innerlight)" opacity="0.15"',
       'fill="#ffc2ae" mask="url(#toplight)" opacity="0.28"',
     ]) {
@@ -50,9 +50,30 @@ void main() {
     final body = RegExp(r'<g id="body">[\s\S]*?\n    </g>');
     expect(body.firstMatch(svg)![0], body.firstMatch(source)![0]);
     expect(
-      () => darkArtDocument(source.replaceFirst('#ff9789', '#ff9788'), 1024),
+      () => darkArtDocument(source.replaceFirst('#60a5fa', '#60a4fa'), 1024),
       throwsStateError,
     );
+  });
+
+  test('Dart app icons flatten the plate and art from app.svg', () {
+    final source = File('assets_source/images/icon/app.svg').readAsStringSync();
+
+    final light = appIconDocument(source, 1024);
+    expect(light, contains('<use xlink:href="#plate-fill"'));
+    expect(light, contains('<use xlink:href="#art"'));
+    expect(light, contains('stop-color="#fffefd"'));
+    expect(light, contains('fill="#7dd3fc"'));
+
+    final dark = appIconDocument(source, 1024, dark: true);
+    expect(dark, contains('<use xlink:href="#plate-fill"'));
+    expect(dark, contains('<use xlink:href="#art"'));
+    expect(dark, contains('stop-color="#34303a"'));
+    expect(dark, contains('fill="#38bdf8"'));
+    expect(dark, isNot(contains('stop-color="#fffefd"')));
+
+    for (final name in ['icon.png', 'icon_light.png', 'icon_dark.png']) {
+      expect(File('assets/images/$name').existsSync(), isTrue, reason: name);
+    }
   });
 
   test('the macOS icon swaps both layers under the dark icon style', () {

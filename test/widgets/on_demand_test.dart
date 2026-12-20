@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/plugins/wifi_ssid.dart';
@@ -35,6 +36,29 @@ class _TestLocationPermissions extends LocationPermissions {
 
   @override
   WifiSsidPermission build() => _initial;
+
+  @override
+  Future<void> refresh() async {}
+}
+
+class _TestBackgroundLocationPermissions extends BackgroundLocationPermissions {
+  _TestBackgroundLocationPermissions(this._initial);
+
+  final WifiSsidPermission _initial;
+  int requests = 0;
+
+  @override
+  WifiSsidPermission build() => _initial;
+
+  @override
+  Future<void> refresh() async {}
+
+  @override
+  Future<WifiSsidPermission?> request() async {
+    requests++;
+    state = WifiSsidPermission.granted;
+    return state;
+  }
 }
 
 class _TestBatteryOptimizationIgnored extends BatteryOptimizationIgnored {
@@ -64,11 +88,13 @@ void main() {
     WidgetTester tester, {
     List<String> ssids = const [],
     WifiSsidPermission permission = WifiSsidPermission.denied,
+    WifiSsidPermission backgroundPermission = WifiSsidPermission.denied,
     bool batteryIgnored = false,
     bool isAndroid = false,
     bool isMacOS = false,
     bool isWindows = false,
     bool isStart = false,
+    int version = 0,
     Locale? locale,
     Size size = const Size(1400, 1000),
   }) async {
@@ -83,10 +109,14 @@ void main() {
         locationPermissionsProvider.overrideWith(
           () => _TestLocationPermissions(permission),
         ),
+        backgroundLocationPermissionsProvider.overrideWith(
+          () => _TestBackgroundLocationPermissions(backgroundPermission),
+        ),
         batteryOptimizationIgnoredProvider.overrideWith(
           () => _TestBatteryOptimizationIgnored(batteryIgnored),
         ),
         isStartProvider.overrideWithValue(isStart),
+        versionProvider.overrideWithBuild((_, _) => version),
       ],
     );
     addTearDown(container.dispose);
@@ -280,6 +310,64 @@ void main() {
 
     expect(find.text('Ignore battery optimization'), findsOneWidget);
     expect(find.text('Location permission'), findsOneWidget);
+    expect(
+      find.text(currentAppLocalizations.backgroundLocationPermission),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Android hides background location prerequisite below API 29', (
+    tester,
+  ) async {
+    await pumpView(tester, isAndroid: true, version: 28);
+
+    expect(find.text('Ignore battery optimization'), findsOneWidget);
+    expect(find.text('Location permission'), findsOneWidget);
+    expect(
+      find.text(currentAppLocalizations.backgroundLocationPermission),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the background prerequisite reflects its permission', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      isAndroid: true,
+      backgroundPermission: WifiSsidPermission.granted,
+    );
+    final item = find.ancestor(
+      of: find.text(currentAppLocalizations.backgroundLocationPermission),
+      matching: find.byType(DecorationListItem),
+    );
+
+    expect(
+      find.descendant(of: item, matching: find.bySemanticsLabel('Authorized')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('authorizing background location asks once', (tester) async {
+    await pumpView(tester, isAndroid: true);
+    final item = find.ancestor(
+      of: find.text(currentAppLocalizations.backgroundLocationPermission),
+      matching: find.byType(DecorationListItem),
+    );
+
+    await tester.tap(
+      find.descendant(of: item, matching: find.text('Tap to authorize')),
+    );
+    await tester.pumpAndSettle();
+
+    final notifier =
+        container.read(backgroundLocationPermissionsProvider.notifier)
+            as _TestBackgroundLocationPermissions;
+    expect(notifier.requests, 1);
+    expect(
+      find.descendant(of: item, matching: find.bySemanticsLabel('Authorized')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('authorizing the battery item asks and shows the answer', (

@@ -42,9 +42,65 @@ final class LocationPermissionsProvider
 }
 
 String _$locationPermissionsHash() =>
-    r'e6e5d8a46af321983b65e81759facb07eee5f94c';
+    r'4066981ab050e8aa1a62de2e34c35bdb29830b8a';
 
 abstract class _$LocationPermissions extends $Notifier<WifiSsidPermission> {
+  WifiSsidPermission build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<WifiSsidPermission, WifiSsidPermission>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<WifiSsidPermission, WifiSsidPermission>,
+              WifiSsidPermission,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(BackgroundLocationPermissions)
+final backgroundLocationPermissionsProvider =
+    BackgroundLocationPermissionsProvider._();
+
+final class BackgroundLocationPermissionsProvider
+    extends
+        $NotifierProvider<BackgroundLocationPermissions, WifiSsidPermission> {
+  BackgroundLocationPermissionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backgroundLocationPermissionsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$backgroundLocationPermissionsHash();
+
+  @$internal
+  @override
+  BackgroundLocationPermissions create() => BackgroundLocationPermissions();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(WifiSsidPermission value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<WifiSsidPermission>(value),
+    );
+  }
+}
+
+String _$backgroundLocationPermissionsHash() =>
+    r'0c61f19857523e4e2468fdb67b8f2799f5fb6283';
+
+abstract class _$BackgroundLocationPermissions
+    extends $Notifier<WifiSsidPermission> {
   WifiSsidPermission build();
   @$mustCallSuper
   @override

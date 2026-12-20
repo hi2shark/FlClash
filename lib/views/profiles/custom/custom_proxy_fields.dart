@@ -29,6 +29,11 @@ const _protocolTerms = {
   ProxyField.mkcpHeader: 'mKCP Header',
   ProxyField.mekyaUrl: 'Mekya URL',
   ProxyField.tls: 'TLS',
+  ProxyField.net: 'Net',
+  ProxyField.morph: 'Morph',
+  ProxyField.grade: 'Morph Grade',
+  ProxyField.udpMode: 'UDP Mode',
+  ProxyField.pin: 'Certificate Pin',
   ProxyField.sni: 'SNI',
   ProxyField.servername: 'SNI',
   ProxyField.alpn: 'ALPN',
@@ -306,6 +311,10 @@ extension CustomProxyFieldPresentation on ProxyField {
       ProxyOptionSection.tls,
     _ when path.first == 'smux' => ProxyOptionSection.connection,
     ProxyField.network ||
+    ProxyField.net ||
+    ProxyField.morph ||
+    ProxyField.grade ||
+    ProxyField.udpMode ||
     ProxyField.flow ||
     ProxyField.wsPath ||
     ProxyField.wsHost ||
@@ -332,6 +341,7 @@ extension CustomProxyFieldPresentation on ProxyField {
     ProxyField.skipCertVerify ||
     ProxyField.disableSni ||
     ProxyField.fingerprint ||
+    ProxyField.pin ||
     ProxyField.certificate ||
     ProxyField.clientPrivateKey ||
     ProxyField.nameCertVerify ||
@@ -349,6 +359,7 @@ extension CustomProxyFieldPresentation on ProxyField {
 
   int get maxLength => switch (this) {
     ProxyField.username => TextInputLimits.userName,
+    ProxyField.password || ProxyField.pin => 64,
     ProxyField.interfaceName || ProxyField.alpn => TextInputLimits.name,
     ProxyField.encryption ||
     ProxyField.echConfig ||

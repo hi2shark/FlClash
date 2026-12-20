@@ -65,6 +65,8 @@ abstract mixin class ServiceListener {
   Future<bool> onServiceStart() async => false;
 
   void onUsageKept() {}
+
+  void onWifiWatchState(WifiWatchState state) {}
 }
 
 class Service {
@@ -173,6 +175,13 @@ class Service {
         case 'usageKept':
           _dispatch('usage report', (listener) => listener.onUsageKept());
           break;
+        case 'wifiWatchState':
+          final state = _decodeWifiWatchState(call.arguments);
+          _dispatch(
+            'Wi-Fi watch report',
+            (listener) => listener.onWifiWatchState(state),
+          );
+          break;
         default:
           throw MissingPluginException();
       }
@@ -271,6 +280,21 @@ class Service {
 
   Future<void> collectUsage() =>
       methodChannel.invokeMethod<void>('collectUsage');
+
+  Future<WifiWatchState> getWifiWatchState() async => _decodeWifiWatchState(
+    await methodChannel.invokeMapMethod<String, Object?>('getWifiWatchState'),
+  );
+
+  WifiWatchState _decodeWifiWatchState(Object? payload) {
+    try {
+      final decoded = payload is String ? json.decode(payload) : payload;
+      return WifiWatchState.fromJson(
+        Map<String, Object?>.from(decoded as Map? ?? {}),
+      );
+    } catch (error) {
+      throw FormatException('Invalid Wi-Fi watch state: $error');
+    }
+  }
 
   Future<List<String>> listUsage() async =>
       await methodChannel.invokeListMethod<String>('listUsage') ?? const [];
