@@ -44,7 +44,6 @@ body:
         - Windows arm64 安装版 / installer (setup.exe)
         - Windows arm64 便携版 / portable (zip)
         - macOS Apple 芯片 / Apple silicon (arm64 dmg)
-        - macOS Intel (amd64 dmg)
         - macOS Homebrew
         - Linux amd64 deb
         - Linux amd64 rpm
