@@ -34,7 +34,7 @@ import android.net.VpnService as SystemVpnService
 class VpnService : SystemVpnService(), ManagedService, RunResources {
     private val modules = ServiceModules(this)
     private val runs = ManagedRuns(this)
-    private val wifiPolicy = WifiPolicy(runs) { runOptions }
+    private val wifiPolicy = WifiPolicy(runs, options = { runOptions })
     private val binder = LocalBinder()
 
     @Volatile
