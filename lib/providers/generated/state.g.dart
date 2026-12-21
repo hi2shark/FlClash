@@ -822,7 +822,7 @@ final class SharedStateProvider
   }
 }
 
-String _$sharedStateHash() => r'8b5fd37066dd0f1bca035b590a289fec6f04c183';
+String _$sharedStateHash() => r'16578f44bc8de435b5f746bf3981c89dc79cecb5';
 
 @ProviderFor(vpnRouteAddress)
 final vpnRouteAddressProvider = VpnRouteAddressProvider._();
@@ -863,6 +863,46 @@ final class VpnRouteAddressProvider
 
 String _$vpnRouteAddressHash() => r'7df6ed4cb8206e3f69d62905988a88bf7933e3e5';
 
+@ProviderFor(vpnRouteExcludeAddress)
+final vpnRouteExcludeAddressProvider = VpnRouteExcludeAddressProvider._();
+
+final class VpnRouteExcludeAddressProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<String>>,
+          List<String>,
+          FutureOr<List<String>>
+        >
+    with $FutureModifier<List<String>>, $FutureProvider<List<String>> {
+  VpnRouteExcludeAddressProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'vpnRouteExcludeAddressProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$vpnRouteExcludeAddressHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<String>> create(Ref ref) {
+    return vpnRouteExcludeAddress(ref);
+  }
+}
+
+String _$vpnRouteExcludeAddressHash() =>
+    r'52966aabc58f94209dc8b9f479e94608f5d7bfad';
+
 @ProviderFor(vpnOptions)
 final vpnOptionsProvider = VpnOptionsProvider._();
 
@@ -899,7 +939,7 @@ final class VpnOptionsProvider
   }
 }
 
-String _$vpnOptionsHash() => r'1021cd6ccaabbaff482d611656a6918c414af08f';
+String _$vpnOptionsHash() => r'2f980e9011f73f27c447ee09c00864a9d58dce41';
 
 @ProviderFor(AccessControlState)
 final accessControlStateProvider = AccessControlStateProvider._();
@@ -992,7 +1032,7 @@ final class SuspendProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$suspendHash() => r'9ab9210f4f3c70f63d9858d492a9c09b3fb24bf1';
+String _$suspendHash() => r'84fd24fde691b761b55e87ae6fc236e4304a1075';
 
 /// Keeps a start on screen for [minimumStart] so a fast restart does not flash.
 
@@ -3545,16 +3585,14 @@ final class ProfileFamily extends $Family
   String toString() => r'profileProvider';
 }
 
-/// What a subscription or file profile's own source and script make, read
-/// by the Core: the app's patch comes after and adds no outbound. Null for a
-/// custom profile, whose groups are the app's own.
+/// Null for a custom profile, whose groups are the app's own; the patch adds no
+/// outbound, so the source recipe alone names them.
 
 @ProviderFor(sourcePreview)
 final sourcePreviewProvider = SourcePreviewFamily._();
 
-/// What a subscription or file profile's own source and script make, read
-/// by the Core: the app's patch comes after and adds no outbound. Null for a
-/// custom profile, whose groups are the app's own.
+/// Null for a custom profile, whose groups are the app's own; the patch adds no
+/// outbound, so the source recipe alone names them.
 
 final class SourcePreviewProvider
     extends
@@ -3564,9 +3602,8 @@ final class SourcePreviewProvider
           FutureOr<ProfilePreview?>
         >
     with $FutureModifier<ProfilePreview?>, $FutureProvider<ProfilePreview?> {
-  /// What a subscription or file profile's own source and script make, read
-  /// by the Core: the app's patch comes after and adds no outbound. Null for a
-  /// custom profile, whose groups are the app's own.
+  /// Null for a custom profile, whose groups are the app's own; the patch adds no
+  /// outbound, so the source recipe alone names them.
   SourcePreviewProvider._({
     required SourcePreviewFamily super.from,
     required int super.argument,
@@ -3613,9 +3650,8 @@ final class SourcePreviewProvider
 
 String _$sourcePreviewHash() => r'870071396b88e424e5015ec06b30a78daa77aa4f';
 
-/// What a subscription or file profile's own source and script make, read
-/// by the Core: the app's patch comes after and adds no outbound. Null for a
-/// custom profile, whose groups are the app's own.
+/// Null for a custom profile, whose groups are the app's own; the patch adds no
+/// outbound, so the source recipe alone names them.
 
 final class SourcePreviewFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ProfilePreview?>, int> {
@@ -3628,9 +3664,8 @@ final class SourcePreviewFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What a subscription or file profile's own source and script make, read
-  /// by the Core: the app's patch comes after and adds no outbound. Null for a
-  /// custom profile, whose groups are the app's own.
+  /// Null for a custom profile, whose groups are the app's own; the patch adds no
+  /// outbound, so the source recipe alone names them.
 
   SourcePreviewProvider call(int profileId) =>
       SourcePreviewProvider._(argument: profileId, from: this);

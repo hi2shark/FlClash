@@ -414,10 +414,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sendFromPhonePermissionDenied =>
-      '从手机接收链接需要「附近的设备」权限，FlClash 才能访问局域网。请在应用设置中开启。';
+      '从手机接收链接需要「附近的设备」权限，HI2NW 才能访问局域网。请在应用设置中开启。';
 
   @override
-  String get sendFromPhonePageTitle => '把链接发送到 FlClash';
+  String get sendFromPhonePageTitle => '把链接发送到 HI2NW';
 
   @override
   String get sendFromPhonePageHint => '订阅链接或代理分享链接';
@@ -432,7 +432,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sendFromPhoneConfirmTitle => '导入手机发来的链接？';
 
   @override
-  String get shareQrcodeTip => '在另一台设备上用 FlClash 扫码即可导入此配置。';
+  String get shareQrcodeTip => '在另一台设备上用 HI2NW 扫码即可导入此配置。';
 
   @override
   String get qrcodeTooLongTip => '链接过长，无法生成二维码，请改用“复制链接”。';
@@ -1338,7 +1338,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      '在使用 FlClash（以下简称“本软件”）前，请仔细阅读并充分理解本声明。点击“同意”表示你已阅读并理解以下内容；如不想继续，可点击“退出”。';
+      '在使用 HI2NW（以下简称“本软件”）前，请仔细阅读并充分理解本声明的全部内容。点击“同意”即表示你已阅读、理解并接受以下全部条款；如不同意，请点击“退出”并停止使用本软件。';
 
   @override
   String get disclaimerSoftwareTitle => '软件性质';
@@ -1412,27 +1412,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       '本声明是对软件性质、风险与责任的说明，不是 GPL-3.0 之外的附加条款，也不限制该协议授予你的运行、复制、修改和分发等任何权利；两者不一致时，以 GPL-3.0 为准。';
-
-  @override
-  String get disclaimerRestateTitle => '复述声明';
-
-  @override
-  String get disclaimerRestateTip => '为确认你已知悉，请在下方输入框中完整复述以下声明：';
-
-  @override
-  String get disclaimerRestateHint => '在此输入上述声明';
-
-  @override
-  String get disclaimerRestateMismatch => '与声明内容不一致';
-
-  @override
-  String get disclaimerAcknowledgeTitle => '确认声明';
-
-  @override
-  String get disclaimerAcknowledgeTip => '为确认你已知悉，请阅读以下声明并勾选下方选项：';
-
-  @override
-  String get disclaimerAcknowledgeLabel => '我已阅读并理解此声明';
 
   @override
   String get agree => '同意';
@@ -2415,7 +2394,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get inputProxyGroupName => '输入策略组名称';
 
   @override
-  String get helperCorruptTip => 'Helper 服务不可用，无法启用 TUN 模式，请重新安装 FlClash。';
+  String get helperCorruptTip => 'Helper 服务不可用，无法启用 TUN 模式，请重新安装 HI2NW。';
 
   @override
   String get helperInsecureDirTip =>
@@ -2429,12 +2408,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows 拒绝运行 FlClashCore.exe（错误 $code）。智能应用控制、AppLocker 等应用控制策略会拦截未签名程序，请在该策略中放行 FlClash 或关闭策略后重试。';
+    return 'Windows 拒绝运行 FlClashCore.exe（错误 $code）。智能应用控制、AppLocker 等应用控制策略会拦截未签名程序，请在该策略中放行 HI2NW 或关闭策略后重试。';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows 智能应用控制拦截了未签名的 FlClashCore.exe。请打开 Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置，选择「关闭」后重新启动 FlClash。智能应用控制关闭后无法再开启，除非重装 Windows。';
+      'Windows 智能应用控制拦截了未签名的 FlClashCore.exe。请打开 Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置，选择「关闭」后重新启动 HI2NW。智能应用控制关闭后无法再开启，除非重装 Windows。';
 
   @override
   String get hideFromList => '从列表中隐藏';
@@ -3269,7 +3248,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get initFailedTip =>
-      'FlClash 启动时出错，无法继续运行。可以复制错误详情用于反馈；如果问题反复出现，清除数据后通常可以重新启动。';
+      'HI2NW 启动时出错，无法继续运行。可以复制错误详情用于反馈；如果问题反复出现，清除数据后通常可以重新启动。';
 
   @override
   String get errorDetails => '错误详情';
@@ -5115,6 +5094,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mitmTrustUnknown => '状态未知';
 
   @override
+  String get appIcon => '应用图标';
+
+  @override
+  String get acceptDns => '接受 DNS';
+
+  @override
+  String get addLocalProxy => '添加本地节点';
+
+  @override
+  String get addLocalRule => '添加本地规则';
+
+  @override
+  String get advancedSettings => '高级设置';
+
+  @override
+  String get alpn => 'ALPN';
+
+  @override
+  String get anytls => 'AnyTLS';
+
+  @override
+  String get cannotSaveLocalMixin => '无法保存本地节点混入配置';
+
+  @override
   String get certificate => '证书';
 
   @override
@@ -5125,4 +5128,495 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get customTable => '自定义表';
+
+  @override
+  String get customTables => '自定义表列表';
+
+  @override
+  String get cwnd => 'CWND';
+
+  @override
+  String get dhcp => 'DHCP';
+
+  @override
+  String get disableKcpInput => '禁用 KCP 输入';
+
+  @override
+  String get disableP2p => '禁用 P2P';
+
+  @override
+  String get disableQuicInput => '禁用 QUIC 输入';
+
+  @override
+  String get down => '下行';
+
+  @override
+  String get earlyDataHeaderName => 'Early Data Header';
+
+  @override
+  String get easytier => 'EasyTier';
+
+  @override
+  String get ech => 'ECH';
+
+  @override
+  String get echConfig => 'ECH 配置';
+
+  @override
+  String get echQueryServerName => 'ECH 查询服务器名称';
+
+  @override
+  String get editLocalProxy => '编辑本地节点';
+
+  @override
+  String get editLocalRule => '编辑本地规则';
+
+  @override
+  String get enableEncryption => '启用加密';
+
+  @override
+  String get enableExitNode => '作为出口节点';
+
+  @override
+  String get enableHealthCheck => '启用健康检查';
+
+  @override
+  String get enableKcpProxy => '启用 KCP 代理';
+
+  @override
+  String get enableLocalProxyMixin => '启用本地节点混入';
+
+  @override
+  String get enablePureDownlink => '纯下行';
+
+  @override
+  String get enableQuicProxy => '启用 QUIC 代理';
+
+  @override
+  String get enabledNodes => '已启用节点';
+
+  @override
+  String get encryptionAlgorithm => '加密算法';
+
+  @override
+  String get fingerprint => '指纹';
+
+  @override
+  String get flow => '流控';
+
+  @override
+  String get grpcServiceName => 'gRPC Service Name';
+
+  @override
+  String get grpcUserAgent => 'gRPC User Agent';
+
+  @override
+  String get healthCheckInterval => '间隔（秒）';
+
+  @override
+  String get healthCheckTimeout => '超时（毫秒）';
+
+  @override
+  String get healthCheckUrl => '检测 URL';
+
+  @override
+  String get httpMask => 'HTTP 伪装';
+
+  @override
+  String get httpMaskHost => 'HTTP 伪装主机';
+
+  @override
+  String get httpMaskMode => 'HTTP 伪装模式';
+
+  @override
+  String get httpMethod => 'HTTP Method';
+
+  @override
+  String get hysteria2 => 'Hysteria2';
+
+  @override
+  String get importAvailableNodes => '导入可用节点';
+
+  @override
+  String get incompleteSupport => '不完整支持';
+
+  @override
+  String get instanceName => '实例名称';
+
+  @override
+  String get latencyFirst => '延迟优先';
+
+  @override
+  String get listeners => '监听地址';
+
+  @override
+  String get localFile => '本地文件';
+
+  @override
+  String get localMixinDesc => '把你手动添加的零碎节点混入当前订阅，不影响订阅更新。';
+
+  @override
+  String get localMixinDisabled => '未启用';
+
+  @override
+  String get localMixinEnabled => '状态：已启用';
+
+  @override
+  String localMixinMissingGroups(String groups) {
+    return '目标策略组 $groups 已不存在，请重新选择。';
+  }
+
+  @override
+  String localMixinStatus(int total, int enabled, String groups) {
+    return '$total 个节点 · $enabled 个启用 · 混入策略组：$groups';
+  }
+
+  @override
+  String get localNodes => '本地节点';
+
+  @override
+  String get localPrivateKey => '本机私钥';
+
+  @override
+  String get localProxyAnyTlsPasswordEmpty => 'AnyTLS 密码不能为空';
+
+  @override
+  String localProxyCount(int total, int enabled) {
+    return '$total 个节点 · $enabled 个启用';
+  }
+
+  @override
+  String get localProxyEasyTierAdvancedInvalid => 'MTU 和路由标记必须是整数';
+
+  @override
+  String get localProxyEasyTierKeyPairRequired => '本机私钥和公钥必须同时填写';
+
+  @override
+  String get localProxyHealthCheckInvalid => '健康检查设置无效';
+
+  @override
+  String get localProxyIpv4CidrInvalid =>
+      'Overlay IPv4 必须是 CIDR，例如 10.144.0.1/24';
+
+  @override
+  String get localProxyMixin => '本地节点混入';
+
+  @override
+  String get localProxyNameEmpty => '节点名称不能为空';
+
+  @override
+  String get localProxyNetworkNameEmpty => '网络名称不能为空';
+
+  @override
+  String get localProxyNowhereCongestionInvalid =>
+      'Nowhere 3 拥塞控制器必须为空、bbr、cubic 或 reno';
+
+  @override
+  String get localProxyNowhereInvalid => 'Nowhere 3 链接或节点无效；请检查密钥、PIN 和传输选项';
+
+  @override
+  String get localProxyNowhereKeyInvalidNw3 => 'Nowhere 3 密钥必须恰好为 32 个小写十六进制字符';
+
+  @override
+  String get localProxyNowhereNw2Unsupported =>
+      '不支持 Nowhere 2 链接；请使用 Nowhere 3 链接';
+
+  @override
+  String get localProxyNowherePinInvalid =>
+      'Nowhere 3 PIN 必须为空、none 或恰好 64 个小写十六进制字符';
+
+  @override
+  String get localProxyPasswordEmpty => '密码不能为空';
+
+  @override
+  String get localProxyPeersRequired => '未配置监听时至少需要一个入口节点';
+
+  @override
+  String get localProxyPortInvalid => '端口必须是 1-65535';
+
+  @override
+  String get localProxyProtocolReimportOnly => '该协议仅支持重新导入，不支持手动编辑';
+
+  @override
+  String get localProxyReloadFailed => '本地节点重载失败，已回滚更改';
+
+  @override
+  String get localProxyServerEmpty => '服务器地址不能为空';
+
+  @override
+  String get localProxySsAuthEmpty => 'Shadowsocks 加密方式和密码不能为空';
+
+  @override
+  String get localProxySshAuthEmpty => 'SSH 密码或私钥至少填写一项';
+
+  @override
+  String get localProxySshPassphraseWithoutKey => '使用私钥口令时必须提供私钥';
+
+  @override
+  String get localProxySudokuKeyEmpty => 'Sudoku 密钥不能为空';
+
+  @override
+  String get localProxyTlsKeyPairRequired => '证书和私钥必须同时提供';
+
+  @override
+  String get localProxyUsernameEmpty => '用户名不能为空';
+
+  @override
+  String get localProxyUuidEmpty => 'VLESS UUID 不能为空';
+
+  @override
+  String get localPublicKey => '本机公钥';
+
+  @override
+  String localRuleCount(int total, int enabled) {
+    return '$total 条规则 · $enabled 条启用';
+  }
+
+  @override
+  String get localRuleMixin => '本地规则混入';
+
+  @override
+  String localRuleMixinStatus(int total, int enabled, int skipped) {
+    return '$total 条规则 · $enabled 条启用 · 当前订阅跳过 $skipped 条';
+  }
+
+  @override
+  String get localRuleNodesNeedMixin => '指向本地节点的规则需要先启用本地节点混入。';
+
+  @override
+  String get localRuleReloadFailed => '本地规则重载失败，已回滚更改';
+
+  @override
+  String get localRules => '本地规则';
+
+  @override
+  String get localRulesDesc => '把你在本地编辑的分流规则混入当前订阅，不影响订阅更新。';
+
+  @override
+  String get manageLocalNodes => '管理本地节点';
+
+  @override
+  String get manageLocalRules => '管理本地规则';
+
+  @override
+  String get mappedListeners => '映射监听地址';
+
+  @override
+  String get maxEarlyData => 'Max Early Data';
+
+  @override
+  String get minIdleSession => '最小空闲会话';
+
+  @override
+  String get mixinSettings => '混入设置';
+
+  @override
+  String get morph => 'Morph';
+
+  @override
+  String get morphGrade => 'Morph 伪装等级';
+
+  @override
+  String get mtu => 'MTU';
+
+  @override
+  String get multiplex => '多路复用';
+
+  @override
+  String get noListener => '禁用监听';
+
+  @override
+  String get noLocalProxy => '暂无本地节点';
+
+  @override
+  String get noLocalRule => '暂无本地规则';
+
+  @override
+  String get noLocalRuleGroups => '当前订阅暂无策略组';
+
+  @override
+  String get noProxyGroups => '当前配置暂无策略组';
+
+  @override
+  String get noneOption => '无';
+
+  @override
+  String get nowhere => 'Nowhere';
+
+  @override
+  String get nowhereShareKey => '分享密钥 (shared key)';
+
+  @override
+  String get overlayIpv4 => 'Overlay IPv4';
+
+  @override
+  String get paddingMax => '最大填充';
+
+  @override
+  String get paddingMin => '最小填充';
+
+  @override
+  String get parse => '解析';
+
+  @override
+  String get parseFailed => '解析失败';
+
+  @override
+  String parseResult(int valid, int invalid) {
+    return '检测到 $valid 个可用节点，$invalid 个失败';
+  }
+
+  @override
+  String get pasteNodeLinkHint => '每行一个节点链接';
+
+  @override
+  String get pasteShareLink => '粘贴分享链接';
+
+  @override
+  String get pathRoot => '路径根';
+
+  @override
+  String get pin => '证书 Pin';
+
+  @override
+  String get privateMode => '隐私模式';
+
+  @override
+  String get protocolAuth => '协议认证';
+
+  @override
+  String get providerInfo => 'Provider';
+
+  @override
+  String get providerName => 'Provider 名称';
+
+  @override
+  String get providerType => 'Provider 类型';
+
+  @override
+  String get proxy => '节点';
+
+  @override
+  String get proxyNetworks => '代理网段';
+
+  @override
+  String get reality => 'Reality';
+
+  @override
+  String get realityPublicKey => 'Public Key';
+
+  @override
+  String get realityShortId => 'Short ID';
+
+  @override
+  String get reason => '原因';
+
+  @override
+  String get ruleAction => '规则动作';
+
+  @override
+  String get saveAndReload => '保存并重载';
+
+  @override
+  String get scanQrcode => '扫描二维码';
+
+  @override
+  String get searchLocalProxy => '搜索名称 / 协议 / 服务器';
+
+  @override
+  String get secureMode => '安全模式';
+
+  @override
+  String get security => '安全';
+
+  @override
+  String get selectProtocol => '选择协议';
+
+  @override
+  String get selectTargetGroups => '选择要混入的策略组';
+
+  @override
+  String get servername => '服务器名称';
+
+  @override
+  String get sni => 'SNI';
+
+  @override
+  String get socks5 => 'SOCKS5';
+
+  @override
+  String get ss => 'Shadowsocks';
+
+  @override
+  String get ssh => 'SSH';
+
+  @override
+  String get stateDir => '状态目录';
+
+  @override
+  String get sudoku => 'Sudoku';
+
+  @override
+  String get sudokuKey => 'Sudoku 密钥';
+
+  @override
+  String get supportX25519Mlkem768 => 'Support X25519MLKEM768';
+
+  @override
+  String get supportedProtocols => '支持协议';
+
+  @override
+  String get tableType => '表类型';
+
+  @override
+  String get tldDnsZone => 'MagicDNS 区域';
+
+  @override
+  String get tls => 'TLS';
+
+  @override
+  String get transportSettings => '传输设置';
+
+  @override
+  String get trojan => 'Trojan';
+
+  @override
+  String get udp => 'UDP';
+
+  @override
+  String get udpMode => 'UDP 模式';
+
+  @override
+  String get up => '上行';
+
+  @override
+  String get uuid => 'UUID';
+
+  @override
+  String get vless => 'VLESS';
+
+  @override
+  String get wsHost => 'Host';
+
+  @override
+  String get wsPath => '路径';
+
+  @override
+  String get xhttpAdvanced => 'XHTTP 高级';
+
+  @override
+  String get xhttpMode => 'XHTTP Mode';
+
+  @override
+  String get localProxyNowhereAdvancedInvalid => 'Nowhere 3 整数选项必须为非负数';
+
+  @override
+  String get backgroundLocationPermission => '后台位置权限';
+
+  @override
+  String get backgroundLocationPermissionDesc =>
+      '应用处于后台时获取 Wi-Fi 名称，确保按需运行能够正常触发。';
 }

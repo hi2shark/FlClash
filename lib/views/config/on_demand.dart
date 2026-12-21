@@ -35,6 +35,16 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
 
   bool get _needsLocationPermission => _isAndroid || _isMacOS || _isWindows;
 
+  @override
+  void initState() {
+    super.initState();
+    if (_isAndroid) {
+      unawaited(
+        ref.read(backgroundLocationPermissionsProvider.notifier).refresh(),
+      );
+    }
+  }
+
   void _handlePermanentlyDeniedLocationPermission() {
     if (_isMacOS) {
       final appLocalizations = context.appLocalizations;
@@ -42,7 +52,7 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
         title: appLocalizations.locationPermissionRequired,
         message: TextSpan(
           style: AppTextStyle.subheadline.of(context),
-          text: appLocalizations.locationPermissionGuide(appName),
+          text: appLocalizations.locationPermissionGuide(appDisplayName),
         ),
       );
     } else if (_isAndroid) {
@@ -94,6 +104,45 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
         return;
       case WifiSsidPermission.permanentlyDenied:
         _handlePermanentlyDeniedLocationPermission();
+        return;
+      case WifiSsidPermission.denied:
+        await _promptLocationSettings();
+    }
+  }
+
+  Future<void> _handleRequestBackgroundLocationPermission() async {
+    final permission = ref.read(backgroundLocationPermissionsProvider);
+    if (permission == WifiSsidPermission.granted) {
+      return;
+    }
+    if (permission == WifiSsidPermission.permanentlyDenied) {
+      unawaited(ref.read(systemActionProvider.notifier).openAppSettings());
+      return;
+    }
+    final WifiSsidPermission? res;
+    try {
+      res = await ref
+          .read(backgroundLocationPermissionsProvider.notifier)
+          .request();
+    } on PlatformException catch (e) {
+      commonPrint.log(
+        'requestBackgroundPermission error $e',
+        logLevel: LogLevel.warning,
+      );
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    unawaited(ref.read(locationPermissionsProvider.notifier).refresh());
+    if (res == null) {
+      return;
+    }
+    switch (res) {
+      case WifiSsidPermission.granted:
+        return;
+      case WifiSsidPermission.permanentlyDenied:
+        unawaited(ref.read(systemActionProvider.notifier).openAppSettings());
         return;
       case WifiSsidPermission.denied:
         await _promptLocationSettings();
@@ -291,17 +340,38 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     );
   }
 
+  Widget _buildBackgroundLocationPermissionItem() {
+    final appLocalizations = context.appLocalizations;
+    final granted = ref.watch(
+      backgroundLocationPermissionsProvider.select(
+        (state) => state == WifiSsidPermission.granted,
+      ),
+    );
+    return _buildPrerequisiteItem(
+      title: appLocalizations.backgroundLocationPermission,
+      action: _buildAuthorizeButton(
+        authorized: granted,
+        onPressed: _handleRequestBackgroundLocationPermission,
+      ),
+    );
+  }
+
   Widget _buildPrerequisites() {
     final appLocalizations = context.appLocalizations;
+    final sdkInt = ref.watch(versionProvider);
+    final needsBackgroundLocation = _isAndroid && (sdkInt == 0 || sdkInt >= 29);
     return generateSection(
       title: appLocalizations.prerequisites,
       items: [
         if (_isAndroid) _buildBatteryOptimizationItem(),
         if (_needsLocationPermission) _buildLocationPermissionItem(),
+        if (needsBackgroundLocation) _buildBackgroundLocationPermissionItem(),
       ],
-      footer: _needsLocationPermission
-          ? appLocalizations.locationPermissionDesc
-          : null,
+      footer: [
+        if (_needsLocationPermission) appLocalizations.locationPermissionDesc,
+        if (needsBackgroundLocation)
+          appLocalizations.backgroundLocationPermissionDesc,
+      ].join('\n'),
     );
   }
 

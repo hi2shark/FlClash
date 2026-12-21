@@ -34,6 +34,7 @@ List<CustomIssue> customProxyIssues(
     else if (groupNames.contains(name) ||
         proxies.any((item) => item.id != proxy.id && item.name == name))
       CustomIssue.duplicateName(name),
+    ...proxy.nowhereIssues,
     if (coreError != null) CustomIssue.coreRejected(coreError),
   ];
 }

@@ -519,6 +519,7 @@ class ProfilesAction extends _$ProfilesAction {
     for (final path in [
       await appPath.getProfilePath('$profileId'),
       await appPath.getProfileSourcePath('$profileId'),
+      await appPath.getProfileSourcePath('${profileId}_local'),
     ]) {
       final file = File(path);
       if (await file.exists()) {

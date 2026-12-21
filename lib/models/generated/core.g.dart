@@ -491,6 +491,7 @@ _VpnOptions _$VpnOptionsFromJson(Map<String, dynamic> json) => _VpnOptions(
   enable: json['enable'] as bool,
   port: (json['port'] as num).toInt(),
   ipv6: json['ipv6'] as bool,
+  dnsEnable: json['dnsEnable'] as bool? ?? false,
   dnsHijacking: json['dnsHijacking'] as bool,
   inet4Address: json['inet4Address'] as String? ?? '',
   inet6Address: json['inet6Address'] as String? ?? '',
@@ -505,6 +506,11 @@ _VpnOptions _$VpnOptionsFromJson(Map<String, dynamic> json) => _VpnOptions(
   routeAddress:
       (json['routes'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
+  routeExcludeAddress:
+      (json['routeExcludeAddress'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
   mtu: (json['mtu'] as num?)?.toInt() ?? 0,
   congestionController: json['congestionController'] as String? ?? '',
 );
@@ -514,6 +520,7 @@ Map<String, dynamic> _$VpnOptionsToJson(_VpnOptions instance) =>
       'enable': instance.enable,
       'port': instance.port,
       'ipv6': instance.ipv6,
+      'dnsEnable': instance.dnsEnable,
       'dnsHijacking': instance.dnsHijacking,
       'inet4Address': instance.inet4Address,
       'inet6Address': instance.inet6Address,
@@ -522,6 +529,7 @@ Map<String, dynamic> _$VpnOptionsToJson(_VpnOptions instance) =>
       'systemProxy': instance.systemProxy,
       'bypassDomain': instance.bypassDomain,
       'routes': instance.routeAddress,
+      'routeExcludeAddress': instance.routeExcludeAddress,
       'mtu': instance.mtu,
       'congestionController': instance.congestionController,
     };

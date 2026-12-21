@@ -6,6 +6,7 @@ import 'package:fl_clash/plugins/wifi_ssid.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/on_demand.dart';
+import 'package:fl_clash/providers/wifi_watch.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -301,6 +302,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(seen, [_wifi, _offWifi]);
+  });
+
+  testWidgets('native Wi-Fi ownership skips duplicate Dart SSID reads', (
+    tester,
+  ) async {
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [nativeWifiWatchProvider.overrideWithValue(true)],
+    );
+    globalState.container = container;
+    var reads = 0;
+    await pumpManager(
+      tester,
+      readSsid: () async {
+        reads++;
+        return 'Home';
+      },
+    );
+
+    connectivity.add(_wifi);
+    await tester.pumpAndSettle();
+
+    expect(reads, 0);
+    expect(currentSsid(), isNull);
   });
 
   testWidgets('a read that resolves after disposal is dropped', (tester) async {

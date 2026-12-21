@@ -56,22 +56,20 @@ void main() {
       container.dispose();
     });
 
-    test('asks for the permission once a network is excluded', () async {
-      answer(
-        (call) async => switch (call.method) {
-          'checkPermission' => 1,
-          _ => 0,
-        },
-      );
+    test(
+      'refresh checks permission state without silently prompting',
+      () async {
+        answer((_) async => 1);
 
-      await notifier().refresh();
+        await notifier().refresh();
 
-      expect(calls, ['checkPermission', 'requestPermission']);
-      expect(
-        container.read(locationPermissionsProvider),
-        WifiSsidPermission.granted,
-      );
-    });
+        expect(calls, ['checkPermission']);
+        expect(
+          container.read(locationPermissionsProvider),
+          WifiSsidPermission.denied,
+        );
+      },
+    );
 
     test('a Developer build neither checks nor requests location', () async {
       container.dispose();
@@ -92,54 +90,16 @@ void main() {
       );
     });
 
-    test('nothing is asked while no network is excluded', () async {
-      container.dispose();
-      container = excluding(const []);
-      answer((_) async => 1);
+    test('refresh updates state when location permission is granted', () async {
+      answer((_) async => 0);
 
       await notifier().refresh();
 
       expect(calls, ['checkPermission']);
-    });
-
-    test('auto-requests at most once per session while denied', () async {
-      answer((_) async => 1);
-
-      await notifier().refresh();
-      await notifier().refresh();
-
-      expect(calls.where((call) => call == 'requestPermission').length, 1);
-    });
-
-    test('an empty excluded list re-arms the auto-request', () async {
-      container.dispose();
-      container = ProviderContainer();
-      answer((_) async => 1);
-
-      await notifier().refresh();
-      container.read(excludeSSIDsProvider.notifier).value = const ['Office'];
-      await notifier().refresh();
-      await notifier().refresh();
-      container.read(excludeSSIDsProvider.notifier).value = const [];
-      await notifier().refresh();
-      container.read(excludeSSIDsProvider.notifier).value = const ['Office'];
-      await notifier().refresh();
-
-      expect(calls.where((call) => call == 'requestPermission').length, 2);
-    });
-
-    test('a failed auto-request is retried on the next refresh', () async {
-      answer((call) async {
-        if (call.method == 'requestPermission') {
-          throw PlatformException(code: 'IN_PROGRESS');
-        }
-        return 1;
-      });
-
-      await expectLater(notifier().refresh(), completes);
-      await notifier().refresh();
-
-      expect(calls.where((call) => call == 'requestPermission').length, 2);
+      expect(
+        container.read(locationPermissionsProvider),
+        WifiSsidPermission.granted,
+      );
     });
 
     test('a check keeps a permanent denial until it sees the grant', () async {
@@ -180,6 +140,108 @@ void main() {
       expect(await first, WifiSsidPermission.granted);
       expect(calls, ['requestPermission']);
     });
+  });
+
+  group('background location permission', () {
+    const channel = MethodChannel('$packageName/wifi_ssid');
+    late ProviderContainer container;
+    late List<String> calls;
+
+    void answer(Future<Object?> Function(MethodCall call) handler) {
+      messenger.setMockMethodCallHandler(channel, (call) {
+        calls.add(call.method);
+        return handler(call);
+      });
+    }
+
+    BackgroundLocationPermissions notifier() {
+      return container.read(backgroundLocationPermissionsProvider.notifier);
+    }
+
+    setUp(() {
+      calls = [];
+      container = ProviderContainer();
+    });
+
+    tearDown(() {
+      messenger.setMockMethodCallHandler(channel, null);
+      container.dispose();
+    });
+
+    test('refresh checks without prompting and follows a grant', () async {
+      var checked = 1;
+      answer((_) async => checked);
+
+      await notifier().refresh();
+      expect(calls, ['checkBackgroundPermission']);
+      expect(
+        container.read(backgroundLocationPermissionsProvider),
+        WifiSsidPermission.denied,
+      );
+
+      checked = 0;
+      await notifier().refresh();
+      expect(
+        container.read(backgroundLocationPermissionsProvider),
+        WifiSsidPermission.granted,
+      );
+      expect(calls, ['checkBackgroundPermission', 'checkBackgroundPermission']);
+    });
+
+    test(
+      'a Developer build neither checks nor requests background location',
+      () async {
+        container.dispose();
+        container = ProviderContainer(
+          overrides: [isDeveloperBuildProvider.overrideWithValue(true)],
+        );
+        answer((_) async => 0);
+
+        await notifier().refresh();
+        await notifier().request();
+
+        expect(calls, isEmpty);
+        expect(
+          container.read(backgroundLocationPermissionsProvider),
+          WifiSsidPermission.denied,
+        );
+      },
+    );
+
+    test(
+      'keeps a permanent denial until granted and deduplicates requests',
+      () async {
+        var checked = 1;
+        final prompt = Completer<Object?>();
+        answer(
+          (call) => switch (call.method) {
+            'requestBackgroundPermission' => prompt.future,
+            _ => Future<Object?>.value(checked),
+          },
+        );
+        final background = notifier();
+
+        final first = background.request();
+        final second = await background.request();
+        prompt.complete(2);
+
+        expect(second, isNull);
+        expect(await first, WifiSsidPermission.permanentlyDenied);
+
+        await background.refresh();
+        expect(
+          container.read(backgroundLocationPermissionsProvider),
+          WifiSsidPermission.permanentlyDenied,
+        );
+
+        checked = 0;
+        await background.refresh();
+        expect(
+          container.read(backgroundLocationPermissionsProvider),
+          WifiSsidPermission.granted,
+        );
+      },
+    );
   });
 
   group('battery optimization', () {

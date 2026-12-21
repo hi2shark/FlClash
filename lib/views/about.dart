@@ -212,7 +212,7 @@ class AboutView extends ConsumerWidget {
   }
 }
 
-class _AboutHero extends StatelessWidget {
+class _AboutHero extends ConsumerWidget {
   final VoidCallback onCheckUpdate;
   final VoidCallback onEnterDeveloperMode;
 
@@ -222,36 +222,36 @@ class _AboutHero extends StatelessWidget {
   });
 
   static const _logoSize = 96.0;
-  static const _logoInset = 14.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = context.colorScheme;
     final appLocalizations = context.appLocalizations;
+    final appIconMode = ref.watch(
+      themeSettingProvider.select((state) => state.appIconMode),
+    );
+    final useDarkIcon = switch (appIconMode) {
+      AppIconMode.dark => true,
+      AppIconMode.light => false,
+      AppIconMode.auto => colorScheme.brightness == Brightness.dark,
+    };
     return Padding(
       padding: context.listInsets.page(top: infoSectionSpacing),
       child: Column(
         children: [
           _DeveloperModeDetector(
             onEnterDeveloperMode: onEnterDeveloperMode,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: context.raisedSurfaceLevel.colorOf(colorScheme),
-                shape: AppShape.all(AppCorner.fit(_logoSize)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(_logoInset),
-                child: Image.asset(
-                  'assets/images/icon.png',
-                  width: _logoSize - _logoInset * 2,
-                  height: _logoSize - _logoInset * 2,
-                ),
-              ),
+            child: Image.asset(
+              useDarkIcon
+                  ? 'assets/images/icon_dark.png'
+                  : 'assets/images/icon_light.png',
+              width: _logoSize,
+              height: _logoSize,
             ),
           ),
           const SizedBox(height: 20),
           Text(
-            appName,
+            appDisplayName,
             style: AppTextStyle.title2.of(context, emphasized: true),
           ),
           const SizedBox(height: 10),

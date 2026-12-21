@@ -132,10 +132,14 @@ List<String> shakeOrphanFiles({
       (baseName) => ids.contains(int.tryParse(baseName));
 
   scanDirectory(Directory(profilesDirPath), isLiveId(profileIds));
-  scanDirectory(
-    Directory(join(profilesDirPath, profileSourcesDirectoryName)),
-    (baseName) => baseName == emptySourceName || isLiveId(profileIds)(baseName),
-  );
+  scanDirectory(Directory(join(profilesDirPath, profileSourcesDirectoryName)), (
+    baseName,
+  ) {
+    final name = baseName.endsWith('_local')
+        ? baseName.substring(0, baseName.length - '_local'.length)
+        : baseName;
+    return name == emptySourceName || isLiveId(profileIds)(name);
+  });
   scanDirectory(
     Directory(providersDirPath),
     isLiveId(profileIds),

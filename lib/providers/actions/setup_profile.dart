@@ -1,13 +1,20 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/local_proxies/services/local_proxy_config_injector.dart';
+import 'package:fl_clash/local_proxies/services/local_proxy_provider_generator.dart';
+import 'package:fl_clash/local_proxies/services/local_proxy_store.dart';
+import 'package:fl_clash/local_rules/services/local_rule_config_injector.dart';
+import 'package:fl_clash/local_rules/services/local_rule_store.dart';
 import 'package:fl_clash/models/custom_profile_issues.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -15,12 +22,28 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 /// preview was refused, which the apply then reports.
 typedef BuiltProfile = ({Recipe recipe, String? digest, ConfigCounts counts});
 
+typedef _LocalProxySourceInput = ({
+  List<int> source,
+  LocalProxyProviderConfig config,
+  List<LocalProxy> proxies,
+});
+
+typedef _LocalProxySourceResult = ({String source, String providerYaml});
+
+typedef _LocalRuleRecipeInput = ({
+  List<int> source,
+  List<LocalRule> rules,
+  bool proxyMixinActive,
+  List<String> localNodeNames,
+});
+
 class SetupProfileBuilder {
   SetupProfileBuilder(this._readRef, this._core);
 
   final Ref Function() _readRef;
   final CoreController Function() _core;
   Future<void> _sourceWrite = Future.value();
+  Future<void> _localSourceWrite = Future.value();
 
   Ref get _ref => _readRef();
 
@@ -53,7 +76,7 @@ class SetupProfileBuilder {
   }) async {
     final profileId = setupState.profileId;
     final type = setupState.profileType;
-    final source = profileId != null && type != ProfileType.custom
+    var source = profileId != null && type != ProfileType.custom
         ? await sourceRecipeOf(
             profileId: profileId,
             type: type,
@@ -63,8 +86,13 @@ class SetupProfileBuilder {
                 _ref.read(profileProvider(profileId))?.scriptId,
           )
         : Recipe(source: await _writeSource(setupState));
-    return source.withPatch(
-      recipePatchOf(
+    source = await _injectLocalProxySource(
+      source,
+      setupState.profileId?.toString() ?? emptySourceName,
+    );
+    final localRules = await _localRulePatch(source);
+    return source.withPatch([
+      ...recipePatchOf(
         PatchInputs(
           patchConfig: inputs.patchConfig,
           overrides: setupState.overrides,
@@ -80,8 +108,72 @@ class SetupProfileBuilder {
           ),
         ),
       ),
-      hostEffects: !_ref.read(isDeveloperBuildProvider),
+      ...localRules,
+    ], hostEffects: !_ref.read(isDeveloperBuildProvider));
+  }
+
+  Future<Recipe> _injectLocalProxySource(Recipe recipe, String name) async {
+    await localProxyStore.init();
+    final config = localProxyStore.config;
+    if (!config.enabled || config.targetGroups.isEmpty) return recipe;
+    final proxies = localProxyStore.proxies.where((proxy) => proxy.enabled);
+    if (proxies.isEmpty) return recipe;
+    final result =
+        await compute<_LocalProxySourceInput, _LocalProxySourceResult>(
+          _injectLocalProxySourceInIsolate,
+          (
+            source: await File(recipe.source).readAsBytes(),
+            config: config,
+            proxies: proxies.toList(),
+          ),
+        );
+    final derived = Recipe(
+      source: await appPath.getProfileSourcePath('${name}_local'),
+      inbounds: recipe.inbounds,
+      system: recipe.system,
+      script: recipe.script,
+      providers: recipe.providers,
+      hostEffects: recipe.hostEffects,
+      patch: recipe.patch,
     );
+    final write = _localSourceWrite.then((_) async {
+      await localProxyProviderGenerator.writeProviderYaml(
+        result.providerYaml,
+        providerPath: config.providerPath,
+        validate: false,
+      );
+      await File(derived.source).writeAsStringAtomically(result.source);
+    });
+    _localSourceWrite = write.then((_) {}, onError: (_) {});
+    await write;
+    return derived;
+  }
+
+  Future<List<PatchEntry>> _localRulePatch(Recipe recipe) async {
+    await localRuleStore.init();
+    await localProxyStore.init();
+    if (!localRuleStore.config.enabled) return const [];
+    final rules = localRuleStore.rules.where((rule) => rule.enabled).toList();
+    if (rules.isEmpty) return const [];
+    final localNodeNames = localProxyStore.proxies
+        .where((proxy) => proxy.enabled && proxy.name.isNotEmpty)
+        .map((proxy) => proxy.name)
+        .toList();
+    final injected = await compute<_LocalRuleRecipeInput, List<Object?>>(
+      _injectLocalRulesInIsolate,
+      (
+        source: await File(recipe.source).readAsBytes(),
+        rules: rules,
+        proxyMixinActive:
+            localProxyStore.config.enabled &&
+            localProxyStore.config.targetGroups.isNotEmpty &&
+            localProxyStore.enabledCount > 0,
+        localNodeNames: localNodeNames,
+      ),
+    );
+    return [
+      if (injected.isNotEmpty) PatchEntry.prepend(['rules'], injected),
+    ];
   }
 
   /// A custom profile's proxies, groups and rules, or nothing without a
@@ -160,4 +252,36 @@ class SetupProfileBuilder {
     }
     return (proxies: proxies, rules: ruleProviders);
   }
+}
+
+_LocalProxySourceResult _injectLocalProxySourceInIsolate(
+  _LocalProxySourceInput input,
+) {
+  final document = loadPlainYaml(utf8.decode(input.source));
+  if (document is! Map<String, dynamic>) {
+    throw const FormatException('Profile source must contain a YAML map.');
+  }
+  final result = const LocalProxyConfigInjector().build(
+    rawConfig: document,
+    config: input.config,
+    proxies: input.proxies,
+  );
+  final providerYaml = result.providerYaml!;
+  localProxyProviderGenerator.validateGeneratedYaml(providerYaml);
+  return (source: yaml.encode(result.config), providerYaml: providerYaml);
+}
+
+List<Object?> _injectLocalRulesInIsolate(_LocalRuleRecipeInput input) {
+  final document = loadPlainYaml(utf8.decode(input.source));
+  if (document is! Map<String, dynamic>) {
+    throw const FormatException('Profile source must contain a YAML map.');
+  }
+  final config = <String, dynamic>{'rules': <Object?>[]};
+  const LocalRuleConfigInjector().build(
+    rawConfig: config,
+    rules: input.rules,
+    localProxyMixinActive: input.proxyMixinActive,
+    localNodeNames: input.localNodeNames,
+  );
+  return List<Object?>.from(config['rules'] as List);
 }

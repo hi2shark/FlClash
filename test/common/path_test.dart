@@ -111,4 +111,36 @@ void main() {
 
     await expectLater(appPath.ensureProviderDirs(9), completes);
   });
+
+  test('orphan cleanup keeps a live local source and removes a stale one', () {
+    final directory = Directory(
+      join(root.path, profilesDirectoryName, profileSourcesDirectoryName),
+    )..createSync(recursive: true);
+    for (final name in [
+      emptySourceName,
+      '${emptySourceName}_local',
+      '7',
+      '7_local',
+      '8_local',
+      'other_local',
+    ]) {
+      File(join(directory.path, '$name.yaml')).writeAsStringSync('{}');
+    }
+
+    expect(
+      shakeOrphanFiles(
+        profileIds: const [7],
+        scriptIds: const [3, 4],
+        providerFileNames: const [],
+        profilesDirPath: join(root.path, profilesDirectoryName),
+        providersDirPath: join(root.path, 'providers'),
+        providerCacheDirPath: join(root.path, 'provider_cache'),
+        scriptsDirPath: join(root.path, 'scripts'),
+      ),
+      unorderedEquals([
+        join(directory.path, '8_local.yaml'),
+        join(directory.path, 'other_local.yaml'),
+      ]),
+    );
+  });
 }

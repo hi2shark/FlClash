@@ -314,6 +314,7 @@ abstract class VpnOptions with _$VpnOptions {
     required bool enable,
     required int port,
     required bool ipv6,
+    @Default(false) bool dnsEnable,
     required bool dnsHijacking,
     @Default('') String inet4Address,
     @Default('') String inet6Address,
@@ -322,6 +323,7 @@ abstract class VpnOptions with _$VpnOptions {
     required bool systemProxy,
     required List<String> bypassDomain,
     @JsonKey(name: 'routes') @Default([]) List<String> routeAddress,
+    @Default([]) List<String> routeExcludeAddress,
     @Default(0) int mtu,
     @Default('') String congestionController,
   }) = _VpnOptions;
@@ -338,6 +340,7 @@ extension VpnOptionsExt on VpnOptions {
         enable: false,
         port: 0,
         ipv6: false,
+        dnsEnable: false,
         dnsHijacking: false,
         accessControlProps: AccessControlProps(),
         allowBypass: false,

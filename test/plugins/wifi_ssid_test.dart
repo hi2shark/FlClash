@@ -69,6 +69,69 @@ void main() {
     expect(await manager.requestPermission(), WifiSsidPermission.denied);
   });
 
+  test(
+    'background permission checks map every native permission state',
+    () async {
+      var nativeState = 0;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            expect(call.method, 'checkBackgroundPermission');
+            return nativeState;
+          });
+
+      expect(
+        await manager.checkBackgroundPermission(),
+        WifiSsidPermission.granted,
+      );
+      nativeState = 1;
+      expect(
+        await manager.checkBackgroundPermission(),
+        WifiSsidPermission.denied,
+      );
+      nativeState = 2;
+      expect(
+        await manager.checkBackgroundPermission(),
+        WifiSsidPermission.permanentlyDenied,
+      );
+    },
+  );
+
+  test(
+    'background permission requests preserve a null native answer',
+    () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            expect(call.method, 'requestBackgroundPermission');
+            return null;
+          });
+
+      expect(
+        await manager.requestBackgroundPermission(),
+        WifiSsidPermission.denied,
+      );
+    },
+  );
+
+  test('the manager delegates background permission calls', () async {
+    wifiSsidManager.resetForTesting(const AndroidWifiSsidHost());
+    final calls = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call.method);
+          return call.method == 'checkBackgroundPermission' ? 0 : 1;
+        });
+
+    expect(
+      await wifiSsidManager.checkBackgroundPermission(),
+      WifiSsidPermission.granted,
+    );
+    expect(
+      await wifiSsidManager.requestBackgroundPermission(),
+      WifiSsidPermission.denied,
+    );
+    expect(calls, ['checkBackgroundPermission', 'requestBackgroundPermission']);
+  });
+
   test('invalid native permission state produces a platform error', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (_) async => 99);

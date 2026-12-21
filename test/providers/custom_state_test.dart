@@ -41,6 +41,7 @@ Map<String, ({Set<String> top, Set<String> nested})> _parserFunctions() {
     'parse/gost_relay',
     'parse/masque',
     'parse/naive',
+    'parse/nowhere',
     'parse/ss',
     'parse/tls',
     'parse/transport',
@@ -175,7 +176,6 @@ void main() {
       container.read(customProfileTargetIsValidProvider(profileId, 'Gone')),
       true,
     );
-
     groups.complete([proxyGroup]);
     await _loadSources(container);
 
@@ -214,7 +214,6 @@ void main() {
 
     expect(container.read(customProfileDataProvider(profileId)), isNull);
     expect(_invalidGroupIds(container), isEmpty);
-
     proxies.complete([
       const CustomProxy(id: 1, definition: {'name': 'Known', 'type': 'socks5'}),
     ]);
@@ -1149,6 +1148,7 @@ void main() {
       'easytier': ['easytier'],
       'masque': ['masque'],
       'openvpn': ['openvpn'],
+      'nowhere': ['nowhere'],
       'rematch': ['rematch'],
       'direct': <String>[],
       'dns': <String>[],

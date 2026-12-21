@@ -4738,7 +4738,7 @@ as String?,
 /// @nodoc
 mixin _$SharedState {
 
- VpnOptions? get vpnOptions; String get stopTip; String get startTip; String get currentProfileName; String get stopText; bool get onlyStatisticsProxy; bool get showStopAction; bool get mitm;/// Where the controller listens, empty when it is closed, for Android's replay.
+ VpnOptions? get vpnOptions; String get stopTip; String get startTip; String get currentProfileName; String get stopText; bool get onlyStatisticsProxy; bool get showStopAction; bool get mitm; String get suspendedText; List<String> get suspendOnWifiSsids; bool get allowLan; bool get bypassPrivateRoute;/// Where the controller listens, empty when it is closed, for Android's replay.
  String get externalController; bool get externalControllerCors;
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
@@ -4753,20 +4753,20 @@ $SharedStateCopyWith<SharedState> get copyWith => _$SharedStateCopyWithImpl<Shar
 @override
 bool operator ==(Object other) {
   final _this = this as SharedState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedState&&(identical(other.vpnOptions, _this.vpnOptions) || other.vpnOptions == _this.vpnOptions)&&(identical(other.stopTip, _this.stopTip) || other.stopTip == _this.stopTip)&&(identical(other.startTip, _this.startTip) || other.startTip == _this.startTip)&&(identical(other.currentProfileName, _this.currentProfileName) || other.currentProfileName == _this.currentProfileName)&&(identical(other.stopText, _this.stopText) || other.stopText == _this.stopText)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.showStopAction, _this.showStopAction) || other.showStopAction == _this.showStopAction)&&(identical(other.mitm, _this.mitm) || other.mitm == _this.mitm)&&(identical(other.externalController, _this.externalController) || other.externalController == _this.externalController)&&(identical(other.externalControllerCors, _this.externalControllerCors) || other.externalControllerCors == _this.externalControllerCors));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedState&&(identical(other.vpnOptions, _this.vpnOptions) || other.vpnOptions == _this.vpnOptions)&&(identical(other.stopTip, _this.stopTip) || other.stopTip == _this.stopTip)&&(identical(other.startTip, _this.startTip) || other.startTip == _this.startTip)&&(identical(other.currentProfileName, _this.currentProfileName) || other.currentProfileName == _this.currentProfileName)&&(identical(other.stopText, _this.stopText) || other.stopText == _this.stopText)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.showStopAction, _this.showStopAction) || other.showStopAction == _this.showStopAction)&&(identical(other.mitm, _this.mitm) || other.mitm == _this.mitm)&&(identical(other.suspendedText, _this.suspendedText) || other.suspendedText == _this.suspendedText)&&const DeepCollectionEquality().equals(other.suspendOnWifiSsids, _this.suspendOnWifiSsids)&&(identical(other.allowLan, _this.allowLan) || other.allowLan == _this.allowLan)&&(identical(other.bypassPrivateRoute, _this.bypassPrivateRoute) || other.bypassPrivateRoute == _this.bypassPrivateRoute)&&(identical(other.externalController, _this.externalController) || other.externalController == _this.externalController)&&(identical(other.externalControllerCors, _this.externalControllerCors) || other.externalControllerCors == _this.externalControllerCors));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SharedState;
-  return Object.hash(runtimeType,_this.vpnOptions,_this.stopTip,_this.startTip,_this.currentProfileName,_this.stopText,_this.onlyStatisticsProxy,_this.showStopAction,_this.mitm,_this.externalController,_this.externalControllerCors);
+  return Object.hash(runtimeType,_this.vpnOptions,_this.stopTip,_this.startTip,_this.currentProfileName,_this.stopText,_this.onlyStatisticsProxy,_this.showStopAction,_this.mitm,_this.suspendedText,const DeepCollectionEquality().hash(_this.suspendOnWifiSsids),_this.allowLan,_this.bypassPrivateRoute,_this.externalController,_this.externalControllerCors);
 }
 
 @override
 String toString() {
   final _this = this as SharedState;
-  return 'SharedState(vpnOptions: ${_this.vpnOptions}, stopTip: ${_this.stopTip}, startTip: ${_this.startTip}, currentProfileName: ${_this.currentProfileName}, stopText: ${_this.stopText}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, showStopAction: ${_this.showStopAction}, mitm: ${_this.mitm}, externalController: ${_this.externalController}, externalControllerCors: ${_this.externalControllerCors})';
+  return 'SharedState(vpnOptions: ${_this.vpnOptions}, stopTip: ${_this.stopTip}, startTip: ${_this.startTip}, currentProfileName: ${_this.currentProfileName}, stopText: ${_this.stopText}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, showStopAction: ${_this.showStopAction}, mitm: ${_this.mitm}, suspendedText: ${_this.suspendedText}, suspendOnWifiSsids: ${_this.suspendOnWifiSsids}, allowLan: ${_this.allowLan}, bypassPrivateRoute: ${_this.bypassPrivateRoute}, externalController: ${_this.externalController}, externalControllerCors: ${_this.externalControllerCors})';
 }
 
 
@@ -4777,7 +4777,7 @@ abstract mixin class $SharedStateCopyWith<$Res>  {
   factory $SharedStateCopyWith(SharedState value, $Res Function(SharedState) _then) = _$SharedStateCopyWithImpl;
 @useResult
 $Res call({
- VpnOptions? vpnOptions, String stopTip, String startTip, String currentProfileName, String stopText, bool onlyStatisticsProxy, bool showStopAction, bool mitm, String externalController, bool externalControllerCors
+ VpnOptions? vpnOptions, String stopTip, String startTip, String currentProfileName, String stopText, bool onlyStatisticsProxy, bool showStopAction, bool mitm, String suspendedText, List<String> suspendOnWifiSsids, bool allowLan, bool bypassPrivateRoute, String externalController, bool externalControllerCors
 });
 
 
@@ -4794,7 +4794,7 @@ class _$SharedStateCopyWithImpl<$Res>
 
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? currentProfileName = null,Object? stopText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? mitm = null,Object? externalController = null,Object? externalControllerCors = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? currentProfileName = null,Object? stopText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? mitm = null,Object? suspendedText = null,Object? suspendOnWifiSsids = null,Object? allowLan = null,Object? bypassPrivateRoute = null,Object? externalController = null,Object? externalControllerCors = null,}) {
   return _then(SharedState(
 vpnOptions: freezed == vpnOptions ? _self.vpnOptions : vpnOptions // ignore: cast_nullable_to_non_nullable
 as VpnOptions?,stopTip: null == stopTip ? _self.stopTip : stopTip // ignore: cast_nullable_to_non_nullable
@@ -4804,6 +4804,10 @@ as String,stopText: null == stopText ? _self.stopText : stopText // ignore: cast
 as String,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatisticsProxy : onlyStatisticsProxy // ignore: cast_nullable_to_non_nullable
 as bool,showStopAction: null == showStopAction ? _self.showStopAction : showStopAction // ignore: cast_nullable_to_non_nullable
 as bool,mitm: null == mitm ? _self.mitm : mitm // ignore: cast_nullable_to_non_nullable
+as bool,suspendedText: null == suspendedText ? _self.suspendedText : suspendedText // ignore: cast_nullable_to_non_nullable
+as String,suspendOnWifiSsids: null == suspendOnWifiSsids ? _self.suspendOnWifiSsids : suspendOnWifiSsids // ignore: cast_nullable_to_non_nullable
+as List<String>,allowLan: null == allowLan ? _self.allowLan : allowLan // ignore: cast_nullable_to_non_nullable
+as bool,bypassPrivateRoute: null == bypassPrivateRoute ? _self.bypassPrivateRoute : bypassPrivateRoute // ignore: cast_nullable_to_non_nullable
 as bool,externalController: null == externalController ? _self.externalController : externalController // ignore: cast_nullable_to_non_nullable
 as String,externalControllerCors: null == externalControllerCors ? _self.externalControllerCors : externalControllerCors // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -4903,10 +4907,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String externalController,  bool externalControllerCors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String suspendedText,  List<String> suspendOnWifiSsids,  bool allowLan,  bool bypassPrivateRoute,  String externalController,  bool externalControllerCors)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SharedState() when $default != null:
-return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.externalController,_that.externalControllerCors);case _:
+return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.suspendedText,_that.suspendOnWifiSsids,_that.allowLan,_that.bypassPrivateRoute,_that.externalController,_that.externalControllerCors);case _:
   return orElse();
 
 }
@@ -4924,10 +4928,10 @@ return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String externalController,  bool externalControllerCors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String suspendedText,  List<String> suspendOnWifiSsids,  bool allowLan,  bool bypassPrivateRoute,  String externalController,  bool externalControllerCors)  $default,) {final _that = this;
 switch (_that) {
 case _SharedState():
-return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.externalController,_that.externalControllerCors);case _:
+return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.suspendedText,_that.suspendOnWifiSsids,_that.allowLan,_that.bypassPrivateRoute,_that.externalController,_that.externalControllerCors);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4944,10 +4948,10 @@ return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String externalController,  bool externalControllerCors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String suspendedText,  List<String> suspendOnWifiSsids,  bool allowLan,  bool bypassPrivateRoute,  String externalController,  bool externalControllerCors)?  $default,) {final _that = this;
 switch (_that) {
 case _SharedState() when $default != null:
-return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.externalController,_that.externalControllerCors);case _:
+return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.suspendedText,_that.suspendOnWifiSsids,_that.allowLan,_that.bypassPrivateRoute,_that.externalController,_that.externalControllerCors);case _:
   return null;
 
 }
@@ -4959,7 +4963,7 @@ return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfi
 @JsonSerializable()
 
 class _SharedState implements SharedState {
-  const _SharedState({this.vpnOptions, required this.stopTip, required this.startTip, required this.currentProfileName, required this.stopText, required this.onlyStatisticsProxy, this.showStopAction = true, this.mitm = false, this.externalController = '', this.externalControllerCors = false});
+  const _SharedState({this.vpnOptions, required this.stopTip, required this.startTip, required this.currentProfileName, required this.stopText, required this.onlyStatisticsProxy, this.showStopAction = true, this.mitm = false, this.suspendedText = 'Suspended…',  List<String> suspendOnWifiSsids = const [], this.allowLan = false, this.bypassPrivateRoute = true, this.externalController = '', this.externalControllerCors = false}): _suspendOnWifiSsids = suspendOnWifiSsids;
   factory _SharedState.fromJson(Map<String, dynamic> json) => _$SharedStateFromJson(json);
 
 @override final  VpnOptions? vpnOptions;
@@ -4970,6 +4974,16 @@ class _SharedState implements SharedState {
 @override final  bool onlyStatisticsProxy;
 @override@JsonKey() final  bool showStopAction;
 @override@JsonKey() final  bool mitm;
+@override@JsonKey() final  String suspendedText;
+ final  List<String> _suspendOnWifiSsids;
+@override@JsonKey() List<String> get suspendOnWifiSsids {
+  if (_suspendOnWifiSsids is EqualUnmodifiableListView) return _suspendOnWifiSsids;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_suspendOnWifiSsids);
+}
+
+@override@JsonKey() final  bool allowLan;
+@override@JsonKey() final  bool bypassPrivateRoute;
 /// Where the controller listens, empty when it is closed, for Android's replay.
 @override@JsonKey() final  String externalController;
 @override@JsonKey() final  bool externalControllerCors;
@@ -4987,18 +5001,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedState&&(identical(other.vpnOptions, vpnOptions) || other.vpnOptions == vpnOptions)&&(identical(other.stopTip, stopTip) || other.stopTip == stopTip)&&(identical(other.startTip, startTip) || other.startTip == startTip)&&(identical(other.currentProfileName, currentProfileName) || other.currentProfileName == currentProfileName)&&(identical(other.stopText, stopText) || other.stopText == stopText)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.showStopAction, showStopAction) || other.showStopAction == showStopAction)&&(identical(other.mitm, mitm) || other.mitm == mitm)&&(identical(other.externalController, externalController) || other.externalController == externalController)&&(identical(other.externalControllerCors, externalControllerCors) || other.externalControllerCors == externalControllerCors));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedState&&(identical(other.vpnOptions, vpnOptions) || other.vpnOptions == vpnOptions)&&(identical(other.stopTip, stopTip) || other.stopTip == stopTip)&&(identical(other.startTip, startTip) || other.startTip == startTip)&&(identical(other.currentProfileName, currentProfileName) || other.currentProfileName == currentProfileName)&&(identical(other.stopText, stopText) || other.stopText == stopText)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.showStopAction, showStopAction) || other.showStopAction == showStopAction)&&(identical(other.mitm, mitm) || other.mitm == mitm)&&(identical(other.suspendedText, suspendedText) || other.suspendedText == suspendedText)&&const DeepCollectionEquality().equals(other.suspendOnWifiSsids, _suspendOnWifiSsids)&&(identical(other.allowLan, allowLan) || other.allowLan == allowLan)&&(identical(other.bypassPrivateRoute, bypassPrivateRoute) || other.bypassPrivateRoute == bypassPrivateRoute)&&(identical(other.externalController, externalController) || other.externalController == externalController)&&(identical(other.externalControllerCors, externalControllerCors) || other.externalControllerCors == externalControllerCors));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,vpnOptions,stopTip,startTip,currentProfileName,stopText,onlyStatisticsProxy,showStopAction,mitm,externalController,externalControllerCors);
+    return Object.hash(runtimeType,vpnOptions,stopTip,startTip,currentProfileName,stopText,onlyStatisticsProxy,showStopAction,mitm,suspendedText,const DeepCollectionEquality().hash(_suspendOnWifiSsids),allowLan,bypassPrivateRoute,externalController,externalControllerCors);
 }
 
 @override
 String toString() {
-    return 'SharedState(vpnOptions: $vpnOptions, stopTip: $stopTip, startTip: $startTip, currentProfileName: $currentProfileName, stopText: $stopText, onlyStatisticsProxy: $onlyStatisticsProxy, showStopAction: $showStopAction, mitm: $mitm, externalController: $externalController, externalControllerCors: $externalControllerCors)';
+    return 'SharedState(vpnOptions: $vpnOptions, stopTip: $stopTip, startTip: $startTip, currentProfileName: $currentProfileName, stopText: $stopText, onlyStatisticsProxy: $onlyStatisticsProxy, showStopAction: $showStopAction, mitm: $mitm, suspendedText: $suspendedText, suspendOnWifiSsids: $suspendOnWifiSsids, allowLan: $allowLan, bypassPrivateRoute: $bypassPrivateRoute, externalController: $externalController, externalControllerCors: $externalControllerCors)';
 }
 
 
@@ -5009,7 +5023,7 @@ abstract mixin class _$SharedStateCopyWith<$Res> implements $SharedStateCopyWith
   factory _$SharedStateCopyWith(_SharedState value, $Res Function(_SharedState) _then) = __$SharedStateCopyWithImpl;
 @override @useResult
 $Res call({
- VpnOptions? vpnOptions, String stopTip, String startTip, String currentProfileName, String stopText, bool onlyStatisticsProxy, bool showStopAction, bool mitm, String externalController, bool externalControllerCors
+ VpnOptions? vpnOptions, String stopTip, String startTip, String currentProfileName, String stopText, bool onlyStatisticsProxy, bool showStopAction, bool mitm, String suspendedText, List<String> suspendOnWifiSsids, bool allowLan, bool bypassPrivateRoute, String externalController, bool externalControllerCors
 });
 
 
@@ -5026,7 +5040,7 @@ class __$SharedStateCopyWithImpl<$Res>
 
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? currentProfileName = null,Object? stopText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? mitm = null,Object? externalController = null,Object? externalControllerCors = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? currentProfileName = null,Object? stopText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? mitm = null,Object? suspendedText = null,Object? suspendOnWifiSsids = null,Object? allowLan = null,Object? bypassPrivateRoute = null,Object? externalController = null,Object? externalControllerCors = null,}) {
   return _then(_SharedState(
 vpnOptions: freezed == vpnOptions ? _self.vpnOptions : vpnOptions // ignore: cast_nullable_to_non_nullable
 as VpnOptions?,stopTip: null == stopTip ? _self.stopTip : stopTip // ignore: cast_nullable_to_non_nullable
@@ -5036,6 +5050,10 @@ as String,stopText: null == stopText ? _self.stopText : stopText // ignore: cast
 as String,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatisticsProxy : onlyStatisticsProxy // ignore: cast_nullable_to_non_nullable
 as bool,showStopAction: null == showStopAction ? _self.showStopAction : showStopAction // ignore: cast_nullable_to_non_nullable
 as bool,mitm: null == mitm ? _self.mitm : mitm // ignore: cast_nullable_to_non_nullable
+as bool,suspendedText: null == suspendedText ? _self.suspendedText : suspendedText // ignore: cast_nullable_to_non_nullable
+as String,suspendOnWifiSsids: null == suspendOnWifiSsids ? _self._suspendOnWifiSsids : suspendOnWifiSsids // ignore: cast_nullable_to_non_nullable
+as List<String>,allowLan: null == allowLan ? _self.allowLan : allowLan // ignore: cast_nullable_to_non_nullable
+as bool,bypassPrivateRoute: null == bypassPrivateRoute ? _self.bypassPrivateRoute : bypassPrivateRoute // ignore: cast_nullable_to_non_nullable
 as bool,externalController: null == externalController ? _self.externalController : externalController // ignore: cast_nullable_to_non_nullable
 as String,externalControllerCors: null == externalControllerCors ? _self.externalControllerCors : externalControllerCors // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -5055,6 +5073,291 @@ $VpnOptionsCopyWith<$Res>? get vpnOptions {
     return _then(_self.copyWith(vpnOptions: value));
   });
 }
+}
+
+
+/// @nodoc
+mixin _$WifiWatchState {
+
+ String? get ssid; int? get rssi; bool get validated; bool get wifiPresent; bool get suspended; int? get pendingSuspendDeadline;
+/// Create a copy of WifiWatchState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$WifiWatchStateCopyWith<WifiWatchState> get copyWith => _$WifiWatchStateCopyWithImpl<WifiWatchState>(this as WifiWatchState, _$identity);
+
+  /// Serializes this WifiWatchState to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as WifiWatchState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WifiWatchState&&(identical(other.ssid, _this.ssid) || other.ssid == _this.ssid)&&(identical(other.rssi, _this.rssi) || other.rssi == _this.rssi)&&(identical(other.validated, _this.validated) || other.validated == _this.validated)&&(identical(other.wifiPresent, _this.wifiPresent) || other.wifiPresent == _this.wifiPresent)&&(identical(other.suspended, _this.suspended) || other.suspended == _this.suspended)&&(identical(other.pendingSuspendDeadline, _this.pendingSuspendDeadline) || other.pendingSuspendDeadline == _this.pendingSuspendDeadline));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as WifiWatchState;
+  return Object.hash(runtimeType,_this.ssid,_this.rssi,_this.validated,_this.wifiPresent,_this.suspended,_this.pendingSuspendDeadline);
+}
+
+@override
+String toString() {
+  final _this = this as WifiWatchState;
+  return 'WifiWatchState(ssid: ${_this.ssid}, rssi: ${_this.rssi}, validated: ${_this.validated}, wifiPresent: ${_this.wifiPresent}, suspended: ${_this.suspended}, pendingSuspendDeadline: ${_this.pendingSuspendDeadline})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $WifiWatchStateCopyWith<$Res>  {
+  factory $WifiWatchStateCopyWith(WifiWatchState value, $Res Function(WifiWatchState) _then) = _$WifiWatchStateCopyWithImpl;
+@useResult
+$Res call({
+ String? ssid, int? rssi, bool validated, bool wifiPresent, bool suspended, int? pendingSuspendDeadline
+});
+
+
+
+
+}
+/// @nodoc
+class _$WifiWatchStateCopyWithImpl<$Res>
+    implements $WifiWatchStateCopyWith<$Res> {
+  _$WifiWatchStateCopyWithImpl(this._self, this._then);
+
+  final WifiWatchState _self;
+  final $Res Function(WifiWatchState) _then;
+
+/// Create a copy of WifiWatchState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? ssid = freezed,Object? rssi = freezed,Object? validated = null,Object? wifiPresent = null,Object? suspended = null,Object? pendingSuspendDeadline = freezed,}) {
+  return _then(WifiWatchState(
+ssid: freezed == ssid ? _self.ssid : ssid // ignore: cast_nullable_to_non_nullable
+as String?,rssi: freezed == rssi ? _self.rssi : rssi // ignore: cast_nullable_to_non_nullable
+as int?,validated: null == validated ? _self.validated : validated // ignore: cast_nullable_to_non_nullable
+as bool,wifiPresent: null == wifiPresent ? _self.wifiPresent : wifiPresent // ignore: cast_nullable_to_non_nullable
+as bool,suspended: null == suspended ? _self.suspended : suspended // ignore: cast_nullable_to_non_nullable
+as bool,pendingSuspendDeadline: freezed == pendingSuspendDeadline ? _self.pendingSuspendDeadline : pendingSuspendDeadline // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [WifiWatchState].
+extension WifiWatchStatePatterns on WifiWatchState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _WifiWatchState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _WifiWatchState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _WifiWatchState value)  $default,){
+final _that = this;
+switch (_that) {
+case _WifiWatchState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _WifiWatchState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _WifiWatchState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? ssid,  int? rssi,  bool validated,  bool wifiPresent,  bool suspended,  int? pendingSuspendDeadline)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _WifiWatchState() when $default != null:
+return $default(_that.ssid,_that.rssi,_that.validated,_that.wifiPresent,_that.suspended,_that.pendingSuspendDeadline);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? ssid,  int? rssi,  bool validated,  bool wifiPresent,  bool suspended,  int? pendingSuspendDeadline)  $default,) {final _that = this;
+switch (_that) {
+case _WifiWatchState():
+return $default(_that.ssid,_that.rssi,_that.validated,_that.wifiPresent,_that.suspended,_that.pendingSuspendDeadline);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? ssid,  int? rssi,  bool validated,  bool wifiPresent,  bool suspended,  int? pendingSuspendDeadline)?  $default,) {final _that = this;
+switch (_that) {
+case _WifiWatchState() when $default != null:
+return $default(_that.ssid,_that.rssi,_that.validated,_that.wifiPresent,_that.suspended,_that.pendingSuspendDeadline);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _WifiWatchState implements WifiWatchState {
+  const _WifiWatchState({this.ssid, this.rssi, this.validated = false, this.wifiPresent = false, this.suspended = false, this.pendingSuspendDeadline});
+  factory _WifiWatchState.fromJson(Map<String, dynamic> json) => _$WifiWatchStateFromJson(json);
+
+@override final  String? ssid;
+@override final  int? rssi;
+@override@JsonKey() final  bool validated;
+@override@JsonKey() final  bool wifiPresent;
+@override@JsonKey() final  bool suspended;
+@override final  int? pendingSuspendDeadline;
+
+/// Create a copy of WifiWatchState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WifiWatchStateCopyWith<_WifiWatchState> get copyWith => __$WifiWatchStateCopyWithImpl<_WifiWatchState>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$WifiWatchStateToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WifiWatchState&&(identical(other.ssid, ssid) || other.ssid == ssid)&&(identical(other.rssi, rssi) || other.rssi == rssi)&&(identical(other.validated, validated) || other.validated == validated)&&(identical(other.wifiPresent, wifiPresent) || other.wifiPresent == wifiPresent)&&(identical(other.suspended, suspended) || other.suspended == suspended)&&(identical(other.pendingSuspendDeadline, pendingSuspendDeadline) || other.pendingSuspendDeadline == pendingSuspendDeadline));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,ssid,rssi,validated,wifiPresent,suspended,pendingSuspendDeadline);
+}
+
+@override
+String toString() {
+    return 'WifiWatchState(ssid: $ssid, rssi: $rssi, validated: $validated, wifiPresent: $wifiPresent, suspended: $suspended, pendingSuspendDeadline: $pendingSuspendDeadline)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WifiWatchStateCopyWith<$Res> implements $WifiWatchStateCopyWith<$Res> {
+  factory _$WifiWatchStateCopyWith(_WifiWatchState value, $Res Function(_WifiWatchState) _then) = __$WifiWatchStateCopyWithImpl;
+@override @useResult
+$Res call({
+ String? ssid, int? rssi, bool validated, bool wifiPresent, bool suspended, int? pendingSuspendDeadline
+});
+
+
+
+
+}
+/// @nodoc
+class __$WifiWatchStateCopyWithImpl<$Res>
+    implements _$WifiWatchStateCopyWith<$Res> {
+  __$WifiWatchStateCopyWithImpl(this._self, this._then);
+
+  final _WifiWatchState _self;
+  final $Res Function(_WifiWatchState) _then;
+
+/// Create a copy of WifiWatchState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? ssid = freezed,Object? rssi = freezed,Object? validated = null,Object? wifiPresent = null,Object? suspended = null,Object? pendingSuspendDeadline = freezed,}) {
+  return _then(_WifiWatchState(
+ssid: freezed == ssid ? _self.ssid : ssid // ignore: cast_nullable_to_non_nullable
+as String?,rssi: freezed == rssi ? _self.rssi : rssi // ignore: cast_nullable_to_non_nullable
+as int?,validated: null == validated ? _self.validated : validated // ignore: cast_nullable_to_non_nullable
+as bool,wifiPresent: null == wifiPresent ? _self.wifiPresent : wifiPresent // ignore: cast_nullable_to_non_nullable
+as bool,suspended: null == suspended ? _self.suspended : suspended // ignore: cast_nullable_to_non_nullable
+as bool,pendingSuspendDeadline: freezed == pendingSuspendDeadline ? _self.pendingSuspendDeadline : pendingSuspendDeadline // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+
 }
 
 /// @nodoc
