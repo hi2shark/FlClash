@@ -2,14 +2,11 @@ package com.hi2shark.hi2nw.service
 
 import com.hi2shark.hi2nw.common.AccessControlMode
 import com.hi2shark.hi2nw.common.RunId
-import com.hi2shark.hi2nw.core.Core
 import com.hi2shark.hi2nw.service.models.AccessControlProps
 import com.hi2shark.hi2nw.service.models.VpnOptions
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 
 class WifiPolicyTest {
@@ -50,14 +47,29 @@ class WifiPolicyTest {
         }
     }
 
-    @Before
-    fun setUp() {
-        Core.resetForTesting()
-    }
+    private class Listeners {
+        var listenerStarts = 0
+        var listenerStops = 0
+        var listenerRunning = false
+        var stopListenerResult = true
 
-    @After
-    fun tearDown() {
-        Core.resetForTesting()
+        val stopListener: () -> Boolean = {
+            listenerStops++
+            if (stopListenerResult) listenerRunning = false
+            stopListenerResult
+        }
+        val startListener: () -> Boolean = {
+            listenerStarts++
+            listenerRunning = true
+            true
+        }
+
+        fun policy(runs: ManagedRuns, options: () -> VpnOptions?) = WifiPolicy(
+            runs,
+            options,
+            stopListener = stopListener,
+            startListener = startListener,
+        )
     }
 
     @Test
@@ -65,12 +77,14 @@ class WifiPolicyTest {
         val resources = Resources()
         val runs = ManagedRuns(resources)
         runs.start(RunId(1, 1), options) { true }
-        val policy = WifiPolicy(runs) { options }
-        Core.stopListenerResult = false
+        val listeners = Listeners()
+        val policy = listeners.policy(runs) { options }
+        listeners.listenerRunning = true
+        listeners.stopListenerResult = false
 
         assertFalse(policy.setSuspended(true))
 
-        assertEquals(0, Core.listenerStarts)
+        assertEquals(0, listeners.listenerStarts)
         assertEquals(listOf("modules up", "attach"), resources.events)
     }
 
@@ -92,11 +106,13 @@ class WifiPolicyTest {
         }
         val runs = ManagedRuns(resources)
         runs.start(RunId(1, 1), options) { true }
-        val policy = WifiPolicy(runs) { options }
+        val listeners = Listeners()
+        val policy = listeners.policy(runs) { options }
+        listeners.listenerRunning = true
 
         assertFalse(policy.setSuspended(true))
 
-        assertEquals(1, Core.listenerStarts)
+        assertEquals(1, listeners.listenerStarts)
         assertEquals(listOf("attach", "detach"), events)
     }
 
@@ -105,15 +121,17 @@ class WifiPolicyTest {
         val resources = Resources()
         val runs = ManagedRuns(resources)
         runs.start(RunId(1, 1), options) { true }
-        val policy = WifiPolicy(runs) { options }
+        val listeners = Listeners()
+        val policy = listeners.policy(runs) { options }
+        listeners.listenerRunning = true
         assertTrue(policy.setSuspended(true))
-        Core.listenerStops = 0
+        listeners.listenerStops = 0
         resources.failAttach = true
 
         assertFalse(policy.setSuspended(false))
 
-        assertEquals(1, Core.listenerStops)
-        assertFalse(Core.listenerRunning)
+        assertEquals(1, listeners.listenerStops)
+        assertFalse(listeners.listenerRunning)
         assertTrue(runs.holds(RunId(1, 1)))
         assertEquals(listOf("modules up", "attach", "detach", "attach", "detach"), resources.events)
     }
@@ -121,12 +139,13 @@ class WifiPolicyTest {
     @Test
     fun `resume without options closes the listener`() {
         val runs = ManagedRuns(Resources())
-        val policy = WifiPolicy(runs) { null }
+        val listeners = Listeners()
+        val policy = listeners.policy(runs) { null }
 
         assertFalse(policy.setSuspended(false))
 
-        assertEquals(1, Core.listenerStops)
-        assertFalse(Core.listenerRunning)
+        assertEquals(1, listeners.listenerStops)
+        assertFalse(listeners.listenerRunning)
     }
 
     @Test
@@ -134,11 +153,12 @@ class WifiPolicyTest {
         val runs = ManagedRuns(Resources())
         runs.start(RunId(1, 1), options) { true }
         runs.end()
-        val policy = WifiPolicy(runs) { options }
+        val listeners = Listeners()
+        val policy = listeners.policy(runs) { options }
 
         assertFalse(policy.setSuspended(false))
 
-        assertEquals(1, Core.listenerStops)
-        assertFalse(Core.listenerRunning)
+        assertEquals(1, listeners.listenerStops)
+        assertFalse(listeners.listenerRunning)
     }
 }
