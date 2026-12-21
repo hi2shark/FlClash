@@ -189,8 +189,13 @@ class CoreClient(
                 opened.get("snapshot")?.takeUnless { it.isJsonNull }?.let(onSnapshot)
                 live.watches[id] =
                     Watch(callId) { batch ->
+                        if (closed.get()) return@Watch
                         val elements = if (batch is JsonArray) batch.toList() else listOf(batch)
-                        elements.forEach(onEvent)
+                        elements.forEach {
+                            if (closed.get()) return@Watch
+                            onEvent(it)
+                        }
+                        if (closed.get()) return@Watch
                         notify(live, "\$/credit", mapOf("sub" to id, "n" to 1))
                     }
                 sub.set(id)
@@ -199,12 +204,12 @@ class CoreClient(
         call.result.whenComplete { _, error ->
             reportFailure(method, error)
             if (error != null) {
-                // Closed first: an answer registering the watch now either sees it or has set sub before it is read.
-                lose()
+                val notifyLost = !closed.getAndSet(true)
                 call.session?.let {
                     it.endings.remove(call.id)
                     it.watches.remove(sub.get())
                 }
+                if (notifyLost) onLost()
             }
         }
         expire(call, method, asyncTimeoutMillis)
