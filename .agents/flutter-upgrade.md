@@ -13,28 +13,6 @@ Hotfix releases (3.50.x) carry only cherry-picks listed in the SDK's `CHANGELOG.
 The SDK checkout carries the engine sources under `engine/src/flutter`, so an entry below that names an engine file can
 be checked against the new SDK with a plain `diff` of that file between the two checkouts.
 
-## Impeller disabled on Intel macOS release builds
-
-- **Bug:** two failures on Intel (x86_64) Macs under Impeller. On 3.47,
-  [flutter/flutter#191538](https://github.com/flutter/flutter/issues/191538): the whole window flickered while
-  scrolling or animating, and text could render garbled; the fix is in 3.50. On 3.50.0, #3063: on an iMac 13,2
-  (GeForce GTX 675MX, macOS 12.5 installed through OpenCore Legacy Patcher) the app never shows its window. The main
-  thread waits inside the engine under the first `order` of `MainFlutterWindow` (`viewWillAppear`) while Metal's
-  compiler service builds Impeller's shaders and never answers; no Core starts and no crash report is written.
-  `FLTEnableImpeller` set to false in the bundle's `Info.plist` brings it up. Apple Silicon is not affected.
-- **Workaround:** the release job for the Intel package (`platform: macos`, `arch: amd64`) runs
-  `plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist` before `tool/package.dart`, so only the Intel
-  DMG renders with Skia. The checked-in `Info.plist` does not set the key, so local builds and the arm64 DMG keep
-  Impeller. The macOS embedder reads the key at launch in `FlutterDartProject.mm` (`enableImpeller`), release builds
-  included.
-- **Side effect:** Skia on Intel renders blur, shadows and text slightly differently, and Liquid Glass frosts from its
-  capture without refraction; judge Intel-only visual reports against Skia, not Impeller.
-- **Remove when:** an Intel DMG built without the step passes both checks on real hardware. It reaches its window on a
-  Mac whose GPU supports only the first macOS Metal family, such as a Kepler-era NVIDIA card on an OCLP-patched system.
-  Scrolling the proxies and dashboard pages does not flicker on an Intel Mac with its integrated GPU driving the
-  built-in display; an external display can switch to the discrete GPU and hide the flicker. Flutter no longer tests on
-  Intel Macs from 3.50, so nothing upstream guards against either.
-
 ## Wrong-size back buffer on macOS
 
 - **Bug:** [flutter/flutter#185394](https://github.com/flutter/flutter/issues/185394). `removeSurfaceForSize:` in

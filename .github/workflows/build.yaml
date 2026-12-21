@@ -78,10 +78,6 @@ jobs:
         run: |
           yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
 
-      - name: Verify changelog
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
-        run: dart run tool/changelog.dart verify
-
       - name: Run tests
         run: dart run tool/test.dart -- --reporter expanded --coverage
 
@@ -129,12 +125,21 @@ jobs:
             os: windows-2022
             flutter-channel: master
           - platform: macos
-            os: macos-latest
+            os: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Install unzip (Windows)
+        if: startsWith(matrix.os, 'windows')
+        shell: pwsh
+        run: |
+          choco install unzip --no-progress --yes
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            throw 'unzip is not available on PATH'
+          }
 
       - &fetch-ca
         name: Fetch CA certificates
@@ -183,8 +188,8 @@ jobs:
         shell: bash
         run: |
           choco install nasm --no-progress -y > /dev/null
-          echo 'C:\Program Files\NASM' >> "$GITHUB_PATH"
-          echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
+          printf '%s\n' 'C:\Program Files\NASM' >> "$GITHUB_PATH"
+          printf '%s\n' 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
 
       - &setup-go
         name: Setup Go
@@ -249,10 +254,15 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
         run: |
+          tmp="$(mktemp)"
+          if [[ -f local.properties ]]; then
+            awk '!/^(flutter\.sdk|sdk\.dir)=/ { print }' local.properties > "$tmp"
+          fi
           {
             echo "flutter.sdk=$FLUTTER_ROOT"
             echo "sdk.dir=$ANDROID_HOME"
-          } > local.properties
+          } >> "$tmp"
+          mv "$tmp" local.properties
           wrapper="$FLUTTER_ROOT/bin/cache/artifacts/gradle_wrapper"
           test -d "$wrapper" || flutter precache
           cp -R "$wrapper/." .
@@ -387,8 +397,10 @@ jobs:
 
   version:
     name: Version
-    # Releases publish where the release links point: the public repository.
-    if: &release github.repository == 'concord-net/FlClash' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: &release >-
+      github.event_name == 'push' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      contains(fromJson('["chen08209", "hi2shark"]'), github.repository_owner)
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.tag.outputs.version }}
@@ -435,10 +447,7 @@ jobs:
             os: ubuntu-22.04
             arch: amd64
           - platform: macos
-            os: macos-latest
-            arch: amd64
-          - platform: macos
-            os: macos-latest
+            os: macos-15
             arch: arm64
           - platform: windows
             os: windows-11-arm
@@ -482,11 +491,15 @@ jobs:
         run: |
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
           chmod 600 android/app/keystore.jks
+          touch android/local.properties
+          tmp="$(mktemp)"
+          awk '!/^(keyAlias|storePassword|keyPassword|flutter\.sdk|sdk\.dir)=/ { print }' android/local.properties > "$tmp"
           {
             printf 'keyAlias=%s\n' "$SIGNING_KEY_ALIAS"
             printf 'storePassword=%s\n' "$SIGNING_STORE_PASSWORD"
             printf 'keyPassword=%s\n' "$SIGNING_KEY_PASSWORD"
-          } >> android/local.properties
+          } >> "$tmp"
+          mv "$tmp" android/local.properties
 
       - name: Setup Gradle
         if: startsWith(matrix.platform,'android')
@@ -497,6 +510,15 @@ jobs:
         run: git config --global core.longpaths true
 
       - *install-nasm
+
+      - name: Install unzip (Windows)
+        if: startsWith(matrix.os, 'windows')
+        shell: pwsh
+        run: |
+          choco install unzip --no-progress --yes
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            throw 'unzip is not available on PATH'
+          }
 
       # master makes the action clone the SDK at the pinned tag and let it fetch the host's own Dart SDK.
       # Stable has no archive for Windows or Linux arm64, and the action opens the Windows x64 one with
@@ -525,6 +547,20 @@ jobs:
 
       - *setup-go
 
+      - name: Align version with tag
+        if: ${{ env.IS_STABLE == 'true' }}
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          build_number="$(sed -n 's/^version: [^+]*+\([0-9][0-9]*\)$/\1/p' pubspec.yaml)"
+          if [[ -z "$build_number" ]]; then
+            echo "pubspec.yaml version has no +build suffix" >&2
+            exit 1
+          fi
+          sed -i.bak "s/^version: .*/version: ${version}+${build_number}/" pubspec.yaml
+          rm -f pubspec.yaml.bak
+          grep '^version:' pubspec.yaml
+
       # GITHUB_PATH puts each line ahead of the last: bindgen must keep finding LLVM's, not llvm-mingw's.
       - name: Setup llvm-mingw
         if: startsWith(matrix.os, 'windows-11-arm')
@@ -542,11 +578,6 @@ jobs:
         run: |
           flutter --version
           flutter pub get
-
-      # See .agents/flutter-upgrade.md before bumping FLUTTER_VERSION.
-      - name: Disable Impeller on Intel macOS
-        if: matrix.platform == 'macos' && matrix.arch == 'amd64'
-        run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
 
       - *fetch-ca
 
@@ -566,6 +597,7 @@ jobs:
   upload:
     permissions:
       contents: write
+    if: *release
     needs: [ version, build, dart, plugins, android, rust, rust-core, windows-helper-test ]
     runs-on: ubuntu-latest
     steps:
@@ -580,6 +612,20 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
+
+      - name: Align version with tag
+        if: ${{ env.IS_STABLE == 'true' }}
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          build_number="$(sed -n 's/^version: [^+]*+\([0-9][0-9]*\)$/\1/p' pubspec.yaml)"
+          if [[ -z "$build_number" ]]; then
+            echo "pubspec.yaml version has no +build suffix" >&2
+            exit 1
+          fi
+          sed -i.bak "s/^version: .*/version: ${version}+${build_number}/" pubspec.yaml
+          rm -f pubspec.yaml.bak
+          grep '^version:' pubspec.yaml
 
       - name: Download
         uses: actions/download-artifact@v4
@@ -604,27 +650,26 @@ jobs:
       - name: Merge the build manifests
         run: dart run tool/package.dart merge artifacts/* --out dist
 
-      - name: Generate release notes
+      - name: Verify asset names match the tag
+        if: ${{ env.IS_STABLE == 'true' }}
         shell: bash
-        env:
-          IS_STABLE: ${{ env.IS_STABLE }}
-          TAG: ${{ github.ref_name }}
         run: |
-          target=()
-          if [[ "$IS_STABLE" == 'true' ]]; then
-            target=(--tag "$TAG")
-          else
-            dart run tool/changelog.dart build --unreleased
+          shopt -s nullglob
+          matches=(dist/FlClash-"${GITHUB_REF_NAME#v}"-*)
+          if (( ${#matches[@]} == 0 )); then
+            echo "No asset name starts with FlClash-${GITHUB_REF_NAME#v}-" >&2
+            exit 1
           fi
-          dart run tool/changelog.dart render release "${target[@]}" --out release.md
 
       - name: Patch release.md
         env:
           TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
         run: |
           version=$(jq -r '.artifacts[0].version' dist/manifest.json)
           sed -e "s|TAG|$TAG|g" -e "s|VERSION|$version|g" \
-            ./.github/release_template.md >> release.md
+            -e "s|REPOSITORY|$REPOSITORY|g" \
+            ./.github/release_template.md > release.md
 
       - name: Check every file the release is looked up by
         run: dart run tool/package.dart check dist
@@ -638,24 +683,19 @@ jobs:
           make_latest: ${{ env.IS_STABLE == 'true' }}
 
       - name: Create Homebrew Cask Source Dir
-        if: ${{ env.IS_STABLE == 'true' }}
+        if: ${{ env.IS_STABLE == 'true' && github.repository == 'chen08209/FlClash' }}
         run: |
-          dmg() {
-            jq -er --arg arch "$1" '.artifacts[] | select(.os == "macos" and .arch == $arch)' dist/manifest.json
-          }
-          version=$(dmg arm64 | jq -r .version)
-          arm_sha=$(dmg arm64 | jq -r .sha256)
-          amd_sha=$(dmg amd64 | jq -r .sha256)
+          version=$(jq -er '.artifacts[] | select(.os == "macos" and .arch == "arm64") | .version' dist/manifest.json)
+          arm_sha=$(jq -er '.artifacts[] | select(.os == "macos" and .arch == "arm64") | .sha256' dist/manifest.json)
 
           mkdir -p ./brew/Casks
           sed \
             -e "s|VERSION|$version|g" \
             -e "s|ARM_SHA256|$arm_sha|g" \
-            -e "s|AMD_SHA256|$amd_sha|g" \
             ./.github/homebrew_cask_template.rb > ./brew/Casks/flclash.rb
 
       - name: Push to Homebrew tap
-        if: ${{ env.IS_STABLE == 'true' }}
+        if: ${{ env.IS_STABLE == 'true' && github.repository == 'chen08209/FlClash' }}
         uses: cpina/github-action-push-to-another-repository@v1.7.2
         env:
           SSH_DEPLOY_KEY: ${{ secrets.HOMEBREW_SSH_DEPLOY_KEY }}
@@ -670,14 +710,14 @@ jobs:
           target-directory: /
 
       - name: Create Fdroid Source Dir
-        if: ${{ env.IS_STABLE == 'true' }}
+        if: ${{ env.IS_STABLE == 'true' && github.repository == 'chen08209/FlClash' }}
         run: |
           mkdir -p ./tmp
           apk=$(jq -er '.artifacts[] | select(.os == "android" and .arch == "arm64") | .name' dist/manifest.json)
           cp "./dist/$apk" ./tmp/
 
       - name: Push to fdroid repo
-        if: ${{ env.IS_STABLE == 'true' }}
+        if: ${{ env.IS_STABLE == 'true' && github.repository == 'chen08209/FlClash' }}
         uses: cpina/github-action-push-to-another-repository@v1.7.2
         env:
           SSH_DEPLOY_KEY: ${{ secrets.SSH_DEPLOY_KEY }}
@@ -693,6 +733,7 @@ jobs:
 
       # After the packages, so a failed post holds none of them back.
       - name: Post to Telegram
+        if: ${{ github.repository == 'chen08209/FlClash' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TAG: ${{ github.ref_name }}

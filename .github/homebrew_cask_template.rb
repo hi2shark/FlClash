@@ -1,14 +1,9 @@
 cask "flclash" do
   version "VERSION"
 
-  on_macos do
-    arch arm: "arm64", intel: "amd64"
+  sha256 "ARM_SHA256"
 
-    sha256 arm:   "ARM_SHA256",
-           intel: "AMD_SHA256"
-
-    url "https://github.com/concord-net/FlClash/releases/download/v#{version}/FlClash-#{version}-macos-#{arch}.dmg"
-  end
+  url "https://github.com/chen08209/FlClash/releases/download/v#{version}/FlClash-#{version}-macos-arm64.dmg"
 
   name "FlClash"
   desc "Multi-platform proxy client based on the Concord core"
@@ -20,6 +15,7 @@ cask "flclash" do
   end
 
   depends_on :macos
+  depends_on arch: :arm64
 
   app "FlClash.app"
 

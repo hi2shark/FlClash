@@ -46,10 +46,7 @@ void main() {
         nameOn(Abi.macosArm64, replaceable: true),
         'FlClash-0.9.4-macos-arm64.dmg',
       );
-      expect(
-        nameOn(Abi.macosX64, replaceable: true),
-        'FlClash-0.9.4-macos-amd64.dmg',
-      );
+      expect(nameOn(Abi.macosX64, replaceable: true), isNull);
       expect(nameOn(Abi.macosArm64, replaceable: false), isNull);
     });
 

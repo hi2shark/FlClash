@@ -59,12 +59,13 @@ List<String> homebrewAssetNames(String cask, String version) {
   final arches = RegExp(
     r'arch arm: "([^"]+)", intel: "([^"]+)"',
   ).firstMatch(cask);
-  if (url == null || arches == null) {
-    throw const PackageError(
-      '$homebrewCaskTemplate has no release url or arch line',
-    );
+  if (url == null) {
+    throw const PackageError('$homebrewCaskTemplate has no release url');
   }
   final name = url[1]!.replaceAll('#{version}', version);
+  if (arches == null) {
+    return [_placeholderFree(name, homebrewCaskTemplate)];
+  }
   return [
     for (final arch in [arches[1]!, arches[2]!])
       _placeholderFree(name.replaceAll('#{arch}', arch), homebrewCaskTemplate),

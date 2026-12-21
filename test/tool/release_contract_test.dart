@@ -72,7 +72,6 @@ void main() {
       'FlClash-0.9.5-windows-amd64-portable.zip',
       'FlClash-0.9.5-windows-arm64-portable.zip',
       'FlClash-0.9.5-macos-arm64.dmg',
-      'FlClash-0.9.5-macos-amd64.dmg',
       'FlClash-0.9.5-linux-amd64.deb',
       'FlClash-0.9.5-linux-arm64.deb',
       'FlClash-0.9.5-linux-amd64.rpm',
@@ -86,8 +85,8 @@ void main() {
   test('reads every link of the release notes template', () {
     final names = releaseNotesAssetNames(_read(releaseNotesTemplate), _version);
 
-    expect(names, hasLength(15));
-    expect(names.toSet(), hasLength(15));
+    expect(names, hasLength(14));
+    expect(names.toSet(), hasLength(14));
     expect(
       names,
       containsAll([
@@ -100,10 +99,9 @@ void main() {
     );
   });
 
-  test('reads both disk images of the Homebrew cask', () {
+  test('reads the Apple Silicon disk image of the Homebrew cask', () {
     expect(homebrewAssetNames(_read(homebrewCaskTemplate), _version), [
       'FlClash-0.9.5-macos-arm64.dmg',
-      'FlClash-0.9.5-macos-amd64.dmg',
     ]);
   });
 
@@ -117,7 +115,6 @@ void main() {
         'FlClash-0.9.5-windows-amd64-setup.exe',
         'FlClash-0.9.5-windows-arm64-setup.exe',
         'FlClash-0.9.5-macos-arm64.dmg',
-        'FlClash-0.9.5-macos-amd64.dmg',
       ]),
     );
   });
