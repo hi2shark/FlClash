@@ -143,7 +143,6 @@ internal class PackageResolver(
                     }
                     DexClassPrefixScanner.containsMatchingClass(scratch.bytes, length)
                 }
-            }
         }
 
     companion object {

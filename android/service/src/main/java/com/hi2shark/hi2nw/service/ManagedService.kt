@@ -55,7 +55,7 @@ private val coreMemoryCalls =
     Executors.newSingleThreadExecutor { task -> Thread(task, "core-memory").apply { isDaemon = true } }
 
 @Suppress("DEPRECATION")
-internal fun trimCoreMemory(
+fun trimCoreMemory(
     level: Int,
     calls: Executor = coreMemoryCalls,
 ) = calls.execute {

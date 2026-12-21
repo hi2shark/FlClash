@@ -1,5 +1,6 @@
 package com.hi2shark.hi2nw.plugins
 
+import com.hi2shark.hi2nw.ServiceController
 import com.hi2shark.hi2nw.ServiceState
 import com.hi2shark.hi2nw.common.GlobalState
 import com.hi2shark.hi2nw.core.Core
