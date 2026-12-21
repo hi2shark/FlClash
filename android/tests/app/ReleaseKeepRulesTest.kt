@@ -1,6 +1,6 @@
-package com.follow.clash
+package com.hi2shark.hi2nw
 
-import com.follow.clash.models.RunObservation
+import com.hi2shark.hi2nw.models.RunObservation
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File

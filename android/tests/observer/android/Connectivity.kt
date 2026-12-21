@@ -38,6 +38,8 @@ class ConnectivityManager {
 
     val activeNetwork: Network? = Network.VPN
     private val listeners = mutableSetOf<NetworkCallback>()
+    var defaultCallback: NetworkCallback? = null
+        private set
     private var preferred: Network? = null
     private var all: NetworkCallback? = null
     val primary get() = listeners.first()
@@ -107,10 +109,12 @@ class ConnectivityManager {
     }
 
     fun registerDefaultNetworkCallback(callback: NetworkCallback) {
+        defaultCallback = callback
         if (Build.VERSION.SDK_INT < 26) listeners.add(callback)
     }
 
     fun unregisterNetworkCallback(callback: NetworkCallback) {
         listeners.remove(callback)
+        if (defaultCallback === callback) defaultCallback = null
     }
 }

@@ -1,4 +1,4 @@
-package com.follow.clash.packages
+package com.hi2shark.hi2nw.packages
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
@@ -6,6 +6,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChinaPackageMatcherTest {
+
+    @Test
+    fun `dex descriptor prefixes are sorted distinct and not redundant`() {
+        val prefixes = ChinaPackageMatcher.DEX_DESCRIPTOR_PREFIXES.map { String(it) }
+        assertEquals(prefixes.distinct(), prefixes)
+        assertEquals(prefixes.sorted(), prefixes)
+        for ((left, right) in prefixes.zipWithNext()) {
+            assertFalse("$right is covered by $left", right.startsWith(left))
+        }
+        assertTrue("Lcom/tencent" in prefixes)
+        assertTrue("Ls/h/e/l/l" in prefixes)
+    }
 
     @Test
     fun `known vendors and SDKs match`() {

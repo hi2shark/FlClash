@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.follow.clash.service"
+    namespace = "com.hi2shark.hi2nw.service"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

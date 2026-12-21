@@ -1,12 +1,13 @@
-package com.follow.clash.service.models
+package com.hi2shark.hi2nw.service.models
 
-import com.follow.clash.common.AccessControlMode
+import com.hi2shark.hi2nw.common.AccessControlMode
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import java.io.File
 import java.net.Inet4Address
 import java.net.Inet6Address
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,6 +16,7 @@ private fun optionsWithRoutes(routeAddress: List<String>) = VpnOptions(
     enable = true,
     port = 7890,
     ipv6 = true,
+    dnsEnable = true,
     dnsHijacking = false,
     accessControlProps = AccessControlProps(
         enable = false,
@@ -223,5 +225,121 @@ class TunAddressesTest {
                 optionsWithRoutes(emptyList()).copy(inet4Address = value).install()
             }
         }
+    }
+
+    @Test
+    fun `DNS advertising off keeps endpoint routes without publishing endpoint DNS`() {
+        val options = optionsWithRoutes(listOf("192.168.0.0/16")).copy(
+            ipv6 = false,
+            dnsEnable = false,
+            routeExcludeAddress = listOf("10.0.0.0/8"),
+            inet4Address = "10.1.2.1/24",
+        )
+        val tun = options.install()
+
+        assertEquals(listOf("10.1.2.1/24"), tun.address)
+        assertTrue(dns.isEmpty())
+        assertEquals(emptyList<String>(), tun.dns)
+        assertEquals(listOf("192.168.0.0/16", "10.1.2.2/32"), routes)
+        assertEquals(listOf("10.0.0.0/8".toCIDR()), options.routeExclusions())
+    }
+}
+
+class RouteExclusionTest {
+    @Test
+    fun `native exclusions keep valid routes from both families and ignore malformed entries`() {
+        val options = optionsWithRoutes(listOf("0.0.0.0/0", "::/0")).copy(
+            routeExcludeAddress = listOf("10.0.0.0/8", "fd00::/8", "invalid", "192.0.2.1/33"),
+        )
+        assertEquals(
+            listOf("10.0.0.0/8".toCIDR(), "fd00::/8".toCIDR()),
+            options.routeExclusions(),
+        )
+    }
+}
+
+class VpnDnsOptionsTest {
+    @Test
+    fun `legacy options default DNS advertising off and an explicit switch round-trips`() {
+        val gson = Gson()
+        val legacy = gson.fromJson(
+            """{"enable":true,"port":7890,"ipv6":false,"dnsHijacking":false,"accessControlProps":{"enable":false,"mode":"rejectSelected","acceptList":[],"rejectList":[]},"allowBypass":false,"systemProxy":false,"bypassDomain":[],"routes":[]}""",
+            VpnOptions::class.java,
+        )
+        assertEquals(false, legacy.dnsEnable)
+        val enabled = legacy.copy(routeExcludeAddress = emptyList(), dnsEnable = true)
+        assertEquals(true, gson.fromJson(gson.toJson(enabled), VpnOptions::class.java).dnsEnable)
+    }
+
+    @Test
+    fun `omitted optional arguments keep their declared defaults`() {
+        val defaults = VpnOptions(
+            enable = true,
+            port = 7890,
+            ipv6 = false,
+            dnsHijacking = false,
+            accessControlProps = AccessControlProps(
+                enable = false,
+                mode = AccessControlMode.ACCEPT_SELECTED,
+                acceptList = emptyList(),
+                rejectList = emptyList(),
+            ),
+            allowBypass = false,
+            systemProxy = false,
+            bypassDomain = emptyList(),
+            routeAddress = emptyList(),
+        )
+
+        assertEquals(false, defaults.dnsEnable)
+        assertEquals(emptyList<String>(), defaults.routeExcludeAddress)
+        assertNull(defaults.inet4Address)
+        assertNull(defaults.inet6Address)
+        assertEquals(0, defaults.mtu)
+        assertNull(defaults.congestionController)
+    }
+}
+
+class VpnOptionsSerializationTest {
+    @Test
+    fun `every field round-trips through JSON`() {
+        val options = optionsWithRoutes(listOf("0.0.0.0/0", "::/0")).copy(
+            dnsEnable = false,
+            dnsHijacking = true,
+            accessControlProps = AccessControlProps(
+                enable = true,
+                mode = AccessControlMode.REJECT_SELECTED,
+                acceptList = listOf("a.test"),
+                rejectList = listOf("b.test"),
+            ),
+            allowBypass = true,
+            systemProxy = false,
+            bypassDomain = listOf("example.test"),
+            routeExcludeAddress = listOf("10.0.0.0/8", "fd00::/8"),
+            mtu = 1400,
+            congestionController = "bbr",
+            inet4Address = "10.1.2.1/24",
+            inet6Address = "fd12::1/64",
+        )
+
+        val restored = Gson().fromJson(Gson().toJson(options), VpnOptions::class.java)
+
+        assertEquals(options, restored)
+    }
+
+    @Test
+    fun `explicit DNS off and route exclusions survive serialization`() {
+        val options = optionsWithRoutes(listOf("0.0.0.0/0", "::/0")).copy(
+            dnsEnable = false,
+            routeExcludeAddress = listOf("192.168.0.0/16", "2000::/3"),
+        )
+
+        val restored = Gson().fromJson(Gson().toJson(options), VpnOptions::class.java)
+
+        assertEquals(false, restored.dnsEnable)
+        assertEquals(listOf("192.168.0.0/16", "2000::/3"), restored.routeExcludeAddress)
+        assertEquals(
+            listOf("192.168.0.0/16".toCIDR(), "2000::/3".toCIDR()),
+            restored.routeExclusions(),
+        )
     }
 }

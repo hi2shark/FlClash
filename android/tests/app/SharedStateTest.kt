@@ -1,11 +1,11 @@
-package com.follow.clash.models
+package com.hi2shark.hi2nw.models
 
-import com.follow.clash.common.AccessControlMode
-import com.follow.clash.PlatformSecrets
-import com.follow.clash.platformSecretsFrom
-import com.follow.clash.replayOf
-import com.follow.clash.storedStateFrom
-import com.follow.clash.usageRecordingFrom
+import com.hi2shark.hi2nw.common.AccessControlMode
+import com.hi2shark.hi2nw.PlatformSecrets
+import com.hi2shark.hi2nw.platformSecretsFrom
+import com.hi2shark.hi2nw.replayOf
+import com.hi2shark.hi2nw.storedStateFrom
+import com.hi2shark.hi2nw.usageRecordingFrom
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import java.io.File
@@ -91,7 +91,7 @@ class SharedStateTest {
     fun `the constructed default keeps every fallback Flutter relies on`() {
         val defaults = SharedState()
 
-        assertEquals("FlClash", defaults.currentProfileName)
+        assertEquals("HI2NW", defaults.currentProfileName)
         assertEquals("Stop", defaults.stopText)
         assertEquals(false, defaults.onlyStatisticsProxy)
         assertEquals(true, defaults.showStopAction)
@@ -107,7 +107,7 @@ class SharedStateTest {
 
         assertNotNull(state)
         assertEquals("Starting VPN...", state.startTip)
-        assertEquals("FlClash", state.currentProfileName)
+        assertEquals("HI2NW", state.currentProfileName)
         assertNull(state.vpnOptions)
     }
 

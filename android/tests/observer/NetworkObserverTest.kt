@@ -1,15 +1,16 @@
-package com.follow.clash.service
+package com.hi2shark.hi2nw.service
 
 import android.net.LinkAddress
 import android.net.LinkProperties
 import android.net.Network
 import android.net.Network.MOBILE
 import android.net.Network.WIFI
+import android.net.NetworkCapabilities
 import android.os.Looper
 import android.util.Log
-import com.follow.clash.common.GlobalState
-import com.follow.clash.core.mobile.Mobile
-import com.follow.clash.plugins.DefaultNetworkWatcher
+import com.hi2shark.hi2nw.common.GlobalState
+import com.hi2shark.hi2nw.core.mobile.Mobile
+import com.hi2shark.hi2nw.plugins.DefaultNetworkWatcher
 import java.net.InetAddress
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,7 +28,7 @@ abstract class NetworkReplay {
     protected val wifiDns = "192.0.2.53"
     protected val mobileDns = "192.0.2.54"
     protected val reports = mutableListOf<Map<String, Boolean>>()
-    private val watcher = DefaultNetworkWatcher(connectivity, reports::add)
+    protected val watcher = DefaultNetworkWatcher(connectivity, reports::add)
     private var start = 0L
     private val selections = mutableListOf<String>()
     private val onSelection: () -> Unit = {
@@ -91,6 +92,57 @@ abstract class NetworkReplay {
 }
 
 class NetworkControlsTest : NetworkReplay() {
+    @Test
+    fun `a handover waits for dns without holding back the interface reset`() {
+        connectivity.primary.onAvailable(MOBILE)
+        Looper.advanceBy(200)
+
+        val reset = Mobile.updates.single().params
+        assertTrue(reset["interfaceChanged"].asBoolean)
+        assertFalse(reset.has("dnsServers"))
+
+        connectivity.primary.onLinkPropertiesChanged(MOBILE, properties(mobileDns))
+        Looper.advanceBy(200)
+
+        assertEquals(2, Mobile.updates.size)
+        val dns = Mobile.updates.last().params
+        assertFalse(dns.has("interfaceChanged"))
+        assertEquals("$mobileDns:53", dns["dnsServers"].asJsonArray.single().asString)
+        expectResets(1)
+    }
+
+    @Test
+    fun `an empty link-properties callback is a known empty dns list`() {
+        connectivity.primary.onAvailable(MOBILE)
+        Looper.advanceBy(200)
+        connectivity.primary.onLinkPropertiesChanged(MOBILE, LinkProperties())
+        Looper.advanceBy(200)
+
+        assertEquals(2, Mobile.updates.size)
+        val dns = Mobile.updates.last().params
+        assertFalse(dns.has("interfaceChanged"))
+        assertEquals(0, dns["dnsServers"].asJsonArray.size())
+    }
+
+    @Test
+    fun `reordered dns servers do not republish the same list`() {
+        val dns = listOf(
+            InetAddress.getByName("223.5.5.5"),
+            InetAddress.getByName("119.29.29.29"),
+        )
+        val addresses = listOf(LinkAddress(InetAddress.getByName("192.0.2.1"), 24))
+        connectivity.primary.onLinkPropertiesChanged(WIFI, LinkProperties(dns, addresses))
+        Looper.advanceBy(200)
+        assertEquals(1, Mobile.updates.size)
+        checkpoint()
+
+        connectivity.primary.onLinkPropertiesChanged(WIFI, LinkProperties(dns.reversed(), addresses))
+        Looper.advanceBy(200)
+
+        assertTrue(Mobile.updates.isEmpty())
+        expectResets(0)
+    }
+
     @Test
     fun `coexisting networks and a renewed address keep wifi`() {
         candidates.onLinkPropertiesChanged(WIFI, properties(wifiDns, "192.0.2.2"))
@@ -225,5 +277,31 @@ class NetworkResetTest : NetworkReplay() {
         Looper.advanceBy(1_000)
         assertEquals(MOBILE, NetworkObserver.physical?.network)
         expectResets(1)
+    }
+}
+
+class DefaultNetworkWatcherLifecycleTest : NetworkReplay() {
+    @Test
+    fun `a callback queued before stop cannot report after stop`() {
+        val stale = requireNotNull(connectivity.defaultCallback)
+        stale.onCapabilitiesChanged(MOBILE, NetworkCapabilities(NetworkCapabilities.TRANSPORT_CELLULAR))
+
+        watcher.stop()
+        Looper.advanceBy(1_000)
+
+        assertTrue(reports.isEmpty())
+    }
+
+    @Test
+    fun `a callback from the prior session cannot replace a restarted watcher snapshot`() {
+        val stale = requireNotNull(connectivity.defaultCallback)
+        stale.onCapabilitiesChanged(MOBILE, NetworkCapabilities(NetworkCapabilities.TRANSPORT_CELLULAR))
+
+        watcher.stop()
+        watcher.start()
+        Looper.advanceBy(500)
+
+        assertEquals(1, reports.size)
+        assertTrue(reports.single().getValue("vpn"))
     }
 }
